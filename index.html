@@ -1699,6 +1699,105 @@ details:not([open])>summary.lvch{margin-bottom:0}
 }
 @media (max-width:760px){#qsheet:not([hidden]){display:block;position:fixed;inset:0;z-index:8;background:rgba(5,4,2,.6)}}
 @media (max-width:1099px){#qsheet .lvrow{min-height:46px}#qsheet .lvbh{min-height:44px}}   /* 0.50 Fable S4: tablet sheet rows are touch targets too */
+
+/* ── A1 (audit 050): R8 function key; R6 looper chord actions; R7 looper on a phone ───────────────────────── */
+.fnkey{display:flex;flex-wrap:wrap;gap:4px 20px;margin:10px 0 0;font-size:13.5px;color:var(--muted)}
+.fnkey span{white-space:nowrap}.fnkey b{font-weight:600;letter-spacing:.5px}
+/* R6: tap a card to select it; one row of labelled actions under the cards */
+.prog{min-height:112px}
+.pc{padding-bottom:10px}.pc .beats{margin:10px 0 0}
+.pc:focus-visible{outline:2px solid var(--goldhi);outline-offset:3px}
+.pc.sel{box-shadow:0 0 0 2px var(--c);background:color-mix(in srgb,var(--c) 9%,var(--inset))}
+.pc.sel.now,.pc.now{box-shadow:0 0 0 2px var(--goldhi),0 0 26px rgba(240,212,138,.35)}
+.ptools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.ptools:empty{display:none}
+.ptools .phint{margin:0;color:var(--muted);font-size:13.5px}
+.ptools .pwho{display:inline-flex;align-items:baseline;gap:8px;margin-right:8px;font-size:16px;font-weight:600;color:var(--ivory);white-space:nowrap}
+.ptools .pwho .disp{font-size:26px;font-weight:400;line-height:1;color:var(--c)}
+.ptools .pwho small{font-size:13px;font-weight:400;color:var(--muted)}
+.ptools button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--inset);color:var(--ivory);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap;transition:border-color .15s,color .15s}
+.ptools button:hover:not([disabled]){border-color:rgba(201,162,74,.6);color:var(--goldhi)}
+.ptools button:focus-visible{outline:2px solid var(--goldhi);outline-offset:2px}
+.ptools button[disabled]{opacity:.38;cursor:default}
+.ptools .pm{margin-left:0}.ptools button[data-pa=left]{margin-left:10px}
+.ptools .plib{border-color:transparent;background:none;color:var(--gold);padding:0 10px;text-decoration:underline;text-decoration-color:rgba(201,162,74,.55);text-underline-offset:4px}
+.ptools .pdel{margin-left:auto;border-color:rgba(209,94,93,.5);color:var(--red)}
+.ptools .pdel:hover:not([disabled]){border-color:var(--red);color:var(--red)}
+#gMetNote{margin:-6px 0 12px}
+.gbar,.gtools,.gslot:not(div){display:contents}
+.ghow,.gdock{display:none}
+.gnl{margin-top:14px}
+@media (max-width:760px){
+ /* R7: heading on one line, the paragraph behind "How this works" */
+ #room-gym{padding-bottom:62px}
+ #room-gym .head{display:block;margin-bottom:6px}
+ #room-gym .kicker{display:none}
+ #room-gym .ghd h1{font-size:27px;letter-spacing:1px;margin:0 0 4px;white-space:nowrap}
+ #room-gym .ghd h1.disp:after{display:none}
+ .ghow{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--gold);font:inherit;font-size:13.5px;font-weight:400;letter-spacing:0;text-transform:none;text-decoration:underline;text-decoration-color:rgba(201,162,74,.55);text-underline-offset:4px;cursor:pointer;white-space:nowrap}
+ .ghow:after{content:"";width:6px;height:6px;margin:-3px 2px 0 8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .15s}
+ .ghow[aria-expanded=true]:after{transform:rotate(-135deg);margin-top:3px}
+ #gSub{display:none;font-size:14px;line-height:1.5;margin:0 0 12px;max-width:none}
+ #room-gym.how #gSub{display:block}
+ /* the loop sits on the page, not in a box */
+ #gLoopCard{background:none;border:0;border-radius:0;padding:0;margin-bottom:22px}
+ #gLoopCard:before,#gLoopCard:after{display:none}
+ #gLoopCard>h3{margin:0 0 2px;flex-wrap:nowrap}
+ #room-gym .prog{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;min-height:0}
+ #room-gym .pc{min-width:0;padding:8px 8px 9px;border-radius:10px}
+ #room-gym .pc:hover{transform:none}
+ #room-gym .pc .num{font-size:24px}
+ #room-gym .pc .cs{font-size:15px;margin-top:3px;overflow-wrap:anywhere}
+ #room-gym .pc .fx{letter-spacing:.8px}#room-gym .pc .fx2{display:none}
+ #room-gym .pc .beats{flex-wrap:wrap;gap:3px;margin-top:7px}#room-gym .pc .beats i{width:7px;height:7px}
+ #room-gym .pc.add{grid-column:1/-1;min-height:76px;padding:10px 14px}
+ #room-gym .prog.has .pc.add{display:none}
+ .ptools{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:8px}
+ .ptools .phint{grid-column:1/-1;font-size:13px}
+ .ptools .pwho{grid-column:1/6;align-self:center;margin:0;min-width:0}
+ .ptools button{grid-column:span 3;padding:0 4px}
+ .ptools .pm,.ptools .pdel{grid-column:span 4}.ptools button[data-pa=left]{margin-left:0}
+ .ptools .plib{grid-column:6/-1;grid-row:1;justify-self:end;padding:0}
+ .ptools .pdel{margin:0}
+ /* chords of the key right under the loop, with the key beside the heading */
+ #gSlotPal{margin-top:16px}
+ #gPal>h3{margin:0 0 8px;gap:8px;flex-wrap:nowrap}
+ #gPal .gpt,#gPal .gdl{display:none}   /* the heading keeps its name for screen readers (aria-label); on screen the key menus say it */
+ #gSlotKey{display:flex;align-items:center;gap:6px;min-width:0}
+ #gSlotKey label{display:flex;flex-direction:row;align-items:center;gap:8px;min-width:0;font-size:11px;letter-spacing:3px;color:var(--gold);font-weight:600}
+ .gbar label{display:block;min-width:0}
+ #gSlotKey label+label .pkl,.gbar .pkl{display:none}   /* the menus and the slider carry their own names (aria-label) */
+ #gSlotKey select:not(#_){min-width:0;min-height:44px;padding:0 28px 0 12px;font-size:15px;font-weight:400;letter-spacing:0;text-transform:none}
+ #room-gym #gSev{padding:0 12px;white-space:nowrap}
+ #famous .chip span{white-space:pre}
+ #room-gym .pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ #room-gym .pal button{min-width:0;min-height:50px;padding:5px 8px 5px 9px}
+ #room-gym .pal button small{font-size:13.5px;overflow-wrap:anywhere}
+ #gPal #palCWrap .lbl{margin-top:12px!important}
+ #room-gym #cad{margin-top:18px}
+ /* everything else: 44 px controls */
+ #gLoopCard .mini,#gChordCard .mini,#gSlotAsk .mini,#famous .chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:22px;font-size:14px}
+ #gSlotTools{margin-top:16px}#gSlotTools .gtools{display:flex;flex-wrap:wrap;gap:8px}
+ #gSlotFeel{margin-top:18px}
+ #gSlotFeel .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ #gSlotFeel .pick select{width:100%;min-width:0;min-height:44px}
+ #gSlotFeel #gMetNote{margin:10px 0 0}
+ #gChordCard .gnl{margin-top:0}
+ #gChordCard .search.rn{min-height:44px}
+ #gSlotAsk .ask{margin:0 0 18px}
+ /* Play, tempo and Loop stay in reach above the tab bar */
+ .gdock{display:block;position:fixed;left:0;right:0;bottom:calc(61px + env(safe-area-inset-bottom));z-index:7;padding:6px 12px;background:rgba(15,13,9,.97);border-top:1px solid var(--line)}
+ body:has(#room-gym[hidden]) .gdock{display:none}
+ .gdock .gbar{display:flex;align-items:center;gap:10px}
+ .gdock .mini{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:22px;font-size:14px}
+ .gdock #gPlay{flex:none;min-width:104px;font-size:15px;font-weight:600}
+ .gdock #gLoop{flex:none;min-width:92px}
+ .gbar #gSlotTempo{display:block;flex:1 1 0;min-width:0}
+ .gbar .rng{display:flex;align-items:center;gap:8px;min-height:44px}
+ .gbar input[type=range]{flex:1 1 0;min-width:0;width:auto;height:44px;margin:0;accent-color:var(--gold)}
+ .gbar .rng b{flex:none;min-width:58px;text-align:right;font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ivory);white-space:nowrap;font-variant-numeric:tabular-nums}
+ body:has(#room-gym:not([hidden])) .tstop{bottom:calc(130px + env(safe-area-inset-bottom))}
+}
 </style></head>
 <body>
 
@@ -1718,6 +1817,7 @@ details:not([open])>summary.lvch{margin-bottom:0}
  <button data-room="oracle"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/></svg><small>Oracle</small></button>
 </nav>
 
+<div class="gdock" id="gDock" role="group" aria-label="Loop playback"></div>
 <nav class="tabbar" aria-label="Rooms"></nav>
 <div class="msheet" id="qsheet" hidden><div class="msb" role="dialog" aria-label="Chord type"><div class="msh"><span class="disp">Chord type</span><button class="mini" id="qsClose" aria-label="Close">✕</button></div><div id="qsBody"></div></div></div>
 <div class="msheet" id="msheet" hidden><div class="msb" role="dialog" aria-label="More"><div class="msh"><span class="disp">More rooms</span><button class="mini" id="msClose" aria-label="Close">✕</button></div><div class="msg" id="msRooms"></div><div class="mslv" id="msLvl"></div><button class="jbtn" id="msJ" style="margin-top:16px;width:100%"><span class="ji" aria-hidden="true">✎</span><span class="jt">Journal</span></button></div></div>
@@ -2009,37 +2109,45 @@ details:not([open])>summary.lvch{margin-bottom:0}
 </section>
 <section class="room" id="room-gym" hidden>
  <div class="head">
-  <div>
+  <div class="ghd" id="gHd">
    <div class="kicker">The Gym · build a progression, climb it, hear every voice move</div>
    <h1 class="disp">Progression Playground</h1>
-   <p class="sub">Choose a key, add chords, and listen. The climbing frame shows how each voice steps from chord to chord. (The playback voicing is a listening sketch, not a model voicing: for strict four-part writing, use Voices.) When it says what you want it to say, take it into your composition software.</p>
+   <button type="button" class="ghow" id="gHow" data-gmv="gSlotHow" aria-expanded="false" aria-controls="gSub">How this works</button>
+   <p class="sub" id="gSub" data-gmv="gSlotSub">Choose a key, add chords, and listen. The climbing frame shows how each voice steps from chord to chord. (The playback voicing is a listening sketch, not a model voicing: for strict four-part writing, use Voices.) When it says what you want it to say, take it into your composition software.</p>
   </div>
-  <div class="pick">
-   <label>Key<select id="gKey" class="keySel"></select></label>
-   <label>Mode<select id="gMode" class="modeSel"><option value="maj">major</option><option value="min">minor</option></select></label>
-   <label>Tempo<span class="rng"><input type="range" id="gBpm" min="50" max="170" value="90" aria-label="Tempo"><b><span id="gBpmV">90</span> bpm</b></span></label>
-   <label>Metre<select id="gMet"></select></label>
-   <label>Groove<select id="gPat"></select></label>
+  <div class="pick" id="gPick" data-gmv="gSlotFeel">
+   <label data-gmv="gSlotKey"><span class="pkl">Key</span><select id="gKey" class="keySel" aria-label="Key"></select></label>
+   <label data-gmv="gSlotKey"><span class="pkl">Mode</span><select id="gMode" class="modeSel" aria-label="Mode"><option value="maj">major</option><option value="min">minor</option></select></label>
+   <label data-gmv="gSlotTempo"><span class="pkl">Tempo</span><span class="rng"><input type="range" id="gBpm" min="50" max="170" value="90" aria-label="Tempo"><b><span id="gBpmV">90</span> bpm</b></span></label>
+   <label><span class="pkl">Metre</span><select id="gMet"></select></label>
+   <label><span class="pkl">Groove</span><select id="gPat"></select></label>
   </div>
  </div>
- <div class="ask" data-ask></div>
+ <div class="ask" data-ask data-gmv="gSlotAsk"></div>
 
- <p class="note" id="gMetNote" style="margin:-6px 0 12px"></p>
- <section class="card">
-  <h3>Your climb<span class="sp"></span>
-   <button class="mini gold" id="gPlay">▶ Play</button><button class="mini" id="gLoop">Loop: on</button><button class="mini" id="gRot" title="Move the first chord to the end">⟲ Rotate</button><button class="mini" id="gCopy">Copy chord chart</button><button class="mini" id="gMidi">Export MIDI</button><button class="mini" id="gClear">Clear</button><button class="mini" data-hist="gym:u" title="Undo (Ctrl/⌘ Z)">↶ Undo</button><button class="mini" data-hist="gym:r" title="Redo (Ctrl/⌘ Shift Z)">↷ Redo</button></h3>
+ <p class="note" id="gMetNote" data-gmv="gSlotFeel"></p>
+ <section class="card" id="gLoopCard">
+  <h3>Your climb<span class="sp"></span><span class="gslot" id="gSlotHow"></span>
+   <span class="gbar" id="gBar" data-gmv="gDock"><button class="mini gold" id="gPlay">▶ Play</button><span class="gslot" id="gSlotTempo"></span><button class="mini" id="gLoop">Loop: on</button></span><span class="gtools" data-gmv="gSlotTools"><button class="mini" id="gRot" title="Move the first chord to the end">⟲ Rotate</button><button class="mini" id="gCopy">Copy chord chart</button><button class="mini" id="gMidi">Export MIDI</button><button class="mini" id="gClear">Clear</button><button class="mini" data-hist="gym:u" title="Undo (Ctrl/⌘ Z)">↶ Undo</button><button class="mini" data-hist="gym:r" title="Redo (Ctrl/⌘ Shift Z)">↷ Redo</button></span></h3>
+  <div class="gslot" id="gSlotSub"></div>
   <div class="prog" id="prog"></div>
+  <div class="ptools" id="ptools"></div>
+  <div class="gslot" id="gSlotPal"></div>
   <div class="cad" id="cad"></div>
+  <div class="gslot" id="gSlotTools"></div>
+  <div class="gslot" id="gSlotFeel"></div>
  </section>
 
  <div class="grid">
-  <section class="card">
-   <h3>Chords in the key<span class="sp"></span><button class="mini" id="gSev">Showing triads</button></h3>
-   <div class="lbl">Diatonic: built from the scale</div>
-   <div class="pal" id="palD"></div>
-   <div id="palCWrap"><div class="lbl" style="margin-top:14px">Colour chords: borrowed and chromatic</div>
-   <div class="pal" id="palC"></div></div>
-   <div class="lbl" style="margin-top:14px">Type Roman numerals</div>
+  <section class="card" id="gChordCard">
+   <div id="gPal" data-gmv="gSlotPal">
+    <h3 aria-label="Chords in the key"><span class="gpt">Chords in the key</span><span class="gslot" id="gSlotKey"></span><span class="sp"></span><button class="mini" id="gSev">Showing triads</button></h3>
+    <div class="lbl gdl">Diatonic: built from the scale</div>
+    <div class="pal" id="palD"></div>
+    <div id="palCWrap"><div class="lbl" style="margin-top:14px">Colour chords: borrowed and chromatic</div>
+    <div class="pal" id="palC"></div></div>
+   </div>
+   <div class="lbl gnl">Type Roman numerals</div>
    <form class="search rn" id="rnForm"><input id="rn" placeholder="I  V  vi  IV     or     ii7  V7  Imaj7"><button>Add</button></form>
    <div class="lbl" style="margin-top:14px">Famous climbs</div>
    <div class="chips" id="famous"></div>
@@ -2050,6 +2158,7 @@ details:not([open])>summary.lvch{margin-bottom:0}
    <div class="legend"><span style="--c:var(--gold)">upper voices</span><span style="--c:var(--green)">held note (common tone)</span><span style="--c:var(--red)">bass line</span></div>
   </section>
  </div>
+ <div class="gslot" id="gSlotAsk"></div>
 </section>
 
 <section class="room" id="room-oracle" hidden>
@@ -2320,19 +2429,26 @@ function lvSort(A){return A.map((x,i)=>[x,i]).sort((a,b)=>((a[0].l||1)-(b[0].l||
 function lvSplit(A){const L=S.level,s=lvSort(A);return{nw:s.filter(x=>(x.l||1)===L),met:s.filter(x=>(x.l||1)<L),ahead:s.filter(x=>(x.l||1)>L)}}
 function lvFold(id){try{return JSON.parse(localStorage.getItem('cjg_fold_'+id))||{}}catch(e){return{}}}
 function lvRange(A){const ls=A.map(x=>x.l||1),a=Math.min(...ls),b=Math.max(...ls);return a===b?`Level ${a}`:`Levels ${a} to ${b}`}
+/* A1 R5: the note under an empty "New at Level n" band. "Everything you have met is below" only when an Earlier levels band exists;
+   when everything is still ahead, say where the content starts (the climb's own first level inside a climb) and that it is open. */
+function lvNone(L,B,noun,later,id){const base=later&&!B.ahead.length?`No new ${noun} at Level ${L} yet: they arrive in a later update.`:`No new ${noun} at Level ${L}.`;
+ if(B.met.length)return base+' Everything you have met is below.';
+ if(!B.ahead.length)return base;
+ const first=Math.min(...B.ahead.map(x=>x.l||1)),ci=/^c(\d+)/.exec(id||''),cl=ci&&typeof clInfo==='function'?clInfo(+ci[1]-1).l:0;
+ return`${cl>L?`This climb starts at Level ${cl}`:`${noun[0].toUpperCase()+noun.slice(1)} start at Level ${first}`}. Everything is open below, under Ahead of you.`}
 /* lvBands(id,A,o): single-column banded list. o.row(x) -> item html; o.on(x) -> selected; o.noun; o.label; o.wrap ''|'cads'|'chips'; o.fold (storage id, default id) */
 function lvBands(id,A,o){const L=S.level,B=lvSplit(A),fid=o.fold||id,F=lvFold(fid),sel=x=>o.on&&o.on(x),wrap=o.wrap||'';
  const items=(arr,l)=>{const h=arr.filter(x=>(x.l||1)===l).map(o.row).join('');return wrap?`<div class="${wrap}">${h}</div>`:h};
  const grp=(arr,cl)=>[...new Set(arr.map(x=>x.l||1))].map(l=>`<div class="lvgrp" role="group" aria-label="Level ${l}, ${LVN[l]}"><span class="lvm ${cl}" title="Level ${l} · ${LVN[l]}" aria-hidden="true">${l}</span>${items(arr,l)}</div>`).join('');
  const det=(band,arr,title,cl)=>{if(!arr.length)return'';const def=band==='met'?1:0,saved=F[band]===undefined?def:+F[band],force=arr.some(sel)&&!saved;
   return`<details class="lvband ${band}" data-fold="${fid}" data-band="${band}"${saved||force?' open':''}${force?' data-auto="1"':''}><summary class="lvbh"><svg class="car" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>${title} · ${lvRange(arr).replace('Levels ','').replace('Level ','')}<span class="n">${arr.length}</span></summary>${grp(arr,cl)}</details>`};
- const nw=B.nw.length?`<h3 class="lvbh"><span class="lvm now" aria-hidden="true">${L}</span>New at Level ${L}<span class="n">${B.nw.length}</span></h3>${items(B.nw,L)}`:`<h3 class="lvbh"><span class="lvm now" aria-hidden="true">${L}</span>New at Level ${L}<span class="n">0</span></h3><p class="lvnone">${o.later&&!B.ahead.length?`No new ${o.noun||'items'} at Level ${L} yet: they arrive in a later update.`:`No new ${o.noun||'items'} at Level ${L}.`} Everything you have met is below.</p>`;   /* 0.50 Fable S8 */
- return`<div class="lvlst${o.cls?' '+o.cls:''}" id="${id}" role="listbox" aria-label="${o.label||''}"><section class="lvband new" aria-label="New at Level ${L}, ${LVN[L]}">${nw}</section>${det('met',B.met,'Earlier levels','')}${det('ahead',B.ahead,'Ahead of you','ahead')}</div>`}
+ const nw=B.nw.length?`<h3 class="lvbh"><span class="lvm now" aria-hidden="true">${L}</span>New at Level ${L}<span class="n">${B.nw.length}</span></h3>${items(B.nw,L)}`:(o.again&&!B.met.length&&B.ahead.length?'':`<h3 class="lvbh"><span class="lvm now" aria-hidden="true">${L}</span>New at Level ${L}<span class="n">0</span></h3><p class="lvnone">${lvNone(L,B,o.noun||'items',o.later,id)}</p>`);   /* 0.50 Fable S8; A1 R5: the note says only what is true, and a second list on the same page (o.again) stays quiet */
+ return`<div class="lvlst${o.cls?' '+o.cls:''}" id="${id}" role="listbox" aria-label="${o.label||''}">${nw?`<section class="lvband new" aria-label="New at Level ${L}, ${LVN[L]}">${nw}</section>`:''}${det('met',B.met,'Earlier levels','')}${det('ahead',B.ahead,'Ahead of you','ahead')}</div>`}
 /* lvCards(id,A,o): card galleries. o.full(x) -> full card html, o.cmp(x) -> compact card html, o.noun [singular,plural] */
 function lvCards(id,A,o){const L=S.level,B=lvSplit(A),F=lvFold(id),sel=x=>o.on&&o.on(x),n=(k,w)=>`${k} ${k===1?w[0]:w[1]}`,W=o.noun||['item','items'];
  const hd=(band,arr,title)=>{const def=band==='met'?1:0,saved=F[band]===undefined?def:+F[band],force=arr.some(sel)&&!saved;
   return`<details class="lvband ${band}" data-fold="${id}" data-band="${band}"${saved||force?' open':''}${force?' data-auto="1"':''}><summary class="lvch"><span class="disp">${title}</span><small>${lvRange(arr)} · ${n(arr.length,W)}${band==='met'?' · in order':''}</small><svg class="car" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></summary><div class="climbs cmp">${arr.map(o.cmp).join('')}</div></details>`};
- const nw=B.nw.length?`<div class="${o.wrap||'climbs'}">${B.nw.map(o.full).join('')}</div>`:`<p class="lvnone">No new ${W[1]} at Level ${L}. Everything you have met is below.</p>`;
+ const nw=B.nw.length?`<div class="${o.wrap||'climbs'}">${B.nw.map(o.full).join('')}</div>`:`<p class="lvnone">${lvNone(L,B,W[1],false,id)}</p>`;
  return`<div class="lvlst cards" id="${id}"><section class="lvband new"><h3 class="lvch"><span class="disp">New at your level</span><small>Level ${L} · ${LVN[L]} · ${n(B.nw.length,W)}</small></h3>${nw}</section>${B.met.length?hd('met',B.met,'Earlier levels'):''}${B.ahead.length?hd('ahead',B.ahead,'Ahead of you'):''}</div>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.dataset.fold||d.dataset.auto)return;const f=lvFold(d.dataset.fold);f[d.dataset.band]=d.open?1:0;try{localStorage.setItem('cjg_fold_'+d.dataset.fold,JSON.stringify(f))}catch(x){}},true);
 /* the selected row is scrolled into view inside its own scroll area; nothing else moves */
@@ -2642,7 +2758,7 @@ const FNHEX={T:'#9dc995',PD:'#c9a24a',D:'#d15e5d',MD:'#b1729d',C:'#a493d8'};
 /* 0.49 C6: the non-colour cue. FNL() gives the letter every function colour also carries (T, PD, D, MD, C; the old S and W codes read as MD,
    anything outside the key as C). FNKEY is the one legend line under a bar grid or numeral strip. */
 const FNL=f=>f==='S'||f==='W'?'MD':f==='T'||f==='PD'||f==='D'||f==='MD'?f:'C';
-const FNKEY=`<div class="fnkey" data-notm>${[['T','tonic','var(--green)'],['PD','pre-dominant','var(--gold)'],['D','dominant','var(--red)'],['MD','modal dominant','var(--md)'],['C','colour','var(--violet)']].map(([k,w,c])=>`<span><b style="color:${c}">${k}</b>${w}</span>`).join('')}</div>`;
+const FNKEY=`<div class="fnkey" data-notm>${[['T','tonic','var(--green)'],['PD','pre-dominant','var(--gold)'],['D','dominant','var(--red)'],['MD','modal dominant','var(--md)'],['C','colour','var(--violet)']].map(([k,w,c])=>`<span><b style="color:${c}">${k}</b> ${w}</span>`).join('')}</div>`;
 /* is this chord a modal dominant in key k (tonic pc k)? judged by content, not by what it does in the phrase: a root on the 5th with the
    minor 3rd above it (v, v7: no leading note), or a root on the unraised 7th (VII, VII7, ♭VII, ♭VII7, and their sus / bare-5th forms).
    A sus or bare-5th chord on the 5th has no 3rd at all, so no leading note and no minor 3rd: it stays D in both modes, as in major,
@@ -3173,19 +3289,34 @@ function setKey(k,mode){const oldK={...K};K.k=k;K.mode=mode;
 function renderGym(){
  if(!$('prog'))return;fillKeySels();
  const cad=$('cad');
- $('prog').innerHTML=P.map((ch,i)=>{const a=analyse(ch,K),c=chordOf(ch.root,ch.q,ch.inv||0),b=ch.beats||4,sym=pretty(c.sym)+(ch.inv?'/'+pretty(c.bass.name):'');
-  return`<div class="pc ${i===G.sel?'sel':''}" draggable="true" data-pi="${i}" style="--c:${FN[a.f]};--b:${b}">
-   <div class="num disp">${a.num}</div><div class="cs">${sym}</div><div class="fx">${FNAME[a.f]}${a.sec&&!(P[i+1]&&pcOf(P[i+1].root)===mod(c.rpc-7,12))?' · not resolving here':''}</div>
-   <div class="beats">${'<i></i>'.repeat(b)}</div>
-   <div class="tools"><button data-pa="left" title="Move left">◀</button><button data-pa="short" title="Fewer beats">−</button><button data-pa="long" title="More beats">+</button><button data-pa="inv" title="Next inversion">inv</button><button data-pa="dup" title="Repeat">⧉</button><button data-pa="seed" title="Open in the Seed Bank">❦</button><button data-pa="del" title="Remove">×</button><button data-pa="right" title="Move right">▶</button></div></div>`}).join('')+
+ /* A1 R6: a card is one button (tap to hear and select); its actions are full-size and labelled in #ptools below the row. ▶ is never used for moving. */
+ const si=G.sel>=0&&G.sel<P.length?G.sel:-1,fa=document.activeElement,fk=fa&&fa.closest&&fa.closest('#prog,#ptools')?(fa.dataset.pa||'card'):null,fi=fk==='card'?+fa.dataset.pi:-1;
+ const bt=b=>`${b} beat${b===1?'':'s'}`;
+ $('prog').classList.toggle('has',P.length>0);
+ $('prog').innerHTML=P.map((ch,i)=>{const a=analyse(ch,K),c=chordOf(ch.root,ch.q,ch.inv||0),b=ch.beats||4,sym=pretty(c.sym)+(ch.inv?'/'+pretty(c.bass.name):''),[fw,ft]=FNAME[a.f].split(' · '),nr=a.sec&&!(P[i+1]&&pcOf(P[i+1].root)===mod(c.rpc-7,12));
+  return`<div class="pc ${i===si?'sel':''}" role="button" tabindex="0" aria-pressed="${i===si}" aria-label="${esc(`Chord ${i+1}: ${a.num}, ${sym}, ${bt(b)}, ${FNAME[a.f]}`)}" draggable="true" data-pi="${i}" style="--c:${FN[a.f]};--b:${b}">
+   <div class="num disp">${a.num}</div><div class="cs">${sym}</div><div class="fx">${fw}<span class="fx2">${ft?' · '+ft:''}${nr?' · not resolving here':''}</span></div>
+   <div class="beats" aria-hidden="true">${'<i></i>'.repeat(b)}</div></div>`}).join('')+
   `<div class="pc add">${P.length?'Add more from the key below, type numerals, or draw from the Oracle':'Your climb is empty. Tap chords below, load a famous climb, or draw cards in the Oracle.'}</div>`;
+ const pt=$('ptools');
+ if(si<0)pt.innerHTML=P.length?'<p class="phint">Tap a chord to hear it and change it.</p>':'';
+ else{const ch=P[si],a=analyse(ch,K),c=chordOf(ch.root,ch.q,ch.inv||0),b=ch.beats||4,sym=pretty(c.sym)+(ch.inv?'/'+pretty(c.bass.name):''),mx=Math.max(8,2*gBar()),dis=x=>x?' disabled':'';
+  pt.style.setProperty('--c',FN[a.f]);
+  pt.innerHTML=`<span class="pwho" data-pi="${si}"><b class="disp">${a.num}</b>${sym}<small>${bt(b)}</small></span>
+   <button type="button" data-pa="short" title="One beat shorter"${dis(b<=1)}>Shorter</button><button type="button" data-pa="long" title="One beat longer"${dis(b>=mx)}>Longer</button>
+   <button type="button" data-pa="inv" title="Next inversion: a different note in the bass">Invert</button><button type="button" data-pa="dup" title="Add a copy after this chord">Copy</button>
+   <button type="button" class="pm" data-pa="left"${dis(si===0)}>← Move left</button><button type="button" class="pm" data-pa="right"${dis(si===P.length-1)}>Move right →</button>
+   <button type="button" class="plib" data-pa="seed">See it in the Chord Library</button>
+   <button type="button" class="pdel" data-pa="del">Remove</button>`}
+ pt.setAttribute('role','group');pt.setAttribute('aria-label',si<0?'Chord actions':'Change the selected chord');
+ if(fk){const el=fk==='card'?document.querySelector(`#prog .pc[data-pi="${Math.min(fi,P.length-1)}"]`):pt.querySelector(`[data-pa="${fk}"]:not([disabled])`)||document.querySelector('#prog .pc.sel')||document.querySelector(`#prog .pc[data-pi]`);if(el)el.focus({preventScroll:true})}
  const cd=cadence();cad.innerHTML=cd?`<b>${cd[0]}.</b> ${cd[1]}`:'Add two or more chords and I\'ll read how your phrase ends.';
  // palette
  const lvl=S.level,sev=G.sev&&lvl>=3;$('gSev').style.display=lvl>=3?'':'none';$('gSev').textContent=sev?'Showing sevenths':'Showing triads';
  const pal=(arr)=>arr.map(r=>{const p=parseRoman(r,K);if(!p)return'';const a=analyse(p,K);return`<button style="--c:${FN[a.f]}" data-add="${r}"><b>${a.num}</b><small>${pretty(chordOf(p.root,p.q).sym)}</small></button>`}).join('');
  $('palD').innerHTML=pal(diatonicRomans(K,sev));
  const col=colourRomans(K,sev,lvl);$('palCWrap').style.display=col.length?'':'none';$('palC').innerHTML=pal(col);
- $('famous').innerHTML=FAMOUS.map((f,i)=>`<button class="chip" data-fam="${i}" title="${f.why}">${f.n}<span style="color:var(--muted)"> · ${f.min?'minor':'major'}</span></button>`).join('');
+ $('famous').innerHTML=FAMOUS.map((f,i)=>`<button class="chip" data-fam="${i}" title="${esc(f.why)}">${f.n}<span style="color:var(--muted)"> · ${f.min?'minor':'major'}</span></button>`).join('');
  $('gBpm').value=G.tempo;$('gBpmV').textContent=G.tempo;$('gLoop').textContent='Loop: '+(G.loop?'on':'off');
  $('gMet').innerHTML=Object.keys(METR).map(m=>`<option value="${m}" ${m===G.metre?'selected':''}>${m} · ${METR[m].t}</option>`).join('');
  $('gPat').innerHTML=Object.keys(GROOVES).map(p=>`<option value="${p}" ${p===G.pat?'selected':''}>${GROOVES[p][0]}</option>`).join('');
@@ -3379,7 +3510,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-load],[dat
  if(t.dataset.room){e.stopImmediatePropagation();const r=t.dataset.room;if(r==='climbs')CL.open=null;if(r==='forms')F.open=null;stopAll();location.hash=r;room(r);return}
  if(t.dataset.load){const[r,mode]=t.dataset.load.split('|');if(mode!==K.mode){K.mode=mode;K.k=mode==='min'?mod(K.k-3,12):mod(K.k+3,12)}P=[];G.sel=-1;addRomans(r);location.hash='gym';room('gym');return}
  if(t.dataset.openj!==undefined){$('journal').classList.add('open');renderLog();return}
- if(t.dataset.pa){e.stopImmediatePropagation();const i=+t.closest('[data-pi]').dataset.pi,ch=P[i],a=t.dataset.pa;
+ if(t.dataset.pa){e.stopImmediatePropagation();const i=t.closest('#ptools')?G.sel:+t.closest('[data-pi]').dataset.pi,ch=P[i],a=t.dataset.pa;if(!ch)return;
   if(a==='left'&&i>0){[P[i-1],P[i]]=[P[i],P[i-1]];G.sel=i-1}
   if(a==='right'&&i<P.length-1){[P[i+1],P[i]]=[P[i],P[i+1]];G.sel=i+1}
   if(a==='short')ch.beats=Math.max(1,(ch.beats||4)-1);
@@ -3389,7 +3520,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-load],[dat
   if(a==='del'){P.splice(i,1);G.sel=-1}
   if(a==='seed'){S.root=ch.root;S.q=ch.q;S.inv=ch.inv||0;S.vi=0;location.hash='seed';room('seed');return}
   saveP();renderGym();return}
- if(t.dataset.pi!==undefined){const i=+t.dataset.pi;G.sel=i;renderGym();const v=voiceProg(P)[i];play([v.bass.midi,...v.rh.map(x=>x.midi)]);return}
+ if(t.dataset.pi!==undefined){if(t.closest('#ptools'))return;const i=+t.dataset.pi;G.sel=i;renderGym();const v=voiceProg(P)[i];play([v.bass.midi,...v.rh.map(x=>x.midi)]);return}
  if(t.dataset.add){const p=parseRoman(t.dataset.add,K);P.push({...p,inv:0,beats:gBar()});saveP();renderGym();const v=voiceProg(P)[P.length-1];play([v.bass.midi,...v.rh.map(x=>x.midi)]);logIt('added '+t.dataset.add);return}
  if(t.dataset.fam!==undefined){const f=FAMOUS[+t.dataset.fam];if(f.min&&K.mode==='maj'){K.mode='min';K.k=mod(K.k-3,12)}if(!f.min&&K.mode==='min'){K.mode='maj';K.k=mod(K.k+3,12)}
   P=[];addRomans(f.r);if(f.n==='Twelve-bar blues')P.forEach(c=>c.beats=4);saveP();renderGym();toast(f.n+': '+f.why);return}
@@ -3404,6 +3535,19 @@ document.addEventListener('dragstart',e=>{const t=e.target.closest&&e.target.clo
 document.addEventListener('dragend',e=>{document.querySelectorAll('.pc.drag').forEach(x=>x.classList.remove('drag'))});
 document.addEventListener('dragover',e=>{if(e.target.closest&&e.target.closest('#prog'))e.preventDefault()});
 document.addEventListener('drop',e=>{const t=e.target.closest&&e.target.closest('.pc[data-pi]');if(!t)return;e.preventDefault();const from=+e.dataTransfer.getData('text/plain'),to=+t.dataset.pi;if(from===to)return;const[x]=P.splice(from,1);P.splice(to,0,x);G.sel=to;saveP();renderGym()});
+
+/* A1 R7: on a phone the looper is laid out in playing order: loop cards, the chords of the key right under them, then the rest; Play, tempo and Loop
+   sit in a bar above the tab bar (#gDock, beside the tab bar in the page). The same controls are moved (not copied) into the phone slots, so ids, handlers and the reading order stay true. */
+const GMQ=matchMedia('(max-width:760px)');
+function gymArrange(){const ph=GMQ.matches;document.querySelectorAll('#room-gym [data-gmv],#gDock [data-gmv]').forEach(el=>{
+  if(!el._home){el._home=document.createComment('');el.before(el._home)}
+  if(ph)$(el.dataset.gmv).appendChild(el);else el._home.after(el)});
+ $('room-gym').classList.toggle('ph',ph)}
+GMQ.addEventListener('change',gymArrange);gymArrange();
+$('gHow').onclick=()=>{const o=$('room-gym').classList.toggle('how');$('gHow').setAttribute('aria-expanded',o)};
+// a chord card is a button: Enter selects it; so does Space when nothing is sounding (Space still stops sound first)
+document.addEventListener('keydown',e=>{const t=e.target;if(!t.matches||!t.matches('#prog .pc[data-pi]'))return;
+ if(e.key==='Enter'||(e.key===' '&&!(typeof PLAY!=='undefined'&&PLAY.on))){e.preventDefault();t.click()}});
 
 document.addEventListener('change',e=>{const t=e.target;
  if(t.classList.contains('keySel'))setKey(+t.value,K.mode);
@@ -4734,7 +4878,7 @@ function renderClimb9(){if(!C9.vtPick)C9.vt=c9VtDef();const key=C9.key,mode=key.
  <section class="card"><h3>Try · in the Gym and the Oracle</h3>
   <div class="chips">${C9EX.map(x=>x.maj?`<button class="chip" data-load="${x.maj}|maj">⤒ ${x.n}</button>`:`<button class="chip" data-load="${x.min}|min">⤒ ${x.n}</button>`).join('')}</div>
   <p class="note" style="margin:12px 0 0">Challenge 1: in the Gym, take the major ii–V–I and change the last chord to vi7. Then to a minor ii–V a tone lower. Each change is one decision a composer makes at the end of a phrase.</p>
-  <p class="note" style="margin:8px 0 0">Challenge 2: in Level 2 (Voices), load your Gym progression, choose <b>Rootless</b>, and find the voicing that moves least.</p></section>
+  <p class="note" style="margin:8px 0 0">Challenge 2: in the Voicing Lab, load your Gym progression, choose <b>Rootless</b>, and find the voicing that moves least.</p></section>
  <section class="card"><h3>Make · a tune from ii–Vs</h3>
   <p class="desc" style="margin-top:0">Write a 16-bar chord progression that uses at least three ii–Vs: one resolving home, one minor ii–V–i, and one that visits another key. Write a guide-tone line over it in semibreves, then turn it into a melody: keep the guide tones on the strong beats and decorate around them. Comp it with shells or rootless voicings.</p>
   <table class="cadtab crit"><tr><th>Limited</th><th>Sound</th><th>Excellent</th></tr><tr>
@@ -5062,7 +5206,7 @@ function renderClimb12(){const L=Math.max(S.level,5),tabs=[['vamp','Modal vamps'
   <section class="card"><h3>See · ${vp.m.n} on ${pretty(vp.tn)}<span class="sp"></span><button class="mini gold" data-c12play="vamp">▶ Play the vamp</button><button class="mini" data-load="${vp.m.r}|${vp.m.mode}">⤴ Gym</button></h3>
    <div class="bargrid">${vp.L.map(c=>`<div class="bar" style="--c:var(--violet)" data-fn="C"><b>${pretty(chordOf(c.root,c.q,0).sym)}</b><span>${vp.m.r.split(' ')[vp.L.indexOf(c)].replace(/b(?=[IVX])/g,'♭')}</span></div>`).join('')}</div>${FNKEY}
    <p class="desc">The <b>character note</b> of ${vp.m.n} is <b style="color:var(--violet)">${pretty(vp.cn.name)}</b>, the ${vp.m.chn}. The vamp is built so that one of its two chords contains it: that is how the mode announces itself without a cadence. Improvise over it on the ${vp.m.n} scale and lean on ${pretty(vp.cn.name)}.</p>
-   <p class="note">In a vamp nothing pulls home: there is no V–I. The tonic is home because it is where the groove starts, where the bass sits and where the melody keeps returning (climb 5's loop, with the function taken out). Explore the modes themselves in Level 1, Keys, Scales & Intervals.</p></section></div>`;
+   <p class="note">In a vamp nothing pulls home: there is no V–I. The tonic is home because it is where the groove starts, where the bass sits and where the melody keeps returning (climb 5's loop, with the function taken out). Explore the modes themselves in the Keys &amp; Scales Lab.</p></section></div>`;
  if(C12.tab==='plane')body=`<div class="grid clgrid">
   <section class="card"><h3>Hear · one shape, moved in parallel</h3>
    ${lvBands('c12sList',SH,{wrap:'cads',noun:'shapes',label:'Examples',on:s=>s.k===C12.shape,row:s=>`<button class="cad ${s.k===C12.shape?'on':''}" data-c12s="${s.k}"><b>${s.n}</b><span>${s.who}</span></button>`})}
@@ -5800,7 +5944,7 @@ function renderClimb2(){const L=Math.max(S.level,3),MS=C2M.concat(C2OWN?[C2OWN]:
  <section class="card ask"><span class="disp">Ask</span><span class="q">What story does it tell? Two voices are two characters. One holds steady; the other moves around it, pulls away, clashes, gives way, and the two arrive home together at the cadence. Who are your two characters, and what happens between them?</span><button class="mini" data-openj>Answer it in your journal</button></section>
  <section class="card"><h3>Set up the climb</h3>
   <div class="c2set"><div><span class="gl">Cantus</span>${lvBands('c2mList',MS,{wrap:'chips',noun:'cantus modes',label:'cantus modes',on:m=>m.k===C2.mode,row:m=>`<button class="chip ${m.k===C2.mode?'on':''}" data-c2m="${m.k}">${m.k==='own'?'★ ':''}${m.n} <small>on ${m.fin}</small></button>`})}</div>
-  <div><span class="gl">Species</span>${lvBands('c2sList',SPS,{wrap:'chips',noun:'species',label:'species',on:s=>s.k===C2.sp,row:s=>`<button class="chip ${s.k===C2.sp?'on':''}" data-c2s="${s.k}">${s.n} <small>${s.r}</small></button>`})}</div>
+  <div><span class="gl">Species</span>${lvBands('c2sList',SPS,{again:true,wrap:'chips',noun:'species',label:'species',on:s=>s.k===C2.sp,row:s=>`<button class="chip ${s.k===C2.sp?'on':''}" data-c2s="${s.k}">${s.n} <small>${s.r}</small></button>`})}</div>
   ${L>=4?`<div><span class="gl">Counterpoint</span><span class="chips">${['above','below'].map(p=>`<button class="chip ${p===C2.pos?'on':''}" data-c2p="${p}">${p} the cantus</button>`).join('')}</span></div>`:''}
   ${C2.sp===2?`<div><span class="gl">Bar before the end</span><span class="chips"><button class="chip ${C2.pw?'':'on'}" data-c2w="0">two minims (Fux)</button><button class="chip ${C2.pw?'on':''}" data-c2w="1">one semibreve (app option)</button></span></div>`:''}</div>
   <p class="note" style="margin:8px 0 0">${M.feel}${M.fux?' This cantus is Fux\'s own.':own?'':' This cantus was written for the Jungle Gym in Fux\'s style.'} ${sp.d}</p></section>
@@ -5951,7 +6095,7 @@ function renderC3(L,MS,SPS){const M=c2Mode(C2.mode),arr=C2.c3.arr,ci=C3ARR[arr].
  <section class="card ask"><span class="disp">Ask</span><span class="q">Two voices can only make intervals. What changes when a third voice joins? Sing the cantus while two friends sing the other lines: who is holding the harmony together?</span><button class="mini" data-openj>Answer it in your journal</button></section>
  <section class="card"><h3>Set up the climb</h3>
   <div class="c2set"><div><span class="gl">Cantus</span>${lvBands('c2mList',MS,{wrap:'chips',noun:'cantus modes',label:'cantus modes',on:m=>m.k===C2.mode,row:m=>`<button class="chip ${m.k===C2.mode?'on':''}" data-c2m="${m.k}">${m.k==='own'?'★ ':''}${m.n} <small>on ${m.fin}</small></button>`})}</div>
-  <div><span class="gl">Species</span>${lvBands('c2sList',SPS,{wrap:'chips',noun:'species',label:'species',on:s=>s.k===C2.sp,row:s=>`<button class="chip ${s.k===C2.sp?'on':''}" data-c2s="${s.k}">${s.n} <small>${s.r}</small></button>`})}</div>
+  <div><span class="gl">Species</span>${lvBands('c2sList',SPS,{again:true,wrap:'chips',noun:'species',label:'species',on:s=>s.k===C2.sp,row:s=>`<button class="chip ${s.k===C2.sp?'on':''}" data-c2s="${s.k}">${s.n} <small>${s.r}</small></button>`})}</div>
   <div><span class="gl">Cantus in</span><span class="chips">${Object.keys(C3ARR).map(a=>`<button class="chip ${a===arr?'on':''}" data-c3a="${a}">${C3ARR[a].n.replace('Cantus ','')}</button>`).join('')}</span></div>
   <div><span class="gl">Three-voice species</span><span class="chips">${[1,2,3,4].map(s=>`<button class="chip ${s===1?'on':''}" data-c3sp="${s}">${s===1?'all semibreves':['','','second','third','fourth'][s]+' species in one voice'}</button>`).join('')}</span></div></div>
   <p class="note" style="margin:8px 0 0">${M.feel} First species in three parts: semibreves in all voices.</p></section>
@@ -6027,7 +6171,7 @@ function renderC3m(L,MS,SPS){const M=c2Mode(C2.mode),arr=C2.c3.arr,sp=C2.c3.sp,c
  <section class="card ask"><span class="disp">Ask</span><span class="q">When one voice moves faster than the others, where does your ear go? Listen to the model and follow only the slow voices, then only the quick one.</span><button class="mini" data-openj>Answer it in your journal</button></section>
  <section class="card"><h3>Set up the climb</h3>
   <div class="c2set"><div><span class="gl">Cantus</span>${lvBands('c2mList',MS,{wrap:'chips',noun:'cantus modes',label:'cantus modes',on:m=>m.k===C2.mode,row:m=>`<button class="chip ${m.k===C2.mode?'on':''}" data-c2m="${m.k}">${m.k==='own'?'★ ':''}${m.n} <small>on ${m.fin}</small></button>`})}</div>
-  <div><span class="gl">Species</span>${lvBands('c2sList',SPS,{wrap:'chips',noun:'species',label:'species',on:s=>s.k===C2.sp,row:s=>`<button class="chip ${s.k===C2.sp?'on':''}" data-c2s="${s.k}">${s.n} <small>${s.r}</small></button>`})}</div>
+  <div><span class="gl">Species</span>${lvBands('c2sList',SPS,{again:true,wrap:'chips',noun:'species',label:'species',on:s=>s.k===C2.sp,row:s=>`<button class="chip ${s.k===C2.sp?'on':''}" data-c2s="${s.k}">${s.n} <small>${s.r}</small></button>`})}</div>
   <div><span class="gl">Cantus in</span><span class="chips">${Object.keys(C3ARR).map(a=>`<button class="chip ${a===arr?'on':''}" data-c3a="${a}">${C3ARR[a].n.replace('Cantus ','')}</button>`).join('')}</span></div>
   <div><span class="gl">Three-voice species</span><span class="chips">${[1,2,3,4].map(s=>`<button class="chip ${s===sp?'on':''}" data-c3sp="${s}">${s===1?'all semibreves':['','','second','third','fourth'][s]+' species in one voice'}</button>`).join('')}</span></div>
   <div><span class="gl">Moving voice</span><span class="chips">${[0,1,2].filter(v=>v!==ci).map(v=>`<button class="chip ${v===spv?'on':''}" data-c3spv="${v}">${vn[v]}</button>`).join('')}</span></div></div></section>
@@ -7316,7 +7460,7 @@ function renderPhrase(el){const st=phState(),key=phKey(),ex=PHEX.find(x=>x.k===(
   <p class="desc" style="margin-top:10px">A <b>period</b> is two phrases: a question (the <i>antecedent</i>, ending with a weaker cadence) and an answer (the <i>consequent</i>, ending with a stronger one). If the answer starts like the question it is a <b>parallel period</b>; if it starts with new material it is a <b>contrasting period</b>.</p>
   <p class="desc" style="margin-top:10px">A <b>sentence</b> works differently: an idea (2 bars), the idea again (2 bars), then a <b>continuation</b> (4 bars) where the idea breaks into smaller pieces, the chords change faster, and everything drives to one cadence at the end. There is no cadence in bar 4.</p>
   <p class="desc" style="margin-top:10px"><b>Where these terms come from.</b> Period and sentence are terms from the analysis of Classical music (Haydn, Mozart, Beethoven), described by Arnold Schoenberg and William Caplin. Songs, hymns and film themes use the same shapes, and you can hear question-and-answer phrasing in pop and jazz too, but the imperfect and perfect cadence rules here are common-practice harmony.</p>
-  <table class="cadtab" style="margin-top:14px"><tr><th>Shape</th><th>Bars</th><th>Plan</th><th>Cadences</th></tr><tr><td><b>Phrase</b></td><td>4</td><td>idea → cadence</td><td>one, at the end</td></tr><tr><td><b>Period</b></td><td>4 + 4</td><td>idea → weak cadence · idea → strong cadence</td><td>HC or IAC, then PAC</td></tr><tr><td><b>Sentence</b></td><td>2 + 2 + 4</td><td>idea · idea again · continuation → cadence</td><td>one, in bar 8</td></tr></table></section>
+  <table class="cadtab" style="margin-top:14px"><tr><th>Shape</th><th>Bars</th><th>Plan</th><th>Cadences</th></tr><tr><td><b>Phrase</b></td><td>4</td><td>idea → cadence</td><td>one, at the end</td></tr><tr><td><b>Period</b></td><td>4 + 4</td><td>idea → weak cadence · idea → strong cadence</td><td>imperfect cadence (or perfect, less final), then perfect cadence</td></tr><tr><td><b>Sentence</b></td><td>2 + 2 + 4</td><td>idea · idea again · continuation → cadence</td><td>one, in bar 8</td></tr></table></section>
  <section class="card"><h3>Try · plan the shape<span class="sp"></span><button class="mini" data-hist="forms:u" title="Undo (Ctrl/⌘ Z)">↶ Undo</button><button class="mini" data-hist="forms:r" title="Redo">↷ Redo</button></h3>
   <div class="go" style="margin-bottom:10px"><span class="lbl" style="margin:0 8px 0 0">I want to build</span>${Object.keys(PHT).map(k=>`<button class="chip ${st.target===k?'on':''}" data-pht="${k}">${PHT[k]}</button>`).join('')}</div>
   <p class="note" style="margin:0 0 10px">Each block is two bars. Tap a slot, then choose a block. The checker names what you have built and tells you what is missing.</p>
