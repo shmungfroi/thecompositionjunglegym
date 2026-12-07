@@ -1,9 +1,9 @@
-# Status: The Composition Lab (Composition Jungle Gym)
+# Status: The Jungle Gym (formerly Composition Jungle Gym / The Composition Lab)
 
 Register row: **P10** in the Master Project Register (Ear Lab: P11). Lead: Claude.
 This file is the app's status record (Decision D008). Update it at the end of every working session.
 
-Last updated: 2026-12-07
+Last updated: 2026-12-07 (audit approvals and naming: L137–L139)
 
 ## Where it is
 
@@ -20,7 +20,8 @@ Last updated: 2026-12-07
 
 ## Next, in order
 
-1. **Full detail audit** (decided L127): one Play/Stop toggle everywhere; Ear Lab depth per rung; Analysis deepened and added to; content accuracy; design and first use. Framework: `CJG_Full_Audit_and_Guide_Framework.md`. Ends with the user guide (in-app walkthrough + Word; student and teacher layers).
+0. **Audit done (7 Dec, L137).** Register on branch `audit-050`. Approved: A1 (minus solfa R12–R16), A2, A5, A6, A7, A8. Held: A3, A4 (Justin wants more detail). Then the looper's dominant extensions (sizing first). Naming per L139. Remaining questions: register Q4–Q9, Q12, Q13, Q15–Q20.
+1. ~~**Full detail audit**~~ (done) (decided L127): one Play/Stop toggle everywhere; Ear Lab depth per rung; Analysis deepened and added to; content accuracy; design and first use. Framework: `CJG_Full_Audit_and_Guide_Framework.md`. Ends with the user guide (in-app walkthrough + Word; student and teacher layers).
 2. **Batch 1:** Levels 1–2 content (correction register 0.50).
 3. **Batches 2–4:** Levels 3–4, 5–6, 7.
 
