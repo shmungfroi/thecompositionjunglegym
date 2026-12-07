@@ -7,7 +7,7 @@ Last updated: 2026-12-07 (audit approvals and naming: L137–L139)
 
 ## Where it is
 
-- **Live:** 0.50 on GitHub Pages, https://shmungfroi.github.io/thecompositionjunglegym/ (footer "0.50"). Justin viewed the app on 2026-12-06 and used the Gym loop.
+- **Live:** 0.51 on GitHub Pages (published 2026-12-07, L140; was 0.50), https://shmungfroi.github.io/thecompositionjunglegym/ (footer "0.50"). Justin viewed the app on 2026-12-06 and used the Gym loop.
 - **`main`:** `9a1892a` (0.50 release, published 2026-11-26). `050-levels` = `main`.
 - **Other branches:** many 048/049 working branches remain from earlier builds; all their work is merged into `main` or superseded. None is waiting to merge.
 - **Tests:** `tests/run_all`, 22 suites. Last full gate: 21/22 on `6746617`, the one layout failure fixed in `7d5431c` and re-run clean.
@@ -29,7 +29,7 @@ Last updated: 2026-12-07 (audit approvals and naming: L137–L139)
 
 - **Advanced chord types are not built (found again 2026-12-07).** The app has 23 chord types, topping out at 9ths, 7sus4 and the augmented 6ths. Missing: 11ths and 13ths, the altered dominants (7♭9, 7♯9, 7♯11, 7♭13, 7♭5, 7♯5, 7alt), 9sus4, 13sus4, maj7♯11, m(maj7), 6/9, add11, quartal and slash chords. They are scheduled in Batch 3 (Levels 5–6) and Batch 4 (Level 7). Meanwhile the level list promises "11ths, 13ths" at Level 6 and "altered dominants, quartal and slash chords" at Level 7, so the Chord Library and the Gym stop at 9ths at every level. Justin first flagged dominant alterations on 2026-11-22.
 - **Level lines that promise more than is built** (data test in `unit_test`, audit R20): Level 4 "modulation" (first item is at Level 5); Level 6 "11ths", "13ths", "augmented 6ths" (in the data but not pickable in the Chord Lab at Level 6), "melodic-minor colours"; Level 7 "altered dominants", "slash chords". Wording kept (L133); built in Batches 3–4.
-- Question for Justin: K. 331 Var. III bar 12 (vii°7/V – V) still accepts only "Imperfect" in blind analysis; include it with the four V-of-V items (L138 Q10)?
+- K. 331 Var. III bar 12 (vii°7/V – V): accept both answers in blind analysis (Justin, L140); not built yet.
 - Integrate the Voice Lab wing (P14) on current `main`, with a new version number.
 - Seed Bank (Chord Library) layout could be more intuitive (`CJG_Future_Flags.md`).
 - Climb 1 pentatonic drone (replaces the Ionian/Aeolian stand-in at Levels 1–2).
