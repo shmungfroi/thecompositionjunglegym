@@ -274,6 +274,28 @@ async def gym_engine(p,fails):
     first=next((i for i,g in enumerate(gaps) if abs(g-.4)<.002),None)
     if first is None or after[first]-tc>60/90*4: F('R21',f'new beat spacing (0.4 s) not heard within one bar of the change: gaps {gaps[:8]}')
     elif any(abs(g-.4)>.002 for g in gaps[first:]): F('R21',f'beat spacing not steady after the change: {gaps[first:first+8]}')
+    # R21: a groove change (block -> pulse) is heard within one bar: chord hits on beats that are not chord starts
+    await setup('I vi IV V',4,90,'block')
+    await pg.evaluate("document.getElementById('gPlay').click()");await pg.wait_for_timeout(1500)
+    tc=await pg.evaluate("()=>{const e=document.getElementById('gPat');e.value='pulse';e.dispatchEvent(new Event('change',{bubbles:true}));return AC.currentTime}")
+    await pg.wait_for_timeout(3200)
+    r=await pg.evaluate("()=>({sc:__SC.map(x=>[x.t,x.i]),T:__T.map(x=>x[1])})");await pg.evaluate("stopAll()")
+    starts=[]
+    for k,(t,i) in enumerate(r['sc']):
+        if k==0 or r['sc'][k-1][1]!=i: starts.append(t)
+    mid=sorted(t for t in set(round(x,4) for x in r['T']) if t>tc and all(abs(t-s0)>.02 for s0 in starts))
+    st['R21 beats']+=len(mid)
+    if not mid or mid[0]-tc>60/90*4: F('R21',f'groove change: first off-chord-start hit {mid[:1]} s after {tc:.2f} (one bar = {60/90*4:.2f} s)')
+    # R21: a metre change (4/4 -> 3/4) is heard within one bar: the chords change every 3 beats from the next chord on
+    await setup('I vi IV V',4,120,'pulse')
+    await pg.evaluate("document.getElementById('gPlay').click()");await pg.wait_for_timeout(700)
+    tc=await pg.evaluate("()=>{const e=document.getElementById('gMet');e.value='3/4';e.dispatchEvent(new Event('change',{bubbles:true}));return AC.currentTime}")
+    await pg.wait_for_timeout(4500)
+    r=await pg.evaluate("()=>__SC.map(x=>[x.t,x.i])");await pg.evaluate("stopAll()")
+    starts=[t for k,(t,i) in enumerate(r) if k==0 or r[k-1][1]!=i]
+    gaps=[round(b2-a2,3) for a2,b2 in zip(starts,starts[1:]) if a2>tc]
+    st['R21 beats']+=len(gaps)
+    if not gaps or abs(gaps[1 if len(gaps)>1 else 0]-1.5)>.01: F('R21',f'metre change: chord lengths after the change {gaps} s (3 beats = 1.5 s)')
     # R22: 10 passes, every beat gap (seams included) equals the beat within 5 ms; nothing stops between passes; the last chord rings over the seam
     await setup('I vi IV V',1,200,'pulse')
     t0=await pg.evaluate("()=>{document.getElementById('gPlay').click();return AC.currentTime}")
