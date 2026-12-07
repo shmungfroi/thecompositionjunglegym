@@ -1242,7 +1242,7 @@ async def main():
                     fail('A1', f"R11 {where}: imperfect and perfect are not both accepted ({x['alt']}, {x['T']['perfect']['j']}, {x['T']['imperfect']['j']})")
                 for g in ['perfect', 'imperfect', 'null']:
                     t = x['T'][g]['t']
-                    if 'imperfect cadence in the home key' not in t or 'perfect cadence in the new key' not in t or x['vkey'] not in t or t.find('imperfect cadence in the home key') > t.find('perfect cadence in the new key'):
+                    if not re.search(r'In the home key \([^)]*\) it is an imperfect cadence', t) or 'perfect cadence in the new key' not in t or x['vkey'] not in t or t.find('it is an imperfect cadence') > t.find('perfect cadence in the new key'):
                         fail('A1', f'R11 {where} given {g}: feedback does not give both readings (Australian terms first): {t}')
             elif x['alt']:
                 fail('A1', f"R11 {where}: accepts {x['alt']} too, but it does not end V of V - V")
