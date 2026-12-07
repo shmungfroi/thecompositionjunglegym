@@ -1707,7 +1707,7 @@ details:not([open])>summary.lvch{margin-bottom:0}
 .prog{min-height:112px}
 .pc{padding-bottom:10px}.pc .beats{margin:10px 0 0}
 .pc:focus-visible{outline:2px solid var(--goldhi);outline-offset:3px}
-.pc.sel{box-shadow:0 0 0 2px var(--c);background:color-mix(in srgb,var(--c) 9%,#0e0c08)}
+.pc.sel{box-shadow:0 0 0 2px var(--c);background:color-mix(in srgb,var(--c) 9%,var(--inset))}
 .pc.sel.now,.pc.now{box-shadow:0 0 0 2px var(--goldhi),0 0 26px rgba(240,212,138,.35)}
 .ptools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
 .ptools:empty{display:none}
@@ -1715,12 +1715,12 @@ details:not([open])>summary.lvch{margin-bottom:0}
 .ptools .pwho{display:inline-flex;align-items:baseline;gap:8px;margin-right:8px;font-size:16px;font-weight:600;color:var(--ivory);white-space:nowrap}
 .ptools .pwho .disp{font-size:26px;font-weight:400;line-height:1;color:var(--c)}
 .ptools .pwho small{font-size:13px;font-weight:400;color:var(--muted)}
-.ptools button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:#0e0c08;color:var(--ivory);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap;transition:border-color .15s,color .15s}
+.ptools button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--inset);color:var(--ivory);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap;transition:border-color .15s,color .15s}
 .ptools button:hover:not([disabled]){border-color:rgba(201,162,74,.6);color:var(--goldhi)}
 .ptools button:focus-visible{outline:2px solid var(--goldhi);outline-offset:2px}
 .ptools button[disabled]{opacity:.38;cursor:default}
 .ptools .pm{margin-left:0}.ptools button[data-pa=left]{margin-left:10px}
-.ptools .plib{border-color:transparent;background:none;color:var(--gold);padding:0 10px;text-decoration:underline;text-decoration-color:rgba(201,162,74,.45);text-underline-offset:4px}
+.ptools .plib{border-color:transparent;background:none;color:var(--gold);padding:0 10px;text-decoration:underline;text-decoration-color:rgba(201,162,74,.55);text-underline-offset:4px}
 .ptools .pdel{margin-left:auto;border-color:rgba(209,94,93,.5);color:var(--red)}
 .ptools .pdel:hover:not([disabled]){border-color:var(--red);color:var(--red)}
 #gMetNote{margin:-6px 0 12px}
@@ -1734,7 +1734,7 @@ details:not([open])>summary.lvch{margin-bottom:0}
  #room-gym .kicker{display:none}
  #room-gym .ghd h1{font-size:27px;letter-spacing:1px;margin:0 0 4px;white-space:nowrap}
  #room-gym .ghd h1.disp:after{display:none}
- .ghow{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--gold);font:inherit;font-size:13.5px;font-weight:400;letter-spacing:0;text-transform:none;text-decoration:underline;text-decoration-color:rgba(201,162,74,.45);text-underline-offset:4px;cursor:pointer;white-space:nowrap}
+ .ghow{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--gold);font:inherit;font-size:13.5px;font-weight:400;letter-spacing:0;text-transform:none;text-decoration:underline;text-decoration-color:rgba(201,162,74,.55);text-underline-offset:4px;cursor:pointer;white-space:nowrap}
  .ghow:after{content:"";width:6px;height:6px;margin:-3px 2px 0 8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .15s}
  .ghow[aria-expanded=true]:after{transform:rotate(-135deg);margin-top:3px}
  #gSub{display:none;font-size:14px;line-height:1.5;margin:0 0 12px;max-width:none}
@@ -1786,7 +1786,7 @@ details:not([open])>summary.lvch{margin-bottom:0}
  #gChordCard .search.rn{min-height:44px}
  #gSlotAsk .ask{margin:0 0 18px}
  /* Play, tempo and Loop stay in reach above the tab bar */
- .gdock{display:block;position:fixed;left:0;right:0;bottom:calc(61px + env(safe-area-inset-bottom));z-index:7;padding:6px 12px;background:rgba(15,13,9,.98);border-top:1px solid var(--line)}
+ .gdock{display:block;position:fixed;left:0;right:0;bottom:calc(61px + env(safe-area-inset-bottom));z-index:7;padding:6px 12px;background:rgba(15,13,9,.97);border-top:1px solid var(--line)}
  body:has(#room-gym[hidden]) .gdock{display:none}
  .gdock .gbar{display:flex;align-items:center;gap:10px}
  .gdock .mini{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:22px;font-size:14px}
