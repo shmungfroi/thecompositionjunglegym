@@ -327,7 +327,7 @@ async def gym_engine(p,fails):
     g0=await pg.evaluate("MAST.gain.value")
     await pg.evaluate("document.querySelector('#prog [data-pi=\"1\"]').click()");await pg.wait_for_timeout(200)
     g1=await pg.evaluate("MAST.gain.value")
-    await pg.evaluate("document.querySelector('#prog [data-pi=\"1\"] [data-pa=\"inv\"]').click()");await pg.wait_for_timeout(200)
+    await pg.evaluate("document.querySelector('#ptools [data-pa=\"inv\"]').click()");await pg.wait_for_timeout(200)
     g2=await pg.evaluate("MAST.gain.value");st['R24']=3
     if not (abs(g1-g0)<1e-6 and abs(g2-g0)<1e-6): F('R24',f'master level {g0} -> {g1} (card) -> {g2} (inv)')
     if not await pg.evaluate("PLAY.on&&PLAY.src==='gym'"): F('R24','the audition stopped the loop')

@@ -28,6 +28,8 @@ Last updated: 2026-12-07 (audit approvals and naming: L137–L139)
 ## Known gaps
 
 - **Advanced chord types are not built (found again 2026-12-07).** The app has 23 chord types, topping out at 9ths, 7sus4 and the augmented 6ths. Missing: 11ths and 13ths, the altered dominants (7♭9, 7♯9, 7♯11, 7♭13, 7♭5, 7♯5, 7alt), 9sus4, 13sus4, maj7♯11, m(maj7), 6/9, add11, quartal and slash chords. They are scheduled in Batch 3 (Levels 5–6) and Batch 4 (Level 7). Meanwhile the level list promises "11ths, 13ths" at Level 6 and "altered dominants, quartal and slash chords" at Level 7, so the Chord Library and the Gym stop at 9ths at every level. Justin first flagged dominant alterations on 2026-11-22.
+- **Level lines that promise more than is built** (data test in `unit_test`, audit R20): Level 4 "modulation" (first item is at Level 5); Level 6 "11ths", "13ths", "augmented 6ths" (in the data but not pickable in the Chord Lab at Level 6), "melodic-minor colours"; Level 7 "altered dominants", "slash chords". Wording kept (L133); built in Batches 3–4.
+- Question for Justin: K. 331 Var. III bar 12 (vii°7/V – V) still accepts only "Imperfect" in blind analysis; include it with the four V-of-V items (L138 Q10)?
 - Integrate the Voice Lab wing (P14) on current `main`, with a new version number.
 - Seed Bank (Chord Library) layout could be more intuitive (`CJG_Future_Flags.md`).
 - Climb 1 pentatonic drone (replaces the Ionian/Aeolian stand-in at Levels 1–2).

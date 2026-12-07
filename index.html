@@ -1796,7 +1796,7 @@ details:not([open])>summary.lvch{margin-bottom:0}
  .gbar .rng{display:flex;align-items:center;gap:8px;min-height:44px}
  .gbar input[type=range]{flex:1 1 0;min-width:0;width:auto;height:44px;margin:0;accent-color:var(--gold)}
  .gbar .rng b{flex:none;min-width:58px;text-align:right;font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ivory);white-space:nowrap;font-variant-numeric:tabular-nums}
- body:has(#room-gym:not([hidden])) .tstop{bottom:calc(130px + env(safe-area-inset-bottom))}
+ body:has(#room-gym:not([hidden])) .tstop{display:none}   /* IC_A1 S2: in the looper on phones the Play bar is the Stop; the floating Stop no longer covers chord buttons */
 }
 </style></head>
 <body>
@@ -8897,7 +8897,8 @@ function earRecord(kind){EAR.st[EAR.drill]=earStatNext(earSt(),kind);EAR.resetUn
 // 'correct' | 'nearly' | 'wrong'. Nearly only at cadences rung 3: with EAR_NEARLY, the answer given is the family (CADPARENT) of a Phrygian
 // or cadential 6/4 answer; with CAD64_INT_NEARLY, "Cadential 6/4" for an interrupted cadence reached through a cadential 6/4.
 // The reverse (Phrygian for a plain imperfect cadence, Cadential 6/4 for a plain perfect one) names something that is not there: wrong.
-function earJudge(q,given){if(q&&given===q.a)return'correct';if(q&&q.d==='blind'&&q.alt&&q.alt.includes(given))return'correct';   // audit R11if(!q||q.d!=='cad'||q.l!==3)return'wrong';
+function earJudge(q,given){if(q&&given===q.a)return'correct';if(q&&q.d==='blind'&&q.alt&&q.alt.includes(given))return'correct';   // audit R11
+ if(!q||q.d!=='cad'||q.l!==3)return'wrong';
  if(EAR_NEARLY&&CADPARENT[q.a]&&CADPARENT[q.a]===given)return'nearly';if(CAD64_INT_NEARLY&&given==='cad64'&&earCad64Int(q))return'nearly';return'wrong'}
 // ok: true, false, or 'nearly'; given null = "Show me"
 function earMark(ok,given){if(EAR.done)return;EAR.done=true;const kind=given===null?'shown':ok==='nearly'?'nearly':ok?'ok':'miss';earRecord(kind);
@@ -9759,7 +9760,7 @@ const earBlindFig=t=>t.replace(/(64|65|43|42|6)(?=$|[\/\s)])/g,f=>({64:'⁶₄',
 function earBlindTxt(q,g){const ch=String(q.chords||'').split(/\s*–\s*/).map(earBlindFig),n=ch.length,fin=ch[n-1],pen=ch[n-2]||'V',all=ch.join(' – '),
   m=/cadence in ([A-G][♭♯]? (?:major|minor))/.exec(q.label||''),lk=m?m[1]:null,pic=!lk&&/minor/.test(q.key||'')&&fin==='I',a=q.a;
  // audit R11 (Q10): both readings, the Australian terms first
- if(q.alt&&(g===null||g===a||q.alt.includes(g)))return`Both answers are right here. In the home key (${q.key}) it is an imperfect cadence in the home key: the phrase stops on ${fin} and waits, reached through its own dominant, ${pen}. Heard on its own, the same two chords are a perfect cadence in the new key: ${pen} is the dominant of ${q.vkey} and goes to its tonic, ${fin}, a full stop in ${q.vkey}. Which you hear depends on how much of the music you keep in your ear.`;
+ if(q.alt&&(g===null||g===a||q.alt.includes(g)))return`Both answers are right here. In the home key (${q.key}) it is an imperfect cadence: the phrase stops on ${fin} and waits, reached through its own dominant, ${pen}. Heard on its own, the same two chords are a perfect cadence in the new key: ${pen} is the dominant of ${q.vkey} and goes to its tonic, ${fin}, a full stop in ${q.vkey}. Which you hear depends on how much of the music you keep in your ear.`;
  if(g===null||g===a){
   if(a==='perfect')return lk?`A perfect cadence, ${all}: for a moment the music is in ${lk} (a tonicisation). ${pen} is the dominant of that key and goes to its tonic, ${fin}; the bass lands on the root of ${fin}. A full stop in ${lk}.`
    :`A perfect cadence, ${all}: the dominant goes to the home chord${pic?', made major (a Picardy third)':''}, and the bass lands on its root. A full stop.`;
