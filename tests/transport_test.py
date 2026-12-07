@@ -24,6 +24,9 @@ VIEWS=[r for r in ['seed','keys','voice','gym','oracle','forms','analysis','ear'
 SOUND="()=>{const n=AC?AC.currentTime:0;return __N.filter(x=>x.e>n+0.25).length}"
 async def main():
     fails=[];stats={'trials':0,'silent':0}
+    if os.environ.get('GYM_ONLY'):   # run only the audit 050 looper / drone / hidden-page section (development)
+        async with async_playwright() as p: gym=await gym_engine(p,fails)
+        print(json.dumps({'gym':gym,'fails':fails[:40],'n_fails':len(fails)},ensure_ascii=False,indent=1));sys.exit(1 if fails else 0)
     if os.environ.get('EAR_ONLY'):   # run only the Ear Lab section (development)
         async with async_playwright() as p: ear=await ear_transport(p,fails)
         print(json.dumps({'ear':ear,'fails':fails[:40],'n_fails':len(fails)},ensure_ascii=False,indent=1));sys.exit(1 if fails else 0)
@@ -91,7 +94,8 @@ async def main():
             if not okk: fails.append(('nav',lab,'',str(s)))
         await b.close()
         ear=await ear_transport(p,fails)
-    print(json.dumps({'stats':stats,'nav':nav,'ear':ear,'fails':fails[:40],'n_fails':len(fails),'page_errors':errs[:5]},ensure_ascii=False,indent=1))
+        gym=await gym_engine(p,fails)
+    print(json.dumps({'stats':stats,'nav':nav,'ear':ear,'gym':gym,'fails':fails[:40],'n_fails':len(fails),'page_errors':errs[:5]},ensure_ascii=False,indent=1))
     sys.exit(1 if fails or errs or stats['silent']!=stats['trials'] else 0)
 
 EARHOOK="""(()=>{window.__N=[];const st0=AudioScheduledSourceNode.prototype.start,sp0=AudioScheduledSourceNode.prototype.stop;
@@ -222,5 +226,122 @@ async def ear_transport(p,fails):
         if errs: F(f'{w}px','page errors',errs[:3])
         await b.close()
     st.update(worst);return st
+
+# ---- audit 050 (fix A1/A2, engine): the Gym looper R1, R21-R25 and the climb 1 drone button R2 ----
+GYMHOOK="""(()=>{window.__T=[];window.__SC=[];window.__STOPS=0})()"""
+GYMWRAP="""()=>{const t0=tone,s0=sched,a0=stopAll;tone=function(m,t,...r){__T.push([m,t]);return t0.call(this,m,t,...r)};
+ sched=function(v,t,beats,spb,bi,from,to){__SC.push({t,i:typeof GYM!=='undefined'?GYM.i:__SC.length%P.length,pcs:[v.bass.midi,...v.rh.map(n=>n.midi)].map(x=>((x%12)+12)%12)});return s0.apply(this,arguments)};
+ stopAll=function(){__STOPS++;return a0.apply(this,arguments)}}"""
+async def gym_engine(p,fails):
+    st={'R1 chords checked':0,'R21 beats':0,'R22 seams':0,'R23':0,'R24':0,'R25':0,'R2':0}
+    def F(*a): fails.append(('gym engine',)+a)
+    b=await cjg.launch(p);pg=await b.new_page(viewport={'width':1440,'height':900});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
+    await pg.add_init_script(HOOK);await pg.route('**/*',route);await pg.goto('http://app/index.html#gym');await pg.wait_for_timeout(1500)
+    await pg.evaluate("ac()");await pg.evaluate(GYMHOOK);await pg.evaluate(GYMWRAP)
+    async def setup(rn,beats,tempo,pat,key=(0,'maj'),loop=True):
+        await pg.evaluate("""([rn,beats,tempo,pat,k,md,loop])=>{stopAll();K.k=k;K.mode=md;P=[];addRomans(rn);P.forEach(c=>c.beats=beats);G.tempo=tempo;G.pat=pat;G.metre='4/4';G.loop=loop;saveP();renderGym();__T.length=0;__SC.length=0;__STOPS=0;__N.length=0}""",[rn,beats,tempo,pat,key[0],key[1],loop])
+    disp="()=>P.map(c=>[...new Set(chordOf(c.root,c.q,c.inv||0).tones.map(t=>((t.midi%12)+12)%12))].sort((a,b)=>a-b))"
+    # R1: replace the progression while the loop plays (key, famous loop, undo); from the next beat on, every chord sounds as displayed
+    for how,js in [('key change',"setKey(7,'maj')"),('famous loop',"document.querySelector('[data-fam=\"0\"]').click()"),('undo',"HIST.gym.undo()")]:
+        await setup('I IV V I',1,120,'block')
+        if how=='undo': await pg.evaluate("P=[];addRomans('ii V I vi');P.forEach(c=>c.beats=1);saveP();renderGym();HIST.gym.u.length=0;P=[];addRomans('I IV V I');P.forEach(c=>c.beats=1);saveP();renderGym()")
+        await pg.evaluate("document.getElementById('gPlay').click()");await pg.wait_for_timeout(1300)
+        tc=await pg.evaluate(f"()=>{{{js};if(P.some(c=>c.beats!==1)){{P.forEach(c=>c.beats=1)}};return AC.currentTime}}")
+        await pg.wait_for_timeout(3500)
+        r=await pg.evaluate(f"()=>{{const D=({disp})();return{{D,sc:__SC.map(x=>({{...x}})),T:__T.slice(),on:PLAY.on}}}}")
+        await pg.evaluate("stopAll()")
+        if not r['on']: F('R1',how,'the loop stopped')
+        late=[x for x in r['sc'] if x['t']>tc+.6]
+        if len(late)<4: F('R1',how,f'only {len(late)} chords after the change')
+        for x in late:
+            st['R1 chords checked']+=1
+            want=r['D'][x['i']] if x['i']<len(r['D']) else None
+            got=sorted(set(x['pcs']))
+            if want is None or not set(got)<=set(want) or len(set(got))<len(want)-1:
+                F('R1',how,f"chord {x['i']+1} at {x['t']:.2f} s plays pitch classes {got}, the screen shows {want}");break
+            # the tones actually started at that time are those pitch classes
+            tp=sorted({m%12 for m,t in r['T'] if abs(t-x['t'])<.002})
+            if tp!=got: F('R1',how,f"tones at {x['t']:.2f} s are {tp}, chord scheduled {got}");break
+    # R21: a tempo change mid-pass lands within one bar (4 chords x 4 beats; pulse plays every beat)
+    await setup('I vi IV V',4,90,'pulse')
+    await pg.evaluate("document.getElementById('gPlay').click()");await pg.wait_for_timeout(2000)
+    tc=await pg.evaluate("()=>{const e=document.getElementById('gBpm');e.value=150;e.dispatchEvent(new Event('input'));return AC.currentTime}")
+    await pg.wait_for_timeout(3500)
+    sc=await pg.evaluate("__SC.map(x=>x.t)");await pg.evaluate("stopAll()")
+    after=[t for t in sc if t>tc]
+    gaps=[round(b2-a2,4) for a2,b2 in zip(after,after[1:])]
+    st['R21 beats']=len(gaps)
+    first=next((i for i,g in enumerate(gaps) if abs(g-.4)<.002),None)
+    if first is None or after[first]-tc>60/90*4: F('R21',f'new beat spacing (0.4 s) not heard within one bar of the change: gaps {gaps[:8]}')
+    elif any(abs(g-.4)>.002 for g in gaps[first:]): F('R21',f'beat spacing not steady after the change: {gaps[first:first+8]}')
+    # R22: 10 passes, every beat gap (seams included) equals the beat within 5 ms; nothing stops between passes; the last chord rings over the seam
+    await setup('I vi IV V',1,200,'pulse')
+    t0=await pg.evaluate("()=>{document.getElementById('gPlay').click();return AC.currentTime}")
+    await pg.evaluate("(t)=>new Promise(r=>{const f=()=>AC.currentTime>=t?r():setTimeout(f,20);f()})",t0+10*1.2+.3)
+    r=await pg.evaluate("()=>({sc:__SC.map(x=>[x.t,x.i]),stops:__STOPS,on:PLAY.on,N:__N.filter(n=>n.e<n.s+.25).length})");await pg.evaluate("stopAll()")
+    ts=[t for t,i in r['sc']]
+    seams=[k for k,(t,i) in enumerate(r['sc']) if i==0 and k>0]
+    st['R22 seams']=len(seams)
+    if len(seams)<9: F('R22',f'only {len(seams)} seams in 12 s')
+    bad=[(round(ts[k]-ts[k-1],4)) for k in range(1,len(ts)) if abs(ts[k]-ts[k-1]-.3)>.005]
+    if bad: F('R22',f'beat gaps off the beat (0.3 s): {bad[:5]}')
+    if r['stops']!=1 or not r['on']: F('R22',f'stopAll ran {r["stops"]-1} times during the loop (playing: {r["on"]})')   # 1 = the stop that starts every player
+    if r['N']: F('R22',f'{r["N"]} notes were cut short (sounding < 0.25 s)')
+    # R23: Loop off while playing ends playback at the end of the pass; Loop on during a single pass keeps it going
+    await setup('I IV V I',1,120,'block',loop=True)
+    t0=await pg.evaluate("()=>{document.getElementById('gPlay').click();return AC.currentTime}")
+    await pg.wait_for_timeout(600);await pg.evaluate("document.getElementById('gLoop').click()")
+    await pg.evaluate("(t)=>new Promise(r=>{const f=()=>AC.currentTime>=t?r():setTimeout(f,20);f()})",t0+.08+2+.4)
+    r=await pg.evaluate("()=>({on:PLAY.on,sc:__SC.map(x=>x.t),lab:document.getElementById('gPlay').textContent})");st['R23']+=1
+    if r['on'] or len(r['sc'])!=4: F('R23','Loop off',f"still playing {r['on']}, {len(r['sc'])} chords scheduled (4 expected), button {r['lab']}")
+    await setup('I IV V I',1,120,'block',loop=False)
+    await pg.evaluate("document.getElementById('gPlay').click()");await pg.wait_for_timeout(600);await pg.evaluate("document.getElementById('gLoop').click()")
+    await pg.wait_for_timeout(3000);r=await pg.evaluate("()=>({on:PLAY.on,n:__SC.length})");st['R23']+=1
+    if not r['on'] or r['n']<=4: F('R23','Loop on during a single pass',f"playing {r['on']}, {r['n']} chords")
+    await pg.evaluate("stopAll()")
+    # R24: an audition (card tap, palette chord) while the loop plays leaves the master level alone
+    await setup('I vi IV V',2,100,'pulse')
+    await pg.evaluate("document.getElementById('gPlay').click()");await pg.wait_for_timeout(500)
+    g0=await pg.evaluate("MAST.gain.value")
+    await pg.evaluate("document.querySelector('#prog [data-pi=\"1\"]').click()");await pg.wait_for_timeout(200)
+    g1=await pg.evaluate("MAST.gain.value")
+    await pg.evaluate("document.querySelector('#prog [data-pi=\"1\"] [data-pa=\"inv\"]').click()");await pg.wait_for_timeout(200)
+    g2=await pg.evaluate("MAST.gain.value");st['R24']=3
+    if not (abs(g1-g0)<1e-6 and abs(g2-g0)<1e-6): F('R24',f'master level {g0} -> {g1} (card) -> {g2} (inv)')
+    if not await pg.evaluate("PLAY.on&&PLAY.src==='gym'"): F('R24','the audition stopped the loop')
+    # R25: hidden page / pagehide: the Gym loop keeps going and schedules GYMLA.hid ahead; any other sound stops
+    hide="(h)=>{Object.defineProperty(document,'hidden',{get:()=>h,configurable:true});Object.defineProperty(document,'visibilityState',{get:()=>h?'hidden':'visible',configurable:true});document.dispatchEvent(new Event('visibilitychange'))}"
+    await pg.evaluate(hide,True);await pg.wait_for_timeout(150)
+    r=await pg.evaluate("()=>({on:PLAY.on&&PLAY.src==='gym',ahead:typeof GYM!=='undefined'?GYM.t-AC.currentTime:0})")
+    if not r['on'] or r['ahead']<GYMLA_MIN: F('R25','hidden: Gym loop',f"playing {r['on']}, scheduled {r['ahead']:.2f} s ahead")
+    await pg.evaluate("dispatchEvent(new Event('pagehide'))");await pg.wait_for_timeout(100)
+    if not await pg.evaluate("PLAY.on&&PLAY.src==='gym'"): F('R25','pagehide stopped the Gym loop')
+    await pg.evaluate(hide,False);await pg.evaluate("stopAll()");st['R25']+=2
+    for lab,js in [('Library ▶ Hear it',"location.hash='seed';setTimeout(()=>document.getElementById('playBlock').click(),300)"),('Oracle hand',"location.hash='oracle';setTimeout(()=>{oDraw();document.getElementById('oHear').click()},300)")]:
+        await pg.evaluate(js);await pg.wait_for_timeout(700)
+        if not await pg.evaluate(SOUND): F('R25',lab,'did not start');continue
+        await pg.evaluate(hide,True);await pg.wait_for_timeout(200)
+        left=await pg.evaluate(SOUND);await pg.evaluate(hide,False);st['R25']+=1
+        if left: F('R25',lab,f'{left} notes still sounding after the page was hidden')
+    await pg.evaluate("stopAll();location.hash='gym'")
+    # R2: climb 1 drone button after Esc, Space, the top-bar Stop and a room change: reads "▶ Drone on", and one press starts it
+    for how in ['Esc','Space','top-bar Stop','room change']:
+        await pg.evaluate("location.hash='climbs/1'");await pg.wait_for_timeout(500)
+        await pg.evaluate("document.querySelector('[data-c1d]').click()");await pg.wait_for_timeout(400)
+        if not await pg.evaluate("C1.droneOn"): F('R2',how,'drone did not start');continue
+        if how=='Esc': await pg.keyboard.press('Escape')
+        elif how=='Space': await pg.evaluate("document.activeElement&&document.activeElement.blur()");await pg.keyboard.press(' ')
+        elif how=='top-bar Stop': await pg.click('#tStop')
+        else: await pg.evaluate("location.hash='keys'");await pg.wait_for_timeout(300);await pg.evaluate("location.hash='climbs/1'")
+        await pg.wait_for_timeout(400)
+        labs=await pg.evaluate("[...document.querySelectorAll('[data-c1d]')].map(b=>b.textContent.trim())")
+        st['R2']+=1
+        if not labs or any(l!='▶ Drone on' for l in labs): F('R2',how,f'drone buttons read {labs}')
+        await pg.evaluate("document.querySelector('[data-c1d]').click()");await pg.wait_for_timeout(400)
+        if not await pg.evaluate("C1.droneOn&&"+SOUND.replace('()=>','(()=>')+")()>0"): F('R2',how,'one press did not start the drone')
+        await pg.evaluate("stopAll()")
+    if errs: F('page errors',errs[:3])
+    await b.close();return st
+GYMLA_MIN=2.5
 
 asyncio.run(main())

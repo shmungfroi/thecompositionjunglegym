@@ -2338,7 +2338,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDe
 /* the selected row is scrolled into view inside its own scroll area; nothing else moves */
 function lvReveal(root,sel){const el=root&&root.querySelector(sel||'.lvrow.on,.on');if(!el)return;let sc=el.parentElement;while(sc&&sc!==document.body){const cs=getComputedStyle(sc);if(/(auto|scroll)/.test(cs.overflowY)&&sc.scrollHeight>sc.clientHeight+2)break;sc=sc.parentElement}
  if(!sc||sc===document.body)return;const a=el.getBoundingClientRect(),b=sc.getBoundingClientRect();if(a.top<b.top)sc.scrollTop-=b.top-a.top+6;else if(a.bottom>b.bottom)sc.scrollTop+=a.bottom-b.bottom+6}
-let S={root:'B',q:'m7',inv:0,level:5,inst:'piano',vi:0,key:null};
+let S={root:'B',q:'m7',inv:0,level:1,inst:'piano',vi:0,key:null};   // audit R3: a new visitor starts at Level 1
 function chordOf(root,qk,inv=0){
  const q=Q.find(x=>x.k===qk),rl=LET.indexOf(root[0]),rpc=pcOf(root);
  const tones=q.d.map(d=>{const s=DEG[d];return{d,s,...spell(rl+degNum(d)-1,rpc+s+60)}});
@@ -2378,9 +2378,9 @@ function smpTone(m,t0,k,vel,dur){const B=SBUF[k];if(!B)return false;let best=nul
   if(lp){e=t0+dur;src.loop=true;src.loopStart=L.P;src.loopEnd=L.Q;const tp=t0+L.P/rate,tau=3.5,fl=pk*.4;
    if(e>tp){g.gain.setValueAtTime(pk,tp);g.gain.setTargetAtTime(fl,tp,tau);g.gain.setValueAtTime(fl+(pk-fl)*Math.exp(-(e-tp)/tau),e)}else g.gain.setValueAtTime(pk,e)}
   else{e=t0+Math.min(dur,L?L.F/rate:len);g.gain.setValueAtTime(pk,e)}
-  g.gain.exponentialRampToValueAtTime(.0001,e+.1);src.connect(g);g.connect(MAST);src.start(t0);src.stop(e+.12);schEnd(e+.12)}
+  g.gain.exponentialRampToValueAtTime(.0001,e+.1);src.connect(g);g.connect(TOUT||MAST);src.start(t0);src.stop(e+.12);schEnd(e+.12)}
  else{g.gain.setValueAtTime(pk,t0+len);g.gain.exponentialRampToValueAtTime(.0001,t0+len+.45);
- src.connect(g);g.connect(MAST);src.start(t0);src.stop(t0+len+.5);schEnd(t0+len+.5)}ACT.push(src);if(ACT.length>600)ACT.splice(0,300);return true}
+ src.connect(g);g.connect(TOUT||MAST);src.start(t0);src.stop(t0+len+.5);schEnd(t0+len+.5)}ACT.push(src);if(ACT.length>600)ACT.splice(0,300);return true}
 /* R13: make a piano sample loopable once. The samples are trimmed with a 1 s fade at the end; the loop sits in the steady part before it.
    Inside the loop the level is evened out (so it doesn't pulse each time round) and the last 0.25 s crossfades into the audio just before
    the loop start, so the jump back is seamless. The loop ends before the sample's fade and while the note is still within 20 dB of its peak
@@ -2409,8 +2409,13 @@ function tone(m,t0,kind,vel=1,len){const sk=smpKind(kind);if(sk){if(smpTone(m,t0
  f.type='lowpass';f.frequency.setValueAtTime(kind==='pluck'?3200:kind==='horn'?900:2400,t0);f.frequency.exponentialRampToValueAtTime(kind==='horn'?1800:500,t0+(kind==='horn'?.15:dur));
  const pk=(kind==='horn'?.16:.22)*vel;g.gain.setValueAtTime(0.0001,t0);g.gain.linearRampToValueAtTime(pk,t0+(kind==='horn'?.06:.006));
  if(kind==='horn'){g.gain.setValueAtTime(pk*.8,t0+.7);g.gain.exponentialRampToValueAtTime(.0001,t0+dur)}else g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
- const g2=a.createGain();g2.gain.value=.25;o.connect(f);o2.connect(g2);g2.connect(f);f.connect(g);g.connect(MAST);o.start(t0);o2.start(t0);ACT.push(o,o2);if(ACT.length>600)ACT.splice(0,300);o.stop(t0+dur+.05);o2.stop(t0+dur+.05);schEnd(t0+dur+.05)}
-function play(midis,gap=0,kind='piano'){const a=ac(),t=a.currentTime+.03;MAST.gain.value=.7/Math.max(1,Math.sqrt(midis.length));midis.forEach((m,i)=>tone(m,t+i*gap,kind))}
+ const g2=a.createGain();g2.gain.value=.25;o.connect(f);o2.connect(g2);g2.connect(f);f.connect(g);g.connect(TOUT||MAST);o.start(t0);o2.start(t0);ACT.push(o,o2);if(ACT.length>600)ACT.splice(0,300);o.stop(t0+dur+.05);o2.stop(t0+dur+.05);schEnd(t0+dur+.05)}
+/* audit R24: while the Gym loop plays, an audition (a tapped chord or card) goes through its own gain node instead of
+   turning the master volume down; otherwise play() sets the master level as before */
+let TOUT=null;
+function play(midis,gap=0,kind='piano'){const a=ac(),t=a.currentTime+.03,lv=.7/Math.max(1,Math.sqrt(midis.length));
+ if(PLAY.on&&PLAY.src==='gym'){const bus=a.createGain();bus.gain.value=lv/(MAST.gain.value||1);bus.connect(MAST);TOUT=bus;try{midis.forEach((m,i)=>tone(m,t+i*gap,kind))}finally{TOUT=null}return}
+ MAST.gain.value=lv;midis.forEach((m,i)=>tone(m,t+i*gap,kind))}
 
 
 /* ---------- beginner piano: one hand, 1-3-5, just above middle C ---------- */
@@ -3074,7 +3079,27 @@ function stopAll(){PLAY.on=false;if(ELT.st!=='idle'||ELT.pend)elIdle('stop');PLA
  if(AC&&MAST){const t=AC.currentTime,old=MAST,g=old.gain.value;try{old.gain.cancelScheduledValues(t);old.gain.setValueAtTime(g,t);old.gain.linearRampToValueAtTime(0,t+.04)}catch(e){}
   ACT.forEach(o=>{try{o.stop(t+.05)}catch(e){}});ACT.clear();MAST=AC.createGain();MAST.gain.value=g;MAST.connect(COMP);setTimeout(()=>{try{old.disconnect()}catch(e){}},300)}
  if(typeof C1!=='undefined'&&C1.droneOn){C1.droneOn=false;if(typeof C1DR!=='undefined')C1DR=[]}
+ // audit R2: the climb 1 drone buttons follow the drone (Esc, Space, the top-bar Stop and leaving the room all come through here)
+ document.querySelectorAll('[data-c1d]').forEach(b=>{b.textContent='▶ Drone on';b.classList.remove('gold');delete b.dataset.playing;delete b.dataset.orig});
  document.querySelectorAll('.now:not(.lvm)').forEach(e=>e.classList.remove('now'));setPlayBtns()}   /* .lvm.now is "your level", not "playing now" (0.50 Fable M1) */
+/* ---------- the Gym's looper (audit 050: R1, R21-R23, R25) ----------
+   A small look-ahead scheduler on the audio clock, one beat at a time. Every beat it reads the current progression (P, so a key change,
+   a famous loop, Undo/Redo or any edit is heard from the next beat), the tempo, groove and metre (so they land within a beat), and at the
+   end of each pass the Loop setting. The next pass starts exactly where the last one ends, with no stop in between, so the last chord
+   rings into the seam. While the page is hidden, browsers wake timers about once a second, so the window grows to GYMLA.hid seconds. */
+const GYM={id:0,t:0,i:0,b:0,k:0,hl:[],once:false,end:0},GYMLA={vis:.12,hid:3};
+function gymPlay(once){stopAll();if(!P.length)return;const a=ac();MAST.gain.value=.42;
+ const id=++GYM.id;Object.assign(GYM,{t:a.currentTime+.08,i:0,b:0,k:0,hl:[],once:!!once,end:0});PLAY.on=true;PLAY.src='gym';setPlayBtns();
+ gymTick();PLAY.timers.push(setInterval(()=>{if(GYM.id===id&&PLAY.on&&PLAY.src==='gym')gymTick()},25))}
+function gymTick(){if(!AC||!PLAY.on||PLAY.src!=='gym')return;const now=AC.currentTime;
+ while(GYM.hl.length&&GYM.hl[0].t<=now+.01)gymStep(GYM.hl.shift().i);
+ if(GYM.end){if(now>=GYM.end-.03)stopAll();return}
+ const la=document.hidden?GYMLA.hid:GYMLA.vis;let n=0;
+ while(GYM.t<now+la&&n++<256){
+  if(GYM.i>=P.length){if(!P.length||GYM.once||!G.loop){GYM.end=GYM.t;return}GYM.i=0;GYM.b=0;GYM.k=0}   // end of a pass: loop on, or stop here
+  const beats=P[GYM.i].beats||4;if(GYM.b>=beats){GYM.i++;GYM.b=0;continue}
+  if(GYM.b===0)GYM.hl.push({t:GYM.t,i:GYM.i});
+  GYM.t=sched(voiceProg(P)[GYM.i],GYM.t,beats,null,GYM.k-GYM.b,GYM.b,GYM.b+1);GYM.b++;GYM.k++}}
 function setPlayBtns(){const g=$('gPlay');if(g)g.textContent=PLAY.on&&PLAY.src==='gym'?'■ Stop':'▶ Play';const o=$('oHear');if(o)o.textContent=PLAY.on&&PLAY.src==='oracle'?'■ Stop':'▶ Hear the hand'}
 function playList(list,src,onStep,loop){
  stopAll();if(!list.length)return;const a=ac(),V=voiceProg(list);MAST.gain.value=.42;
@@ -3089,11 +3114,12 @@ function drum(kind,t,v=1){const A=ac(),g=A.createGain();g.connect(MAST);
  if(kind==='kick'){const o=A.createOscillator();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.55*v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g);o.start(t);o.stop(t+.3);ACT.push(o);return}
  const s=A.createBufferSource(),f=A.createBiquadFilter();s.buffer=noiseBuf();f.type=kind==='snare'?'bandpass':'highpass';f.frequency.value=kind==='snare'?1800:kind==='ride'?5000:7000;
  const L=kind==='snare'?.16:kind==='ride'?.22:.04,pk=(kind==='snare'?.32:kind==='ride'?.07:.06)*v;g.gain.setValueAtTime(pk,t);g.gain.exponentialRampToValueAtTime(.0001,t+L);s.connect(f);f.connect(g);s.start(t);s.stop(t+L+.02);ACT.push(s)}
-/* schedule one chord over `beats` beats of the current metre, from global beat index bi; returns the end time */
-function sched(v,t,beats,spb,bi=0){const M=METR[G.metre],q=gQ(),nb=M.g.length,rh=v.rh.map(n=>n.midi),bass=v.bass.midi,pat=G.pat;
+/* schedule one chord over `beats` beats of the current metre, from global beat index bi; returns the end time.
+   A2 (audit R21): `from`/`to` schedule only beats from..to-1 of the chord (the Gym's looper schedules one beat at a time, starting at t) */
+function sched(v,t,beats,spb,bi=0,from=0,to=beats){const M=METR[G.metre],q=gQ(),nb=M.g.length,rh=v.rh.map(n=>n.midi),bass=v.bass.midi,pat=G.pat;
  const hit=(m,tt,vel)=>tone(m,tt,'piano',vel),chord=(tt,vel)=>rh.forEach(m=>hit(m,tt,vel));
- if(pat==='block'){hit(bass,t,1);chord(t,1)}
- let tt=t;for(let b=0;b<beats;b++){const k=bi+b,gi=k%nb,bar=Math.floor(k/nb),len=M.g[gi],acc=gi===0?1:M.m.includes(gi)?.8:.6;
+ if(pat==='block'&&from===0){hit(bass,t,1);chord(t,1)}
+ let tt=t;for(let b=from;b<to;b++){const k=bi+b,gi=k%nb,bar=Math.floor(k/nb),len=M.g[gi],acc=gi===0?1:M.m.includes(gi)?.8:.6;
   if(pat==='pulse'){if(gi===0||M.m.includes(gi)||b===0)hit(bass,tt,acc);chord(tt+.01,acc)}
   else if(pat==='arp'){if(gi===0||b===0)hit(bass,tt,acc);const seq=rh.concat(rh.slice(1,-1).reverse());for(let s=0;s<len;s++)hit(seq[(k*3+s)%seq.length],tt+s*q,s?.6:acc)}
   else if(pat==='backbeat'){const strong=gi%2===0;drum(strong?'kick':'snare',tt,1);if(strong){hit(bass,tt,acc)}for(let s=0;s<len;s++)drum('hat',tt+s*q,s?.6:1);chord(tt+.01,.55);if(len===3&&strong)drum('kick',tt+2*q,.6)}
@@ -3387,10 +3413,10 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='oN')O.n=+t.value;if(t.id==='oEnd')O.end=t.value;if(t.id==='oStart')O.start=t.checked;if(t.id==='oCol')O.col=t.checked;if(t.id==='oSev')O.sev=t.checked;
 });
 $('gBpm').oninput=e=>{G.tempo=+e.target.value;$('gBpmV').textContent=G.tempo;LS.set('cjg_tempo',G.tempo)};
-$('gPlay').onclick=()=>{if(PLAY.on&&PLAY.src==='gym'){stopAll();return}if(!P.length){toast('Add some chords first');return}playList(P,'gym',gymStep,G.loop);logIt('played the climb')};
+$('gPlay').onclick=()=>{if(PLAY.on&&PLAY.src==='gym'){stopAll();return}if(!P.length){toast('Add some chords first');return}gymPlay(false);logIt('played the climb')};
 $('gLoop').onclick=()=>{G.loop=!G.loop;$('gLoop').textContent='Loop: '+(G.loop?'on':'off')};
 $('gClear').onclick=()=>{if(!P.length)return;const keep=P.slice();P=[];G.sel=-1;stopAll();saveP();renderGym();toast('Climb cleared');LS.set('cjg_prog_undo',keep)};
-$('gRot').onclick=()=>{if(P.length<2)return;P.push(P.shift());saveP();renderGym();if(!PLAY.on)playList(P,'gym',gymStep,false);logIt('rotated the climb')};
+$('gRot').onclick=()=>{if(P.length<2)return;P.push(P.shift());saveP();renderGym();if(!PLAY.on)gymPlay(true);logIt('rotated the climb')};
 $('gSev').onclick=()=>{G.sev=!G.sev;renderGym()};
 $('gCopy').onclick=async()=>{if(!P.length){toast('Nothing to copy yet');return}try{await navigator.clipboard.writeText(chart());toast('Chord chart copied');logIt('copied the chord chart')}catch(e){toast('Copy was blocked by the browser')}};
 $('gMidi').onclick=()=>{if(!P.length){toast('Add some chords first');return}
@@ -7039,12 +7065,22 @@ function anDecorate(){const k=AN.score,m=AN.meta&&AN.meta[k],box=$('anScore');if
   if(top-P(2)>yEnd)mk('line',{x1:cx,y1:yEnd,x2:cx,y2:top-P(2),stroke:'rgba(240,212,138,.55)','stroke-width':1},s,'anlead')});
  anPinUpdate()}
 /* R1: every note sounds for its written length and is released at its end (as E6 in blind analysis); A11: the playing system moves to the top third, one smooth move per system */
-function anPlay(){const m=AN.meta&&AN.meta[AN.score];if(!m)return;stopAll();const a=ac(),sp=AN.speed,t0=a.currentTime+.15;MAST.gain.value=.32;PLAY.on=true;PLAY.src='an';
- m.events.forEach(([ms,p,d])=>{if(ms/sp>600000)return;tone(p,t0+ms/1000/sp,'piano',1,d/1000/sp)});
+/* audit R10: the playing order. meta.json "order" (built from each Humdrum source's own expansion list by scores/src/playorder.py) lists
+   [start, end] spans of the score's time line, so the written repeats are played and a first ending is never followed by its second
+   ending. Returns {ev: [[play ms, MIDI, length ms]], bars: [[play ms, bar id]], end}. A note at the end of a span that jumps elsewhere
+   is cut at the span's end (a tie into the bar that is not played next does not sound). Without "order" the score plays straight through. */
+function anSeq(m){const O=m.order||[[0,Infinity]],ev=[],bars=[];let at=0;
+ O.forEach(([s,e],i)=>{const nx=O[i+1],cont=nx&&nx[0]===e;
+  m.events.forEach(([ms,p,d])=>{if(ms>=s&&ms<e)ev.push([at+ms-s,p,cont?d:Math.min(d,e-ms)])});
+  m.measures.forEach(([n,id,ms])=>{if(ms>=s&&ms<e)bars.push([at+ms-s,id])});
+  at+=(e===Infinity?Math.max(...m.events.map(v=>v[0]+v[2])):e)-s});
+ ev.sort((x,y)=>x[0]-y[0]);return{ev,bars,end:Math.max(...ev.map(x=>x[0]+x[2]))}}
+function anPlay(){const m=AN.meta&&AN.meta[AN.score];if(!m)return;stopAll();const a=ac(),sp=AN.speed,t0=a.currentTime+.15,Q=anSeq(m);MAST.gain.value=.32;PLAY.on=true;PLAY.src='an';
+ Q.ev.forEach(([ms,p,d])=>{if(ms/sp>600000)return;tone(p,t0+ms/1000/sp,'piano',1,d/1000/sp)});
  const svg=$('anScore')&&$('anScore').querySelector('svg');let last=null,lastSys=null;
- m.measures.forEach(([n,id,ms])=>PLAY.timers.push(setTimeout(()=>{if(!svg)return;const g=svg.querySelector(`[data-id="${id}"]`);if(last)last.classList.remove('annow');if(g){g.classList.add('annow');last=g;const s=g.closest('g.system');
+ Q.bars.forEach(([ms,id])=>PLAY.timers.push(setTimeout(()=>{if(!svg)return;const g=svg.querySelector(`[data-id="${id}"]`);if(last)last.classList.remove('annow');if(g){g.classList.add('annow');last=g;const s=g.closest('g.system');
   if(s!==lastSys){lastSys=s;if($('anFollow')&&$('anFollow').checked){const box=$('anScore'),top=anSysTop(g)-anPinH()-4,h=box.clientHeight;const rel=top-box.scrollTop;if(AN.v&&AN.v.phone||rel<0||rel>h/3-anPinH())anScrollTo(top)}}}},(t0-a.currentTime)*1000+ms/sp)));
- const end=Math.max(...m.events.map(e=>e[0]+e[2]));PLAY.timers.push(setTimeout(()=>{if(last)last.classList.remove('annow');stopAll()},(end/sp)+600))}
+ PLAY.timers.push(setTimeout(()=>{if(last)last.classList.remove('annow');stopAll()},(Q.end/sp)+600))}
 /* show the score in the engraving that fits; called on render and when the panel changes width */
 function anShowScore(){const m=AN.meta&&AN.meta[AN.score],w=$('anWrap');if(!m||!w)return Promise.resolve();const L=anLayout();AN.v=L;w.classList.toggle('side',L.side);w.classList.toggle('phone',L.phone);
  const idx=anIndex(m);$('anIdx').innerHTML=idx.map((it,i)=>`<button type="button" data-anjump="${i}" style="--c:${it.col}" aria-current="${i?'false':'true'}"><i></i>${it.lab}<small>${it.sub}</small></button>`).join('');$('anIdx').setAttribute('aria-label',m.sections.length?'Sections':'Phrases');
@@ -7971,7 +8007,7 @@ function ladGenRhy(l,r,o={}){l=Math.max(1,Math.min(10,l));if(l===10)return ladGe
   if(l===8){it.swing=r()<.4&&it.cells.some(b=>b.includes('e2'));it.backbeat=r()<.5}
   it.grp=grp;
   if(l===1||ladRhyNewIn(l,it)===wantNew){
-   it.new=wantNew;it.nb=nb;it.tempo=l===1?lrand(r,66,84):lrand(r,66,100);it.pitch=l===1?72:lpick([67,69,72,74],r);it.clap=l===1;
+   it.new=wantNew;it.nb=nb;it.tempo=l===1?lrand(r,66,84):lrand(r,66,100);it.pitch=l===1?72:lpick([67,69,72,74],r);it.clap=false;   // audit R9: internal rung 1 is place 2, which table 08 plays on a tone (a clap can't show a minim against a note and a rest); no built rung is clapped now
    return ladRhyFinish(it)}}
  throw new Error('lad: rhythm gen '+l)}
 // shared fields: flat answer cells (the anacrusis first), bar lengths, legacy fields for the 0.48 desk (bars = number of bars, a = cells)
@@ -8020,6 +8056,8 @@ function ladRhyMark(q,ans){ans=Array.isArray(ans)?ans.slice():ans&&ans.riff?ans:
  bl.forEach((L,b)=>{for(let x=0;x<L/105;x+=bt){const a=pos+x,e=Math.min(pos+x+bt,pos+L/105);res.beats.push({bar:b+1,beat:x/bt+1,ok:!!gA&&gT.slice(a,e).join()===gA.slice(a,e).join()})}pos+=L/105});
  if(ans.length===truth.length&&ans.every((k,i)=>k===truth[i])){res.ok=true;res.kind='right';return res}
  if(!sigA){res.why='length';return res}
+ // audit R9: a clap has no length, so on a clapped rung an answer with the same onsets is the same sound, and right
+ if(q.clap){const ons=c=>ladRhyEvents(c).ev.filter(e=>!e.rest).map(e=>e.on).join();if(ons(ans)===ons(truth)){res.ok=true;res.kind='right';res.why='same sound when clapped';res.beats.forEach(b=>b.ok=true);return res}}
  // Nearly only when the register's case is the ONLY difference (IC_LADDER_ENG M-9): put the answer's cell back where the answer has
  // syn-co-pa for the tied form (D11), the other septuplet grouping (R9) or a triplet crotchet–quaver for a swung pair (R8), at the same place
  const at=c=>{let p=0;return c.map(k=>{const x=[p,k];p+=LCELL[k]?ladW(k):0;return x})},PT=new Map(at(truth)),NEAR={syn:'synT',q7_34:'q7_43',q7_43:'q7_34',trq:'e2'};
@@ -8447,6 +8485,9 @@ Object.keys(LCELL).forEach(k=>{if(RCELL[k])return;const u=LCELL[k].t.map(([d,kd]
 /* ===================== END EAR LAB LADDERS ENGINE ===================== */
 const EARSC=[['chorale',1],['ohaupt',1],['jesu',2],['k331a',2],['k331d',3],['chopin7',3],['chopin20',3]];
 function cadCat(t){return/Interrupted/i.test(t)?'interrupted':/Plagal/i.test(t)?'plagal':/Imperfect|Half/i.test(t)?'imperfect':'perfect'}
+/* audit R11: the last two chords are a dominant-type V of V (V/V, V65/V, V(7)/V, V7/V (♭5) ...) and then V */
+function earVofV(ch){const p=String(ch||'').split(/\s+–\s+/);if(p.length<2)return false;return/^V(?![a-z\/])/.test(p[p.length-1].trim())&&/^V[^/]*\/V(?![a-z])/.test(p[p.length-2].trim())}
+function earFifthUp(n){const L='CDEFGAB',i=L.indexOf(n[0]),acc=n.slice(1),up=L[(i+4)%7];if(n[0]!=='B')return up+acc;return up+({'♭':'','':'♯','♯':'𝄪'}[acc]??acc)}
 function earBlindPool(l){if(!EAR.blind)return[];return EAR.blind.filter(x=>x.lvl<=l)}
 function earGenBlind(l,r){const P=earBlindPool(l);if(!P.length)return null;const x=epick(P,r);return{d:'blind',...x,a:x.cat}}
 function earGen(d,l,r=Math.random){const q=earGen1(d,l,r);if(q){if(!q.l)q.l=l;q.lvl=l;q.rung=l}return q}   // .l = the content rung (generator), .rung = the rung asked for (they differ only on a split rung, ELSPLIT)
@@ -8457,7 +8498,10 @@ function earLoadBlind(){if(EAR.blind)return Promise.resolve(EAR.blind);return an
  EARSC.forEach(([k,lvl],i)=>{const m=meta[k],doc=new DOMParser().parseFromString(svgs[i],'image/svg+xml');const ms=m.measures.map(x=>x[2]);
   m.cads.forEach(c=>{if(c.blind===false)return;const g=doc.querySelector(`[data-id="${c.id}"]`),me=g&&g.closest('.measure');if(!me)return;const mi=m.measures.findIndex(x=>x[1]===me.getAttribute('data-id'));if(mi<0)return;
    // the excerpt starts three bars back and ends where the cadence chord is released (c.e in meta.json), not at the next barline
-   const s=ms[Math.max(0,mi-3)],e=c.e||(mi+1<ms.length?ms[mi+1]:Math.max(...m.events.map(v=>v[0]+v[2])));out.push({score:k,lvl,key:m.key,t:m.t||k,short:m.short||k,bar:m.measures[mi][0]||String(mi),s,e,a:c.a,cat:cadCat(c.t),label:c.t,chords:c.ch})})});
+   const s=ms[Math.max(0,mi-3)],e=c.e||(mi+1<ms.length?ms[mi+1]:Math.max(...m.events.map(v=>v[0]+v[2])));const it={score:k,lvl,key:m.key,t:m.t||k,short:m.short||k,bar:m.measures[mi][0]||String(mi),s,e,a:c.a,cat:cadCat(c.t),label:c.t,chords:c.ch};
+   // audit R11 (Q10): a close on V reached through V of V is imperfect in the home key and, heard alone, perfect in the key of V: both are right
+   if(earVofV(c.ch)){it.alt=['perfect'];it.vkey=earFifthUp(m.key.split(' ')[0])}
+   out.push(it)})});
  EAR.blind=out;return out}))}
 /* ---- audio: the Ear Lab transport and sounds (register 0.48: EL-1, EL-3, EL-4, EL-12) ----
    Transport API (for the Play/Stop toggle and its progress ring):
@@ -8709,7 +8753,7 @@ function earRecord(kind){EAR.st[EAR.drill]=earStatNext(earSt(),kind);EAR.resetUn
 // 'correct' | 'nearly' | 'wrong'. Nearly only at cadences rung 3: with EAR_NEARLY, the answer given is the family (CADPARENT) of a Phrygian
 // or cadential 6/4 answer; with CAD64_INT_NEARLY, "Cadential 6/4" for an interrupted cadence reached through a cadential 6/4.
 // The reverse (Phrygian for a plain imperfect cadence, Cadential 6/4 for a plain perfect one) names something that is not there: wrong.
-function earJudge(q,given){if(q&&given===q.a)return'correct';if(!q||q.d!=='cad'||q.l!==3)return'wrong';
+function earJudge(q,given){if(q&&given===q.a)return'correct';if(q&&q.d==='blind'&&q.alt&&q.alt.includes(given))return'correct';   // audit R11if(!q||q.d!=='cad'||q.l!==3)return'wrong';
  if(EAR_NEARLY&&CADPARENT[q.a]&&CADPARENT[q.a]===given)return'nearly';if(CAD64_INT_NEARLY&&given==='cad64'&&earCad64Int(q))return'nearly';return'wrong'}
 // ok: true, false, or 'nearly'; given null = "Show me"
 function earMark(ok,given){if(EAR.done)return;EAR.done=true;const kind=given===null?'shown':ok==='nearly'?'nearly':ok?'ok':'miss';earRecord(kind);
@@ -8964,7 +9008,7 @@ function earAnsPush(k){if(Array.isArray(EAR.ans))EAR.ans.push(k);else EAR.ans.ri
 function earRhyAsk(q,l){const M=q?LMET[q.metre]:LMET[LRMET[l][0]],n=q?ladBeatTicks(q.metre,q.grp).length:LMET[LRMET[l][0]].bar/(M.beat||420),nb=q?q.barLen.length+(q.anac?1:0):LRBARS[l],cnt=ELNUMW[n]||n;
  const g=q&&q.grp&&q.metre==='5/4'?`, grouped ${q.grp.join(' + ')}`:q&&q.metre==='7/8'?`, grouped ${(q.grp||[2,2,3]).join(' + ')}`:'';
  if(l===10)return`${earCap(cnt)} clicks count you in, then two bars of a riff and a drum groove play. Write the riff with the tiles, then tap where the kick and snare play.`;
- return`${earCap(cnt)} clicks count you in${g}, then ${nb===1?'one bar':(ELNUMW[nb]||nb)+' bars'} of rhythm ${l===1?'is clapped':'plays on one note'}. Write what you hear.`}
+ return`${earCap(cnt)} clicks count you in${g}, then ${nb===1?'one bar':(ELNUMW[nb]||nb)+' bars'} of rhythm ${q&&q.clap?'is clapped':'plays on one note'}. Write what you hear.`}
 // a setting: one more group at the right of the listening options row (ladder_ui.js setting())
 function earSettingHTML(cap,aria,attr,on,opts){return`<span class="grp set"><span class="cap">${cap}</span><div class="el-seg" role="group" aria-label="${aria}">${opts.map(([k,t,tip])=>`<button ${attr}="${k}" aria-pressed="${k===on}"${tip?` title="${tip}"`:''}>${t}</button>`).join('')}</div></span>`}
 /* ---------------- melody desk, rungs 4 and up: the duration palette (L103) ---------------- */
@@ -9361,7 +9405,7 @@ function earMelFollow(q,first,count,t0){const A=ac();earMelNowClear();for(let i=
  PLAY.timers.push(setTimeout(()=>earMelNow(q,k),ms));PLAY.timers.push(setTimeout(earMelNowClear,ms+600))}}
 /* ---- the room ---- */
 const EARHOW={metre:'Count along. Where does the strongest click fall, and how many beats come before it returns? Then listen inside each beat: does it split in two (simple) or in three (compound)? The speed changes each time (60–120 bpm), so do not use tempo as a clue.',
- rhy:`You hear a count-in of four woodblock beats, then the rhythm (clapped at rung ${rn('rhy',1)}, on one note from rung ${rn('rhy',2)}, so you can hear how long each note lasts). Tap it back on your knee before you answer, then build it beat by beat.`,
+ rhy:`You hear a count-in of four woodblock beats, then the rhythm on one note, so you can hear how long each note lasts. Tap it back on your knee before you answer, then build it beat by beat.`,
  qual:'Each chord is played together, then up as an arpeggio, then together again. Every chord is in root position, played high or low. Listen to the 3rd first (major or minor), then the 5th (perfect, diminished or augmented), then the 7th.',
  cad:`The tonic chord plays first, to set the key. At rung ${rn('cad',1)} you then hear just two chords, the cadence itself; at rungs ${rn('cad',2)}, ${rn('cad',4)} (in minor keys) and ${rn('cad',3)}, a short phrase. Focus on the last two or three chords: does it feel finished (perfect, plagal), unfinished (imperfect), or does it swerve (interrupted)? Rung ${rn('cad',3)} (Level ${EARSTAGE.cad[2]}) adds two answers: the Phrygian cadence (an imperfect cadence in minor, iv⁶–V) and the cadential 6/4 (the decorated approach to V).`,
  bass:'The tonic chord plays first. The first chord of the progression is always I. Sing the bass line back, then name chords 2–4. "Bass only" plays just the bottom notes.',
@@ -9383,7 +9427,7 @@ const ELTIPS={
  mel:[['Sing it back in solfa before you answer.','The key chord plays first and the first note is always given.'],['Movable do.','Do is home in a major key; in a minor key the home is la, and si is the raised 7th that leads up to la.'],['Mind the octave marks.','A comma marks the octave below (s, l, t,), an apostrophe the octave above (d\').']],
  blind:[['Hear the tonic chord first.','It sets the key, then the phrase plays with the score hidden.'],['Name the cadence at the end.','Listen to the last chord, then the one before it.'],['Check it against the score.','Open the same phrase in the Analysis room and compare.']]};
 const ELTIPNOTE={metre:'The speed changes every time (60–120 beats a minute), so fast or slow is never a clue. 6/8 is two beats of three quavers, not six beats. Irregular metres mix groups of 2 and 3: 5/4 here is felt 3+2, 7/8 as 2+2+3.',
- rhy:`The strip under the notes shows how long each sound lasts. A dashed gap is a rest. A dotted crotchet and a quaver is long-short across two beats; <span data-notm>quaver, crotchet, quaver</span> is short-long-short. Rung ${rn('rhy',1)} is clapped; from rung ${rn('rhy',2)} it is on one note, so you can hear how long each note lasts.`,
+ rhy:`The strip under the notes shows how long each sound lasts. A dashed gap is a rest. A dotted crotchet and a quaver is long-short across two beats; <span data-notm>quaver, crotchet, quaver</span> is short-long-short. The rhythm plays on one note, so you can hear how long each note lasts.`,
  qual:'Every chord is in root position, played high or low.',
  cad:`Australian names are used here: perfect cadence (US: authentic cadence), imperfect cadence (US: half cadence), interrupted cadence (US: deceptive cadence). Rung ${rn('cad',3)} (Level ${EARSTAGE.cad[2]}) adds the Phrygian cadence, an imperfect cadence in a minor key (iv⁶–V), and the cadential 6/4, the decorated approach to V.`,
  bass:'The key chord plays first, and chord 1 is always I. "Bass only" plays just the bottom notes.',
@@ -9570,6 +9614,8 @@ function earChordRowHTML(q){const n=q.rns.length,cn=q.a==='cad64'?3:2,key=q.key;
 const earBlindFig=t=>t.replace(/(64|65|43|42|6)(?=$|[\/\s)])/g,f=>({64:'⁶₄',65:'⁶₅',43:'⁴₃',42:'⁴₂',6:'⁶'})[f]);
 function earBlindTxt(q,g){const ch=String(q.chords||'').split(/\s*–\s*/).map(earBlindFig),n=ch.length,fin=ch[n-1],pen=ch[n-2]||'V',all=ch.join(' – '),
   m=/cadence in ([A-G][♭♯]? (?:major|minor))/.exec(q.label||''),lk=m?m[1]:null,pic=!lk&&/minor/.test(q.key||'')&&fin==='I',a=q.a;
+ // audit R11 (Q10): both readings, the Australian terms first
+ if(q.alt&&(g===null||g===a||q.alt.includes(g)))return`Both answers are right here. In the home key (${q.key}) it is an imperfect cadence in the home key: the phrase stops on ${fin} and waits, reached through its own dominant, ${pen}. Heard on its own, the same two chords are a perfect cadence in the new key: ${pen} is the dominant of ${q.vkey} and goes to its tonic, ${fin}, a full stop in ${q.vkey}. Which you hear depends on how much of the music you keep in your ear.`;
  if(g===null||g===a){
   if(a==='perfect')return lk?`A perfect cadence, ${all}: for a moment the music is in ${lk} (a tonicisation). ${pen} is the dominant of that key and goes to its tonic, ${fin}; the bass lands on the root of ${fin}. A full stop in ${lk}.`
    :`A perfect cadence, ${all}: the dominant goes to the home chord${pic?', made major (a Picardy third)':''}, and the bass lands on its root. A full stop.`;
@@ -9588,7 +9634,7 @@ function earTeachCad(q,res){const a=q.a,g=res.given,min=q.key&&q.key.mode==='min
  let t=q.d==='blind'?earBlindTxt(q,g):g===null||g===a?earCadRight(a,q,min):earCadWrong(a,g,q,min,res);
  t=earCadNamed(a,t);
  const last=a==='cad64'?'Hear the last three chords, slowly':'Hear the last two chords, slowly',rp=[{v:'last',t:last},{v:'bassonly',t:'Bass only'},{v:'all',t:'The whole phrase'}];
- if(q.d==='blind')return{kind:res.kind,head:CADL[a],teach:t,replays:[{v:'ending',t:'Hear the ending again'},{v:'all',t:'The whole phrase'}],
+ if(q.d==='blind')return{kind:res.kind,head:q.alt?`${CADL[a]} (home key) · ${CADL[q.alt[0]]} (new key)`:CADL[a],teach:t,replays:[{v:'ending',t:'Hear the ending again'},{v:'all',t:'The whole phrase'}],
   after:`<p class="el-note" data-notm>From ${q.t||q.score}, bar ${q.bar}. <button class="el-btn sm" data-earscore="${q.score}">Open this score in Analysis</button></p>`};
  return{kind:res.kind,head,teach:t,pic:earChordRowHTML(q),replays:rp}}
 function earBassSolTxt(q){return q.bass.map(m=>earSolOfMidi(m,q.key)).join(' – ')}
@@ -9622,9 +9668,9 @@ function earTeach(q,res){const T=q.d==='metre'?earTeachMetre(q,res):q.d==='rhy'?
  return T}
 /* ---- answer areas ---- */
 function earOptCls(v,q,pre=''){if(!EAR.done)return'';const res=EAR.res,g=res&&res.given;
- if(v===q.a)return g===v?'is-ans mine':'is-ans';if(g===v)return res.nearly?'is-near':'is-mine';return'is-dim'}
+ if(v===q.a||(q.alt&&q.alt.includes(v)))return g===v?'is-ans mine':'is-ans';if(g===v)return res.nearly?'is-near':'is-mine';return'is-dim'}
 function earBadge(v,q){if(!EAR.done)return'';const g=EAR.res&&EAR.res.given;
- if(v===q.a)return`<span class="el-badge">${ELICON.tick}<span>${g===v?'Your answer':'Answer'}</span></span>`;
+ if(v===q.a||(q.alt&&q.alt.includes(v)))return`<span class="el-badge">${ELICON.tick}<span>${g===v?'Your answer':'Answer'}</span></span>`;
  if(g===v)return EAR.res.nearly?`<span class="el-badge">${ELICON.near}<span>Your answer</span></span>`:`<span class="el-badge">${ELICON.cross}<span>Your answer</span></span>`;return''}
 function earOptBtn(v,lab,q,o={}){const lock=EAR.done||!q;return`<button class="el-opt ${o.cls||''} ${q?earOptCls(v,q):''}" data-earans="${v}" ${lock?'disabled':''}${o.title?` title="${o.title}"`:''}${o.tk?` data-tk="${o.tk}"`:''}${o.aria?` aria-label="${o.aria}"`:''}>${q?earBadge(v,q):''}${lab}</button>`}
 function ELMETB(m){return METR[m].g.length}
@@ -9817,12 +9863,19 @@ setTimeout(()=>{try{loadSamples('piano')}catch(e){}},1200);
   if(!/^\s*▶/.test(b.textContent))return;
   if(busy()&&performance.now()>=PLAY.guard)stopAll();unmark();const key=sig(b);
   setTimeout(()=>{if(!busy())return;PK=key;const m=b.isConnected&&/^\s*▶/.test(b.textContent)?b:find();if(m)mark(m)},40)},true)})();
+/* audit R25 (Justin's ruling, Q11): when the page is hidden (another browser tab, the phone locked) or left, all sound stops except the
+   Gym loop, which keeps going. Its scheduler looks GYMLA.hid seconds ahead at once, because hidden pages get their timers about once a second. */
+function bgHide(){if(PLAY.on&&PLAY.src==='gym'){gymTick();return}stopAll()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)bgHide()});addEventListener('pagehide',bgHide);
 /* remember the level between visits. 0.50 ICfix (IC V1-1): the old cjg_stage is converted only when cjg_level is absent or is not a number;
    a stored number outside 1-7 (or not whole) is clamped into 1-7 and rewritten, so the migration never runs over a level the learner chose */
 function lvLoad(){try{const raw=localStorage.getItem('cjg_level');let l=lvClamp(raw);
  if(l===null){const o=+localStorage.getItem('cjg_stage');l=LVMIG[o]||null}
  if(l!==null){if(String(l)!==raw)localStorage.setItem('cjg_level',l);S.level=l;if(typeof lvSync==='function')lvSync()}}catch(e){}}
 lvLoad();
+/* audit R4: the chord is not saved between visits, so every visit opens on the default chord; at Levels 1 and 2 that is C major (a Level 1
+   chord), not Bm7 (Level 3). Library and Voicing both show S. */
+if(S.level<=2&&S.root==='B'&&S.q==='m7'&&!S.inv){S.root='C';S.q=''}
 /* journal drafts are kept as you type */
 (()=>{try{const D=JSON.parse(localStorage.getItem('cjg_jdraft')||'[]');[1,2,3,4].forEach(i=>{const t=$('j'+i);if(!t)return;if(D[i-1]&&!t.value)t.value=D[i-1];t.addEventListener('input',()=>{try{localStorage.setItem('cjg_jdraft',JSON.stringify([1,2,3,4].map(k=>$('j'+k)?$('j'+k).value:'')))}catch(e){}})})}catch(e){}})();
 render();renderLog();applyRoute(location.hash.slice(1));termInit();
