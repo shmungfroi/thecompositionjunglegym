@@ -219,7 +219,7 @@ async def main():
                     if not await pg.evaluate("!!(SBUF.piano&&Object.keys(SBUF.piano).length)"):
                         await pg.evaluate("ac();loadSamples('piano')")
                         await pg.wait_for_timeout(3000)
-                    res = await pg.evaluate("""()=>{stopAll();__N.length=0;AN.speed=1;anPlay();const n=__N.map(x=>({s:x.s,e:x.e,k:x.k}));stopAll();return n}""")
+                    res, seq = await pg.evaluate("""()=>{stopAll();__N.length=0;AN.speed=1;anPlay();const n=__N.map(x=>({s:x.s,e:x.e,k:x.k}));stopAll();return[n,anSeq(AN.meta[AN.score]).ev]}""")
                     # a sampled note is one buffer source; a note outside the sample range falls back to the synth (two oscillators, same start and stop)
                     nodes = [x for x in res if x['k'] == 'smp']
                     oc = collections.Counter((x['s'], x['e']) for x in res if x['k'] == 'osc')
@@ -228,7 +228,7 @@ async def main():
                         count['R1 synth-fallback notes'] += n // 2
                     t0 = min(x['s'] for x in nodes)
                     written = collections.defaultdict(list)
-                    for ms, pp, d in m['events']:
+                    for ms, pp, d in seq:   # audit R10: the notes in playing order (repeats played, first endings not run into second)
                         written[ms].append(d)
                     onsets = sorted(written)
                     played = collections.defaultdict(int)
@@ -244,8 +244,12 @@ async def main():
                             fail('I', f'{tag}: a note at {o} ms has no release')
                         elif (x['e'] - x['s']) > max(written[o]) / 1000 + 0.15 + 1e-6:
                             fail('I', f'{tag}: a note at {o} ms sounds {(x["e"]-x["s"]):.2f} s; written {max(written[o])/1000:.2f} s')
-                    if sum(played.values()) != len(m['events']):
-                        fail('I', f'{tag}: {sum(played.values())} notes played, {len(m["events"])} written')
+                    if sum(played.values()) != len(seq):
+                        fail('I', f'{tag}: {sum(played.values())} notes played, {len(seq)} in the playing order')
+                    # audit R10: the playing order is the source's (meta.json "order"): every span's notes, repeats included
+                    want = sum(len([e for e in m['events'] if s0 <= e[0] < e0]) for s0, e0 in m.get('order', [[0, 10 ** 9]]))
+                    if len(seq) != want:
+                        fail('I', f'{tag}: {len(seq)} notes in the playing order, {want} in the order spans')
                 await pg.evaluate("stopAll()")
             if errs:
                 fail('errors', f'@{W}x{Hh}: ' + '; '.join(errs[:5]))

@@ -124,7 +124,7 @@ HOLD_JS = DSP + r"""async()=>{ac();await loadSamples('piano');const out=[],sr=44
  return out}"""
 ANAL_JS = r"""async(sp)=>{ac();await loadSamples('piano');const meta=await anLoadMeta();const out=[];
  for(const k of Object.keys(meta)){const m=meta[k];AN.score=k;AN.speed=sp;__N.length=0;anPlay();const nodes=__N.map(n=>({...n}));stopAll();
-  const ev=m.events.filter(e=>e[0]/sp<=600000);let osc=nodes.filter(n=>n.k==='osc').length;const smp=nodes.filter(n=>n.k==='smp');
+  const ev=anSeq(m).ev.filter(e=>e[0]/sp<=600000);   /* audit R10: the playing order (repeats played) */let osc=nodes.filter(n=>n.k==='osc').length;const smp=nodes.filter(n=>n.k==='smp');
   let bad=[],worst=0;ev.forEach((e,i)=>{const n=smp[i];if(!n){bad.push(`event ${i} not sampled`);return}const w=e[2]/1000/sp,h=n.e-n.s;worst=Math.max(worst,Math.abs(h-w-.075));if(h<w-1e-6||h>w+.15+1e-6)bad.push(`MIDI ${e[1]} at ${e[0]} ms: sounds ${h.toFixed(3)} s, written ${w.toFixed(3)} s`)});
   out.push({k,sp,n:ev.length,smp:smp.length,osc,lo:Math.min(...ev.map(e=>e[1])),long:ev.filter(e=>e[2]/1000/sp>2.6).length,bad:bad.slice(0,4),nbad:bad.length})}
  return out}"""

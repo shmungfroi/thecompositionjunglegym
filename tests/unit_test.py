@@ -404,10 +404,69 @@ async def main():
         ck(ic['saved'] == [5, 6, 12, 18], f"saved internal numbers keep their rung and place {ic['saved']}")
         ck(ic['next'] == [13, 6, 4, 3], f"next written rung by place {ic['next']}")
         h = ic['help']
-        ck('Stage' not in h and 'rung 1,' not in h and 'clapped at rung 2' in h and 'Rung 13 (Level 5)' in h and 'from rung 6' in h and 'the 7th (rung 13)' in h, f"Ear Lab help text: {h[:400]}")
+        ck('Stage' not in h and 'rung 1,' not in h and 'clapped' not in h and 'the rhythm on one note' in h and 'Rung 13 (Level 5)' in h and 'from rung 6' in h and 'the 7th (rung 13)' in h, f"Ear Lab help text: {h[:400]}")
         for k, v in ic['steps'].items():
             ck(v['missing'] == 0 and v['rising'] and not v['sk'], f"steps {k}: {v}")
         ck(ic['ivs'] == '1,2,3,4,5,6,6,7,8,9,10,11,12,3,8,9,10', f"interval semitones {ic['ivs']}")
+        # ---- audit 050 R3, R4 (fix A1): a new visitor (nothing saved) starts at Level 1, and Library and Voicing open on C major ----
+        fr = await b.new_page()
+        await fr.route('**/*', cjg.make_route(REPO))
+        await fr.goto('http://app/index.html#seed')
+        await fr.wait_for_timeout(1200)
+        r34 = await fr.evaluate("""async()=>{const o={level:S.level,stored:localStorage.getItem('cjg_level'),chord:S.root+'|'+S.q,crumb:document.getElementById('crumbSym').textContent,
+            sym:document.getElementById('sym').textContent};location.hash='voice';await new Promise(r=>setTimeout(r,500));o.voice=document.getElementById('vlChord').textContent;return o}""")
+        ck(r34['level'] == 1 and r34['stored'] in (None, '1'), f"R3 new visitor's level {r34['level']} (stored {r34['stored']})")
+        ck(r34['chord'] == 'C|' and r34['crumb'] == 'C' and r34['sym'] == 'C' and r34['voice'] == 'C', f"R4 Level 1, fresh: Library and Voicing open on C major: {r34}")
+        await fr.close()
+        for lv, want in [(2, 'C|'), (3, 'B|m7'), (5, 'B|m7')]:
+            fr = await b.new_page()
+            await fr.add_init_script(f"try{{if(!sessionStorage.getItem('x')){{localStorage.setItem('cjg_level','{lv}');sessionStorage.setItem('x','1')}}}}catch(e){{}}")
+            await fr.route('**/*', cjg.make_route(REPO))
+            await fr.goto('http://app/index.html#seed')
+            await fr.wait_for_timeout(1000)
+            got = await fr.evaluate("S.level+'|'+S.root+'|'+S.q")
+            ck(got == f'{lv}|{want}', f'R4 stored Level {lv}: opens on {got} (expected {lv}|{want})')
+            await fr.close()
+
+        # ---- audit 050 R20 (fix A1, data only): every phrase of each level's description line matches at least one item ----
+        # Items: chord types (Q), the Chord Library picker, scales, cadences, forms, voicings, intervals, every climb example list that
+        # carries levels, and the Ear Lab rungs. A phrase flags when no item at or below its level matches it. Expected until Batches 3-4:
+        # KNOWN below. The level wording is not changed (L133); when content arrives, KNOWN shrinks.
+        src = (REPO / 'index.html').read_text()
+        names = sorted(set(re.findall(r'(?:const|let) ([A-Z][A-Z0-9_]*)=\[', src)))
+        pool = await pg.evaluate("""(names)=>{const o=[];for(const nm of names){let a;try{a=eval(nm)}catch(e){continue}if(!Array.isArray(a))continue;
+            a.forEach(x=>{if(x&&typeof x==='object'&&!Array.isArray(x)&&typeof x.l==='number')o.push({src:nm,l:x.l,n:String(x.n||x.t||x.k||''),k:String(x.k||'')})})}
+            for(const[d,a]of Object.entries(EARSTAGE))a.forEach((l,i)=>o.push({src:'EAR',l,n:EARN[d]+(d==='mel'?' '+(i===0?'do re mi':(LMNEW[i+1]||'')):''),k:d}));
+            Object.entries(VTYPES).forEach(([k,v])=>o.push({src:'VTYPES',l:v.l,n:v.n,k}));o.push(...qualItems().map(x=>({src:'LIBRARY',l:x.l,n:x.n,k:x.k})));
+            return{pool:o,desc:LVDESC}}""", names)
+        P20 = {'beat': r'pulse and metre', 'do–re–mi': r'do re mi', 'major and minor chords': r'^(major|minor)$',
+               'sus and 7th chords': r'suspended|dominant seventh', 'the major scale': r'^Major$', 'first cadences': r'cadence',
+               'all four triads': r'^(diminished|augmented)$', 'colour 7ths': r'^(major|minor) seventh$', 'minor keys': r'minor',
+               'added notes': r'added|sixth', 'half-diminished': r'half-diminished', 'modes': r'Dorian|Phrygian|Lydian|Mixolydian|Locrian|modes',
+               'modulation': r'modulat', '9ths': r'ninth|9th', 'diminished 7ths': r'diminished seventh|diminished 7th',
+               'senior harmony': r'Cadential 6/4|Neapolitan|secondary|Borrowed', 'forms': r'^(rag|sonata|rondo|tv|fugue|sonrondo)$',
+               '11ths': r'eleventh|11th', '13ths': r'thirteenth|13th', 'augmented 6ths': r'augmented 6th|augmented sixth',
+               'melodic-minor colours': r'lydian dominant|altered scale|super ?locrian|lydian augmented|melodic minor \((jazz|modes)',
+               'altered dominants': r'^7[♭♯b#](9|5|11|13)$|^7alt$|altered dominant', 'quartal': r'quartal', 'slash chords': r'slash'}
+        flags = []
+        for lv in range(1, 8):
+            for ph in [x.strip() for x in pool['desc'][lv].split(',')]:
+                ph = re.sub(r'^and ', '', ph)
+                for part in ([ph] if ph in P20 else [x.strip() for x in ph.split(' and ')]):
+                    if part not in P20:
+                        FAIL.append(f'R20 level {lv}: phrase "{part}" has no pattern in the test (add one)')
+                        continue
+                    if not [x for x in pool['pool'] if x['l'] <= lv and (re.search(P20[part], x['n'], re.I) or re.search(P20[part], x['k'], re.I))]:
+                        flags.append(f'{lv}: {part}')
+                if lv == 6 and 'augmented 6ths' in ph:   # register R20 (b): in the data, but the Chord Library cannot pick them
+                    if not any(re.search(r'augmented sixth', x['n']) and x['l'] <= 6 for x in pool['pool'] if x['src'] == 'LIBRARY'):
+                        flags.append('6: augmented 6ths (not in the Chord Library picker)')
+        # '4: modulation' found by this test (7 Dec 2026): the Level 4 line says "modes and modulation", but the first item about modulation is
+        # the Ear Lab melody rung at place 13 (Level 5); reported to the coordinator, not a wording change here
+        KNOWN = ['4: modulation', '6: 11ths', '6: 13ths', '6: augmented 6ths (not in the Chord Library picker)', '6: melodic-minor colours', '7: altered dominants', '7: slash chords']
+        print('R20 level-line words with no items:', flags)
+        ck(flags == KNOWN, f'R20 level-line words with no items changed: {flags} (known until Batches 3-4: {KNOWN})')
+
         if errs:
             FAIL.append(f'page errors: {errs[:3]}')
         await b.close()

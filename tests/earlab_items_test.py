@@ -18,6 +18,8 @@ Sections
   I  0.48 logic: the two rung 3 phrases that end interrupted after a cadential 6/4 (kept, answer "Interrupted"): strict SATB, one right
            answer, feedback, the CAD64_INT_NEARLY switch (default true = Nearly, Justin 20 Nov 2026, item B)
   P  reconcile 0.48: every cadence result-panel sentence (card, spec 9.5), for every answer at every rung, is true of its item
+  A1 audit 050 (fix A1): R9 rhythm place 2 plays on a tone, no clapped rung has two items with the same onsets, a clap-identical
+           answer is right on a clapped rung; R11 the four blind items ending V of V - V accept imperfect and perfect, feedback gives both
   B  IC_EAR_048 S5: blind analysis sentences against each excerpt (no single-voice claims, its own numerals and mode, the key it
            cadences in, the bass on the root of the last chord from meta.json events and music21)
   T2 IC_EAR_048 S6: metre sentences say "you heard ... every bar / each beat" only when every split click sounded
@@ -1163,7 +1165,7 @@ async def main():
             for(const x of EAR.blind){const q={d:'blind',...x,a:x.cat,l:3,lvl:3},T={};
               for(const g of [null,...earBlindCats(3)]){const j=g===null?'shown':earJudge(q,g),kind=g===null?'shown':j==='correct'?'ok':j==='nearly'?'nearly':'miss';
                 const d=document.createElement('div');d.innerHTML=earTeachCad(q,{kind,given:g}).teach;T[String(g)]={kind,t:d.textContent}}
-              o.push({score:x.score,bar:x.bar,key:x.key,chords:x.chords,label:x.label,cat:x.cat,s:x.s,e:x.e,T})}return o}""")
+              o.push({score:x.score,bar:x.bar,key:x.key,chords:x.chords,label:x.label,cat:x.cat,s:x.s,e:x.e,alt:x.alt||null,vkey:x.vkey||null,T})}return o}""")
         meta = json.loads((REPO / 'scores' / 'meta.json').read_text())
         fig = lambda t: re.sub(r'(64|65|43|42|6)(?=$|[/\s)])', lambda m: {'64': '⁶₄', '65': '⁶₅', '43': '⁴₃', '42': '⁴₂', '6': '⁶'}[m.group(1)], t)
         COUNT['B blind excerpts'] = len(bl)
@@ -1186,7 +1188,10 @@ async def main():
                     fail('B', f'{where} given {g}: does not name the last chord {fin}: {t}')
                 if x['cat'] == 'imperfect' and f'stops on {fin}' not in t:
                     fail('B', f'{where} given {g}: does not say it stops on {fin}: {t}')
-                if bool(lk) != ('tonicisation' in t or 'the dominant of' in t or 'the tonic of' in t) or (lk and lk.group(1) not in t):
+                if x['alt'] and g in ('null', 'imperfect', *x['alt']):   # audit R11: both readings, the new key named on purpose (checked in section A1)
+                    if f"the dominant of {x['vkey']}" not in t:
+                        fail('B', f"{where} given {g}: the new key {x['vkey']} is not named as V's key: {t}")
+                elif bool(lk) != ('tonicisation' in t or 'the dominant of' in t or 'the tonic of' in t) or (lk and lk.group(1) not in t):
                     fail('B', f'{where} given {g}: the key it cadences in ({lk and lk.group(1)}) is not said, or said wrongly: {t}')
                 if 'Picardy' in t and not (minor and fin == 'I'):
                     fail('B', f'{where} given {g}: Picardy third on a {fin} ending in {x["key"]}: {t}')
@@ -1201,6 +1206,48 @@ async def main():
                 COUNT['B blind bass-on-root checks'] += 1
                 if not at or min(e[1] for e in at) % 12 != root:
                     fail('B', f'{where}: says the bass lands on the root of {fin}, the lowest note at the arrival is {at and NM[min(e[1] for e in at) % 12]}')
+
+        # ---------------- A1 (audit 050, fix A1): R9 rhythm place 2 on a tone; clap-identical answers right; R11 V-of-V blind items ----------------
+        r9 = await pg.evaluate("""(mk)=>{const R=eval(mk)(911),o={clapped:{},dup:[],tone:0,clap:0};
+            for(let l=1;l<=10;l++){const seen=new Map();for(let i=0;i<(l===1?3000:300);i++){const q=ladGenRhy(l,R);if(!q.clap)continue;o.clapped[l]=(o.clapped[l]||0)+1;
+              const on=ladRhyEvents(q.a).ev.filter(e=>!e.rest).map(e=>e.on).join()+'|'+q.barLen.join();if(seen.has(on)&&seen.get(on)!==q.id)o.dup.push([l,q.id,seen.get(on)]);seen.set(on,q.id)}}
+            // place 2 (internal rung 1) sounds on a tone, not a clap
+            const q=ladGenRhy(1,R),s=[elClap,elRhyNote];elClap=()=>{o.clap++};elRhyNote=()=>{o.tone++};try{ladSchedRhy(q,'all',ac().currentTime+1,{pulse:false})}finally{[elClap,elRhyNote]=s}
+            o.place=EARSLOT.rhy[0];
+            // a clap-identical pair: right on a clapped rung, still wrong (another sound) on a tone
+            const t={...ladGenRhy(1,R),cells:[['q','q','h']],anac:0,anacCells:[]};ladRhyFinish(t);
+            o.mk=[ladRhyMark({...t,clap:true},['q','q','q','qr']).ok,ladRhyMark({...t,clap:false},['q','q','q','qr']).ok,ladRhyMark({...t,clap:true},['q','q','q','q']).ok];
+            stopAll();return o}""", RNG)
+        COUNT['A1 R9 rhythm items checked'] = 3000 + 9 * 300
+        if r9['clapped'] and r9['dup']:
+            fail('A1', f"R9 a clapped rung has two items with the same onsets: {r9['dup'][:3]}")
+        if r9['place'] != 2 or r9['clap'] or not r9['tone']:
+            fail('A1', f"R9 place {r9['place']} item: {r9['clap']} claps, {r9['tone']} tones (table 08: a tone)")
+        if r9['mk'] != [True, False, False]:
+            fail('A1', f"R9 marking of q q h answered q q q (rest): clapped {r9['mk'][0]} (expected right), on a tone {r9['mk'][1]} (expected wrong); q q q q clapped {r9['mk'][2]} (expected wrong)")
+        r11 = await pg.evaluate("""async()=>{await earLoadBlind();return EAR.blind.map(x=>{const q={d:'blind',...x,a:x.cat,l:3,lvl:3},T={};
+            for(const g of ['perfect','imperfect','plagal','interrupted',null]){const j=g===null?'shown':earJudge(q,g),kind=g===null?'shown':j==='correct'?'ok':'miss';
+              const d=document.createElement('div');d.innerHTML=earTeachCad(q,{kind,given:g}).teach;T[String(g)]={j,t:d.textContent}}
+            return{score:x.score,bar:x.bar,chords:x.chords,cat:x.cat,alt:x.alt||null,vkey:x.vkey||null,key:x.key,T}})}""")
+        vv = re.compile(r'^V[^/]*/V(?![a-z])')
+        both = []
+        for x in r11:
+            COUNT['A1 R11 blind items checked'] += 1
+            p = re.split(r'\s+–\s+', x['chords'])
+            is_vv = len(p) >= 2 and bool(vv.match(p[-2].strip())) and bool(re.match(r'^V(?![a-z/])', p[-1].strip()))
+            where = f"{x['score']} bar {x['bar']} ({x['chords']})"
+            if is_vv:
+                both.append((x['score'], x['bar']))
+                if x['alt'] != ['perfect'] or x['T']['perfect']['j'] != 'correct' or x['T']['imperfect']['j'] != 'correct':
+                    fail('A1', f"R11 {where}: imperfect and perfect are not both accepted ({x['alt']}, {x['T']['perfect']['j']}, {x['T']['imperfect']['j']})")
+                for g in ['perfect', 'imperfect', 'null']:
+                    t = x['T'][g]['t']
+                    if 'imperfect cadence in the home key' not in t or 'perfect cadence in the new key' not in t or x['vkey'] not in t or t.find('imperfect cadence in the home key') > t.find('perfect cadence in the new key'):
+                        fail('A1', f'R11 {where} given {g}: feedback does not give both readings (Australian terms first): {t}')
+            elif x['alt']:
+                fail('A1', f"R11 {where}: accepts {x['alt']} too, but it does not end V of V - V")
+        if sorted(both) != sorted([('ohaupt', '10'), ('jesu', '4'), ('jesu', '11'), ('chopin20', '4')]):
+            fail('A1', f'R11 V-of-V blind items found: {both} (expected O Haupt bar 10, Jesu bars 4 and 11, Chopin 20 bar 4)')
 
         # ---------------- T2: metre sentences claim only what every item plays (IC_EAR_048 S6) ----------------
         # each split click sounds three times in four, so "you heard ... in every bar / each beat" is true only if every split sounded
