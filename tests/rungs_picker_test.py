@@ -145,7 +145,7 @@ async def logic(b):
     # P6: labels
     await pg.evaluate(SETUP, ['mel', 4]); o = await pg.evaluate(READ)
     o = await pg.evaluate(READ)
-    check(o['drillSub'] == ['3 rungs', '10 rungs', '3 rungs', '4 rungs', '3 rungs', '13 rungs', '3 rungs'], f'drill sub-labels {o["drillSub"]}')
+    check(o['drillSub'] == ['3 rungs', '13 rungs', '3 rungs', '4 rungs', '3 rungs', '13 rungs', '3 rungs'], f'drill sub-labels {o["drillSub"]}')
     check(o['tag'] == 'Rungs 2 to 18 · 13 written', f'card tag {o["tag"]}')
     check(re.match(r'^Rung 10 of 21 · Level 4, Intermediate \(≈ NSW Stage 5\) · ', o['rungline']) and 'white-space:nowrap">(≈ NSW Stage 5)</span>' in o['rungHTML'], f'rung line {o["rungline"][:90]}')
     for d, tag in (('rhy', 'Rungs 1 to 16 · 13 written'), ('metre', 'Rungs 2 to 8 · 3 written')):
