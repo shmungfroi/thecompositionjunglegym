@@ -39,6 +39,10 @@ appears), and after every click the page is scanned:
       Targeted cases run first: the Gym reader fed I-IV-V-I, I-IV-I, I-V, V6-I and an empty progression; a page fragment
       with the exact strings the independent check quoted; buttons whose text changes; every Ear Lab cadence feedback
       sentence (right, wrong, Nearly on and off) for every answer pair; the Ear Lab rung 3 cadence buttons.
+  A5  (0.52, audit register A5) targeted, on the first page: R54 no Gym reading says a perfect cadence "needs both chords in root
+      position", and V6-I is still called a perfect cadence; R47 the Gym reading carries the "common practice" tradition label; R46 every
+      climb 13 checker row (canon, subject, countersubject; tonal and modal) carries a tradition label; R41 the Fugue card in Forms
+      (full and compact) opens climb 13.
   Each Stage runs on a fresh page (TERMS_PAGE=stage, default; =view a fresh page per view; =one the old single page).
   TERMS_FAST=1 runs T1, the targeted T6 cases and every view at Stage 6 without the click sweep (about 2 minutes).
 """
@@ -383,12 +387,64 @@ async def targeted(pg):
         r = await pg.evaluate("""(q)=>new Promise(res=>{P.length=0;for(const [n,i] of q)P.push({...parseRoman(n,K),inv:i,beats:gBar()});renderGym();
             setTimeout(()=>{const c=document.getElementById('cad');res({t:c.textContent,ti:c.getAttribute('title')})},300)})""", prog)
         lab = 'Gym reader ' + ('–'.join(n + ('6' if i else '') for n, i in prog) or 'empty')
+        # 0.52 R54: V to I is a perfect cadence in any position; R47: the reading names its tradition
+        if 'needs both chords in root position' in r['t']:
+            fail('A5', f"R54 {lab}: the reading says a perfect cadence needs root position: '{r['t'][:160]}'")
+        elif prog:
+            ok('A5', 'R54 no Gym reading says a perfect cadence needs root position')
+        if prog and prog[0][1] == 1 and 'It is still a perfect cadence' not in r['t']:
+            fail('A5', f"R54 {lab}: an inverted V-I is not called a perfect cadence: '{r['t'][:200]}'")
+        tag = await pg.evaluate("()=>[...document.querySelectorAll('#cad .c2src')].map(e=>e.textContent)")
+        if prog and tag != ['common practice']:
+            fail('A5', f'R47 {lab}: the Gym ending reading has no "common practice" label: {tag}')
+        elif not prog and tag:
+            fail('A5', f'R47 {lab}: a tradition label with no reading: {tag}')
+        else:
+            ok('A5', 'R47 Gym ending reading carries its tradition label')
         if want not in r['t'] or (r['ti'] and 'US:' in r['ti']):
             fail('T6', f"H1 {lab}: shows '{r['t'][:160]}' with title {r['ti']!r}; expected '{want}' and no US hover")
         else:
             ok('T6', 'H1 Gym cadence reader brackets its feedback (no stale hover)')
         await pg.evaluate(f"__chk({json.dumps('T6 ' + lab)})")
     await pg.evaluate("P.length=0;saveP();renderGym()")
+    await a5_targeted(pg)
+
+
+async def a5_targeted(pg):
+    """0.52 A5: R46 climb 13 checker rows carry a tradition label; R41 the Fugue card opens climb 13."""
+    lv0 = await pg.evaluate("S.level")
+    await pg.evaluate("lvlSet(6);location.hash='climbs/13'")
+    await pg.wait_for_timeout(500)
+    for sys_, want in (('tonal', 'tonal counterpoint (Baroque)'), ('modal', 'modal counterpoint (Renaissance)')):
+        # a canon that clashes, then a subject that breaks FS1 (practice rule), FS2 (the app's own span limit) and M1, with a clashing countersubject
+        rows = await pg.evaluate("""(sys)=>new Promise(res=>{C13.sys=sys;C13.tab='canon';C13.canon.dux=[0,1,0,1,3,9,0,1,0,1,3,9,0,1,0,1,3,9,0,1,0,1,3,5];renderClimb13();
+            const grab=w=>[...document.querySelectorAll('#climbDetail .c2iss li')].map(li=>({w,code:(li.querySelector('b')||{}).textContent||'',src:[...li.querySelectorAll('.c2src')].map(e=>e.textContent)}));
+            const a=grab('canon');C13.tab='fugue';C13.ownOn=true;C13.own=[1,9,0,'h',1,8,0,1,2,3,4,6];renderClimb13();
+            setTimeout(()=>{const b=grab('fugue');C13.ownOn=false;C13.own=Array(12).fill(null);C13.tab='canon';C13.canon.dux=Array(24).fill(null);res(a.concat(b))},250)})""", sys_)
+        if not [r for r in rows if r['w'] == 'canon'] or not [r for r in rows if r['w'] == 'fugue']:
+            fail('A5', f'R46 {sys_}: the test raised no checker rows (canon {len([r for r in rows if r["w"] == "canon"])}, fugue {len([r for r in rows if r["w"] == "fugue"])})')
+        for r in rows:
+            exp = 'this exercise' if r['code'].split(' ')[0] in ('FS0', 'FS2') else want
+            if r['src'] != [exp]:
+                fail('A5', f"R46 {sys_} {r['w']}: row '{r['code']}' has the label {r['src']}, expected '{exp}'")
+            else:
+                ok('A5', 'R46 climb 13 checker row carries its tradition label')
+        if sys_ == 'tonal' and not any(r['code'].startswith('FS2') for r in rows):
+            fail('A5', f"R46: the wide subject did not raise FS2, so 'this exercise' was not exercised: {[r['code'] for r in rows]}")
+    await pg.evaluate("C13.sys='tonal';renderClimb13()")
+    # R41: the Fugue card, full (at Level 6 it is new) and compact (at Level 7 it is an earlier level)
+    for lv, kind in ((6, 'full'), (7, 'compact')):
+        await pg.evaluate(f"lvlSet({lv});location.hash='forms';F.open=null;room('forms')")
+        await pg.wait_for_timeout(350)
+        r = await pg.evaluate("""()=>new Promise(res=>{const b=document.querySelector('#formsMain [data-fclimb="13"]'),txt=document.getElementById('formsMain').textContent;
+            if(!b){res({found:false,txt:/coming in climb 13/i.test(txt)});return}const cmp=b.classList.contains('cmp');b.click();
+            setTimeout(()=>res({found:true,cmp,coming:/coming in climb 13/i.test(txt),hash:location.hash,open:!!document.querySelector('#climbDetail [data-c13tab]')}),450)})""")
+        if not r.get('found') or r.get('coming') or r.get('hash') != '#climbs/13' or not r.get('open') or r.get('cmp') != (kind == 'compact'):
+            fail('A5', f'R41 Level {lv} ({kind} Fugue card): {r}')
+        else:
+            ok('A5', 'R41 the Fugue card opens climb 13')
+    await pg.evaluate(f"lvlSet({lv0});location.hash='seed'")
+    await pg.wait_for_timeout(200)
 
 
 async def open_page(b, errs, cur):

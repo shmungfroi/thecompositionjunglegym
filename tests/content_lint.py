@@ -9,6 +9,9 @@ Run: python3 tests/content_lint.py <repo dir>      Prints a JSON report; exits 1
     sources are the known exceptions below (open question OQ6) and are counted, not failed
  3b. source links: every rendered source href is a bare URL (no spaces); the note text is shown beside it
  5. syllabus tags (0.49 C10): every outcome code used has NESA's wording, every code listed is used, element letters exist
+ 7. 0.52 A5 (audit register R41-R75): builder words in any song field that prints on a card (R42, R44); a song in two tables carries
+    the same content note (R43); slot honesty also covers SCSONGS and IVSONGS (R45); retired or misleading phrases stay out (R41, R48,
+    R53, R54, R71, R75); "climb n's checker" pointers resolve (R60); an advisory list of over-general phrases (R48-R52: counted, not failed)
  4. credits: NOTICE.md names every third-party source; the footer has a Credits link; the Credits panel (details#credits,
     not the footer line) holds the sound credits and
     include the score and hand-sign credits
@@ -313,9 +316,9 @@ def metal_slot_dishonest(x):
     """True if a Metal-slot entry is a labelled stand-in: it has a fallback note, or its own fallback, recording or suitability text says it is not metal."""
     if x.get('slot') != 'Metal':
         return False
-    if x.get('fallback'):
+    if x.get('fallback') or x.get('genre_note'):
         return True
-    return bool(_FB.search(' '.join(str(x.get(k) or '') for k in ('fallback', 'recording', 'suitability'))))
+    return bool(_FB.search(' '.join(str(x.get(k) or '') for k in ('fallback', 'recording', 'suitability', 'genre_note', 'tnote'))))
 _mg = re.search(r'^const SONGGAPS=(\{.*?\});', INDEX, re.M)
 SONGGAPS = json.loads(_mg.group(1)) if _mg else {}
 if not _mg:
@@ -414,6 +417,111 @@ for _m in re.finditer(r'(?:class="kicker"[^>]*>|class="crumb">|crumb[^\n]{0,60}i
 for _m in re.finditer(r'class="lv">\s*\d', INDEX):
     report['area_labels']['failures'].append('line %d: numeral in a rail area name' % line_of(INDEX, _m.start()))
 
-report['passed'] = not any(report[k]['failures'] for k in ('us_terms', 'censor_terms', 'sources', 'source_links', 'credits', 'lyric_words', 'syllabus_tags', 'song_rules', 'stage_wording', 'area_labels'))
+# ---------- 7. 0.52 A5: audit register R41-R75 ----------
+report['a5_text'] = {'failures': [], 'advisory': []}
+_A5 = report['a5_text']['failures']
+_mi = re.search(r'^let SCSONGS=(\{.*\}),IVSONGS=(\{.*\});?\s*$', INDEX, re.M)
+SCSONGS = json.loads(_mi.group(1)) if _mi else {}
+IVSONGS = json.loads(_mi.group(2)) if _mi else {}
+if not _mi:
+    _A5.append('SCSONGS / IVSONGS data not found')
+_sc_entries = [(q, x) for q, v in SCSONGS.items() for x in v]
+_iv_entries = [(q, x) for q, d in IVSONGS.items() for v in d.values() if isinstance(v, list) for x in v if isinstance(x, dict)]
+report['a5_text']['ivsong_entries'] = len(_iv_entries)
+_wm = re.search(r'const WARN=\{(.*?)\};', INDEX, re.S)
+WARN_NOTES = dict(re.findall(r"'((?:[^'\\]|\\.)*)':\{[^{}]*?n:'((?:[^'\\]|\\.)*)'", _wm.group(1))) if _wm else {}
+WARN_NOTES = {k.replace("\\'", "'"): v.replace("\\'", "'") for k, v in WARN_NOTES.items()}
+
+# R42, R44 (lint N7): no builder words in any song field that prints on a card, Teacher notes included. The slot name itself
+# ("Australian pick") is a heading, not a note, so `slot` is not scanned; "pick-up" (an anacrusis) is music, not a builder word.
+BUILDER = re.compile(r"optional extra|\bpick\b(?!-up)|stand-in|describe as|not word-checked|sources checked|\bfallback\b|mostly clean|"
+                     r"\bclean\b|content tag|explicit content known", re.I)
+def _printed(x, keys):
+    out = []
+    for k in keys:
+        v = x.get(k)
+        if isinstance(v, dict):
+            v = v.get('note')
+        if isinstance(v, str):
+            out.append((k, v))
+    return out
+for _name, _ents, _keys in (('SONGS', entries, ('label', 'song', 'artist', 'recording', 'where', 'chordAsHeard', 'key', 'listenFor', 'fallback', 'tnote', 'suitability')),
+                            ('SCSONGS', _sc_entries, ('song', 'artist', 'where', 'listen_for', 'key_heard', 'genre_note', 'tnote', 'content')),
+                            ('IVSONGS', _iv_entries, ('song', 'artist_or_origin', 'where', 'notes', 'content'))):
+    for q, x in _ents:
+        for k, v in _printed(x, _keys):
+            h = BUILDER.search(v)
+            if h:
+                _A5.append(f'{_name} {q!r} {x.get("song")!r}: builder word {h.group(0)!r} in the printed field {k!r}: {v[:90]}')
+for s, n in WARN_NOTES.items():
+    if BUILDER.search(n):
+        _A5.append(f'WARN {s!r}: builder word in the content note: {n}')
+# the card must not print a stock builder line either
+for bad in ('Fallback pick for this genre',):
+    if bad in INDEX:
+        _A5.append(f'index.html still prints {bad!r}')
+for s, n in [('Australian line (optional extra); post-2015 pick.', 1), ("'A-las my love': pick-up A to C", 0), ('Clean; heartbreak theme.', 1),
+             ('No content concerns.', 0), ('Mild: some coarse words (lyrics not word-checked).', 1), ('A second rock song here, because jazz rarely uses plain sus triads.', 0)]:
+    if bool(BUILDER.search(s)) != bool(n):
+        _A5.append(f'builder-word lint case {s!r}: expected {n}')
+
+# R43 (lint N11): a song that appears in more than one table carries the same content note in each (no note counts as a note)
+_notes = {}
+for q, x in entries:
+    _notes.setdefault(x['song'], {}).setdefault(WARN_NOTES.get(x['song']), []).append('SONGS ' + q)
+for _name, _ents in (('SCSONGS', _sc_entries), ('IVSONGS', _iv_entries)):
+    for q, x in _ents:
+        c = x.get('content')
+        _notes.setdefault(x['song'], {}).setdefault(c.get('note') if isinstance(c, dict) else None, []).append(f'{_name} {q}')
+for s, d in _notes.items():
+    if len(d) > 1:
+        _A5.append(f'{s!r} carries different content notes: {d}')
+report['a5_text']['songs_in_two_tables'] = sum(1 for s, d in _notes.items() if len({w.split()[0] for v in d.values() for w in v}) > 1)
+
+# R45: slot honesty for the scale songs and interval songs too (an entry with no slot cannot hold the Metal slot)
+for _name, _ents in (('SCSONGS', _sc_entries), ('IVSONGS', _iv_entries)):
+    for q, x in _ents:
+        if metal_slot_dishonest(x):
+            _A5.append(f'{_name} {q!r}: Metal slot holds a genre fallback ({x["song"]}); relabel the slot or show a gap')
+for q, v in SCSONGS.items():
+    sl = [x.get('slot') for x in v]
+    if len(set(sl)) != len(sl) or any(s not in _SL for s in sl):
+        _A5.append(f'SCSONGS {q!r}: a slot is used twice or is unknown: {sl}')
+
+# R41, R48, R53, R54, R71, R75: phrases that must stay out of the page (code comments are not scanned)
+for pat, why in ((r'coming in climb 13', 'R41: climb 13 is built'), (r'before harmony there was', 'R48'), (r'long before chords', 'R48'),
+                 (r'didgeridoo|didjeridu', 'R48 (Q7): held out of the drone list until checked against the First Nations research note'),
+                 (r'needs both chords in root position', 'R54: V to I is a perfect cadence in any position'),
+                 (r'(?<!often called )gypsy jazz', 'R53: lead with "jazz manouche"'), (r'(?<!all\'Ongarese \(the ")Gypsy Rondo', 'R53: lead with "Rondo all\'Ongarese"'),
+                 (r're-read in music21|independently audited on', 'R71: build history belongs in docs/'),
+                 (r'opens in the next build', 'R75: dead message'), (r'cjg_prog_undo', 'R75: undo key written but never read'),
+                 (r'Ah ! vous', 'R70'), (r'Hepokoski and Darcy\)', 'R55: P, T, S, K are LaRue\'s letters')):
+    for _m in re.finditer(pat, _code, re.I):
+        if re.search(r'https?://[^\s"]*$', _code[max(0, _m.start() - 160):_m.start()]):
+            continue   # inside a source URL
+        _A5.append('line %d: %s: ...%s...' % (line_of(_code, _m.start()), why, _code[max(0, _m.start() - 40):_m.end() + 30].replace('\n', ' ')))
+if 'data-fclimb="13"' not in INDEX or "closest('[data-fclimb]')" not in INDEX:
+    _A5.append('R41: the Fugue card has no link to climb 13 (data-fclimb and its click handler)')
+
+# R60 (lint N12): "climb n's checker" points at a climb that has a checker (climb 2 counterpoint, climb 13 imitation), and no text
+# names a climb past the last one
+_nclimbs = len(re.findall(r"^ \{t:'", INDEX[INDEX.index('const CLIMBS=['):INDEX.index('];', INDEX.index('const CLIMBS=['))], re.M))
+for _m in re.finditer(r"climb (\d+)(?:'s|’s) checker", _code, re.I):
+    if int(_m.group(1)) not in (2, 13):
+        _A5.append('line %d: "%s" but that climb has no checker' % (line_of(_code, _m.start()), _m.group(0)))
+for _m in re.finditer(r'\bclimb (\d+)\b', _code):
+    if not 1 <= int(_m.group(1)) <= _nclimbs:
+        _A5.append('line %d: "%s" does not exist (%d climbs)' % (line_of(_code, _m.start()), _m.group(0), _nclimbs))
+report['a5_text']['climbs'] = _nclimbs
+
+# R48-R52 (lint N8): advisory only. Over-general phrases with no tradition word in the same sentence are listed, not failed.
+_TRAD = re.compile(r'Western|common[- ]practice|classical|Baroque|jazz|blues|rock|pop\b|folk|tonal|modal|Renaissance|Romantic|strict|Fux|SATB', re.I)
+for _m in re.finditer(r'most music\b|every continent|harmony usually|impossible to|exotic|before harmony|long before', _code, re.I):
+    a = max(_code.rfind('. ', 0, _m.start()), _code.rfind('\n', 0, _m.start()), _code.rfind("'", 0, _m.start())) + 1
+    b = min([x for x in (_code.find('. ', _m.end()), _code.find('\n', _m.end())) if x != -1] or [len(_code)])
+    if not _TRAD.search(_code[a:b]):
+        report['a5_text']['advisory'].append('line %d: "%s": %s' % (line_of(_code, _m.start()), _m.group(0), _code[a:b].strip()[:120]))
+
+report['passed'] = not any(report[k]['failures'] for k in ('a5_text', 'us_terms', 'censor_terms', 'sources', 'source_links', 'credits', 'lyric_words', 'syllabus_tags', 'song_rules', 'stage_wording', 'area_labels'))
 print(json.dumps(report, ensure_ascii=False, indent=1))
 sys.exit(0 if report['passed'] else 1)

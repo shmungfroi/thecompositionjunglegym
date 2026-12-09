@@ -364,7 +364,14 @@ async def main():
         ck(ic['aug6'] == [['It+6', 6, 20], ['Fr+6', 6, 20], ['Ger+6', 6, 20]] and not ic['qOut'] and not ic['libHasAug6'], f"aug 6ths {ic['aug6']}, outside 1-7 {ic['qOut']}, in the library list {ic['libHasAug6']}")
         C = ic['col']
         rr = await pg.evaluate("Array.from({length:13},(_,i)=>{const r=clInfo(i);return [r.l,r.hi]})")
-        ck(rr == [[1,5],[3,6],[1,5],[1,4],[1,3],[2,5],[4,6],[3,6],[4,7],[6,6],[2,6],[5,7],[2,7]], f"climb ranges must equal re-tag table 5: {rr}")
+        # 0.52 R64: a climb's range starts at its first built content. Table 5 gives climb 13 Levels 2 to 7, but the Level 2 rounds are not
+        # built (Batch 1), so it shows 4 to 7 until they are; put [2,7] back here when the rounds arrive.
+        ck(rr == [[1,5],[3,6],[1,5],[1,4],[1,3],[2,5],[4,6],[3,6],[4,7],[6,6],[2,6],[5,7],[4,7]], f"climb ranges must equal re-tag table 5 (climb 13 from its first built level, 4): {rr}")
+        c13 = await pg.evaluate("""()=>new Promise(res=>{const L0=S.level;lvlSet(6);location.hash='climbs/13';setTimeout(()=>{const tabs=[...document.querySelectorAll('#climbDetail [data-c13tab]')].map(b=>b.textContent.trim()),
+            kick=(document.querySelector('#climbDetail .kicker')||{}).textContent||'';lvlSet(L0);location.hash='seed';setTimeout(()=>res({tabs,kick}),200)},500)})""")
+        first = min(int(x) for t in c13['tabs'] for x in re.findall(r'^Levels? (\d)', t))
+        ck(c13['tabs'] == ['Levels 4–5 · Canon and invention', 'Level 6 · Fugue'] and c13['kick'].strip() == 'Climb 13 · Levels 4 to 7' and first == rr[12][0],
+           f"R64 climb 13: range starts at its first built content: {c13}, range {rr[12]}")
         nm = await pg.evaluate("""(()=>{let x=77;const R=()=>{x=(x*16807)%2147483647;return x/2147483647};let n=0,bad=0,ex=null;for(let i=0;i<300;i++){const q=ladGenMel(13,R,{wantNew:true});if(!q)continue;n++;const a=[].concat(q.a||[]).map(String);if(!a.some(y=>/^(f|t)/.test(y.replace(/[,']/g,'')))){bad++;ex=ex||a.join(' ')}}return [n,bad,ex]})()""")
         ck(nm[0] > 250 and nm[1] == 0, f"melody place 7 (natural minor): every new-content item sounds fa or ti: {nm}")
         ck(C['1']['maj'] == [] and C['2']['maj'] == [] and C['3']['maj'] == ['iv', 'bVII'] and C['3']['min'] == ['IV'], f"colour chords L1-3 {C['1']} {C['2']} {C['3']}")
@@ -431,7 +438,7 @@ async def main():
         # ---- audit 050 R20 (fix A1, data only): every phrase of each level's description line matches at least one item ----
         # Items: chord types (Q), the Chord Library picker, scales, cadences, forms, voicings, intervals, every climb example list that
         # carries levels, and the Ear Lab rungs. A phrase flags when no item at or below its level matches it. Expected until Batches 3-4:
-        # KNOWN below. The level wording is not changed (L133); when content arrives, KNOWN shrinks.
+        # KNOWN below. The level wording is not changed (L133; Levels 1 and 2 reworded in 0.52, R62); when content arrives, KNOWN shrinks.
         src = (REPO / 'index.html').read_text()
         names = sorted(set(re.findall(r'(?:const|let) ([A-Z][A-Z0-9_]*)=\[', src)))
         pool = await pg.evaluate("""(names)=>{const o=[];for(const nm of names){let a;try{a=eval(nm)}catch(e){continue}if(!Array.isArray(a))continue;
@@ -440,7 +447,8 @@ async def main():
             Object.entries(VTYPES).forEach(([k,v])=>o.push({src:'VTYPES',l:v.l,n:v.n,k}));o.push(...qualItems().map(x=>({src:'LIBRARY',l:x.l,n:x.n,k:x.k})));
             return{pool:o,desc:LVDESC}}""", names)
         P20 = {'beat': r'pulse and metre', 'do–re–mi': r'do re mi', 'major and minor chords': r'^(major|minor)$',
-               'sus and 7th chords': r'suspended|dominant seventh', 'the major scale': r'^Major$', 'first cadences': r'cadence',
+               'sus and 7th chords': r'suspended|dominant seventh', 'the major scale': r'^Major$', 'minor scales': r'^(Natural minor|Minor pentatonic)$',
+               'the blues scale': r'^Blues scale$', 'more cadences': r'cadence',
                'all four triads': r'^(diminished|augmented)$', 'colour 7ths': r'^(major|minor) seventh$', 'minor keys': r'minor',
                'added notes': r'added|sixth', 'half-diminished': r'half-diminished', 'modes': r'Dorian|Phrygian|Lydian|Mixolydian|Locrian|modes',
                'modulation': r'modulat', '9ths': r'ninth|9th', 'diminished 7ths': r'diminished seventh|diminished 7th',
@@ -449,6 +457,14 @@ async def main():
                'melodic-minor colours': r'lydian dominant|altered scale|super ?locrian|lydian augmented|melodic minor \((jazz|modes)',
                'altered dominants': r'^7[♭♯b#](9|5|11|13)$|^7alt$|altered dominant', 'quartal': r'quartal', 'slash chords': r'slash'}
         flags = []
+        # 0.52 R62 (Q12 option A, Justin 9 Dec): the Level 1 and 2 lines match the tables, so every phrase in them has an item tagged AT that level
+        ck(pool['desc'][1] == 'beat, do–re–mi, the major scale, major and minor chords' and pool['desc'][2] == 'sus and 7th chords, minor scales and the blues scale, more cadences',
+           f"R62 Level 1 and 2 lines: {pool['desc'][1:3]}")
+        for lv in (1, 2):
+            for ph in [x.strip() for x in pool['desc'][lv].split(',')]:
+                for part in ([ph] if ph in P20 else [x.strip() for x in ph.split(' and ')]):
+                    ck(part in P20 and bool([x for x in pool['pool'] if x['l'] == lv and (re.search(P20[part], x['n'], re.I) or re.search(P20[part], x['k'], re.I))]),
+                       f'R62 Level {lv}: "{part}" has no item tagged at Level {lv}')
         for lv in range(1, 8):
             for ph in [x.strip() for x in pool['desc'][lv].split(',')]:
                 ph = re.sub(r'^and ', '', ph)
