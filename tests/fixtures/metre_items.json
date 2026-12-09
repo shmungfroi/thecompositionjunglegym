@@ -10,6 +10,8 @@
   {"sig": "9/8",  "rung": 2, "label": "Compound triple (9/8)",     "kind": "compound",  "beats": 3, "split": 3, "bar_beats": 3,   "accents": [2, 0, 0]},
   {"sig": "12/8", "rung": 2, "label": "Compound quadruple (12/8)", "kind": "compound",  "beats": 4, "split": 3, "bar_beats": 4,   "accents": [2, 0, 1, 0]},
   {"sig": "5/4",  "rung": 3, "label": "Irregular: 5/4 (3+2)",      "kind": "irregular", "beats": 5, "split": 2, "bar_beats": 5,   "accents": [2, 0, 0, 1, 0], "group": [3, 2], "unit": "crotchet"},
-  {"sig": "7/8",  "rung": 3, "label": "Irregular: 7/8 (2+2+3)",    "kind": "irregular", "beats": 3, "split": 0, "bar_beats": 3.5, "accents": [2, 1, 1],       "group": [2, 2, 3], "unit": "quaver"}
+  {"sig": "7/8",  "rung": 3, "label": "Irregular: 7/8 (2+2+3)",    "kind": "irregular", "beats": 3, "split": 0, "bar_beats": 3.5, "accents": [2, 1, 1],       "group": [2, 2, 3], "unit": "quaver"},
+  {"sig": "7/4",  "rung": 3, "label": "Irregular: 7/4 (4+3 or 3+4)", "kind": "irregular", "beats": 7, "split": 2, "bar_beats": 7,  "accents": [2, 0, 0, 0, 1, 0, 0], "group": [4, 3], "unit": "crotchet",
+   "groupings": {"4+3": [2, 0, 0, 0, 1, 0, 0], "3+4": [2, 0, 0, 1, 0, 0, 0]}, "note": "0.52 A7 (audit R100, table 08 metre place 8: 7/8, 7/4): each item is grouped 4+3 or 3+4 (item field grp)"}
  ]
 }

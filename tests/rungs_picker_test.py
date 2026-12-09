@@ -16,7 +16,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'harness'))
 import cjg
 from playwright.async_api import async_playwright
 
-SLOT = {'metre': [2, 5, 8], 'rhy': [2, 4, 5, 7, 8, 9, 11, 13, 15, 16], 'qual': [1, 7, 13], 'cad': [4, 5, 13, 7], 'bass': [3, 4, 10],
+SLOT = {'metre': [2, 5, 8], 'rhy': [2, 4, 5, 7, 8, 9, 11, 13, 15, 16, 1, 3, 6], 'qual': [1, 7, 13], 'cad': [4, 5, 13, 7], 'bass': [3, 4, 10],
         'mel': [2, 3, 4, 5, 6, 9, 10, 12, 13, 15, 16, 18, 7], 'blind': [7, 10, 13]}
 # 0.50 ICfix: SLOT is in internal order (as EARSLOT): the split-off rungs cad 4 (place 7) and mel 13 (place 7) are appended.
 BYPLACE = {d: sorted(range(1, len(a) + 1), key=lambda n: a[n - 1]) for d, a in SLOT.items()}
@@ -145,10 +145,10 @@ async def logic(b):
     # P6: labels
     await pg.evaluate(SETUP, ['mel', 4]); o = await pg.evaluate(READ)
     o = await pg.evaluate(READ)
-    check(o['drillSub'] == ['3 rungs', '10 rungs', '3 rungs', '4 rungs', '3 rungs', '13 rungs', '3 rungs'], f'drill sub-labels {o["drillSub"]}')
+    check(o['drillSub'] == ['3 rungs', '13 rungs', '3 rungs', '4 rungs', '3 rungs', '13 rungs', '3 rungs'], f'drill sub-labels {o["drillSub"]}')
     check(o['tag'] == 'Rungs 2 to 18 · 13 written', f'card tag {o["tag"]}')
     check(re.match(r'^Rung 10 of 21 · Level 4, Intermediate \(≈ NSW Stage 5\) · ', o['rungline']) and 'white-space:nowrap">(≈ NSW Stage 5)</span>' in o['rungHTML'], f'rung line {o["rungline"][:90]}')
-    for d, tag in (('rhy', 'Rungs 2 to 16 · 10 written'), ('metre', 'Rungs 2 to 8 · 3 written')):
+    for d, tag in (('rhy', 'Rungs 1 to 16 · 13 written'), ('metre', 'Rungs 2 to 8 · 3 written')):
         await pg.evaluate(SETUP, [d, 4]); check((await pg.evaluate(READ))['tag'] == tag, f'{d} tag')
     await pg.evaluate(SETUP, ['mel', 4]); await pg.evaluate("()=>{localStorage.setItem('cjg_curric','');renderEar()}"); o = await pg.evaluate(READ)
     check('(' not in o['rungline'].split('·')[1] and o['rungline'].startswith('Rung 10 of 21 · Level 4, Intermediate · '), f'rung line without curriculum: {o["rungline"][:80]}')

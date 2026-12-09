@@ -4,7 +4,7 @@ Run: python3 tests/ladder_ui_test.py <repo dir>
   U1  the last-10 window (D10): Shown, Skipped and Nearly are not in it; the suggestion rule (8 of the last 10, next rung shown at the Stage, crosses a Stage with "Rung 5 starts Stage 5"),
       and the dot (EAR.reached) is earned once and stays
   U2  earLenLive (the palette's live lengths): every rung and metre, every legal bar of the engine is reachable length by length; the chosen length moves to the longest live shorter one
-  E2E answering with the engine's own right answer through the UI marks right at every melody rung 4 to 12 (both settings at rung 9) and every rhythm rung 1 to 10
+  E2E answering with the engine's own right answer through the UI marks right at every melody rung 4 to 12 (both settings at rung 9) and every rhythm rung 1 to 13 (0.52: internal 11-13 are places 1, 3, 6)
   V   the new views at 1366 and 390: 11 px floor, 44 px phone targets, no sideways scroll (.el-ltab, .el-ny, .el-len, .el-undo1, .el-mut, half rungs, .el-tile.tup, .grp.set buttons)
 """
 import sys, asyncio, json, pathlib, re
@@ -190,7 +190,7 @@ async def run(p):
         for mod in (('home', 'move') if l == 9 else ('home',)):
             r = await pg.evaluate(E2E_MEL, [l, mod, 12])
             check(r['nbad'] == 0 and r['n'] == 12, f"E2E melody rung {l} ({mod}): {r}")
-    for l in range(1, 11):
+    for l in [*range(1, 11), 11, 12, 13]:   # 0.52 A7: places 1, 3 and 6 (internal 11, 12, 13)
         r = await pg.evaluate(E2E_RHY, [l, 25])
         check(r['nbad'] == 0 and r['n'] == 25, f"E2E rhythm rung {l}: {r}")
     check(not errs, f'page errors {errs[:3]}')
@@ -264,7 +264,7 @@ async def run(p):
         check(await pg.evaluate("()=>{const g=document.querySelectorAll('.el-lgr button').length+[...document.querySelectorAll('.el-ny')].reduce((s,e)=>s+(+e.style.getPropertyValue('--n')||1),0);return g}") == 21, f'{w}px picker: 21 slots')
         # rhythm views
         await pg.evaluate("S.level=6;EAR.all=false")
-        for l in (4, 7, 8, 9, 10):
+        for l in (4, 7, 8, 9, 10, 11, 12, 13):
             await pg.evaluate("""(l)=>{EAR.drill='rhy';EAR.lvl.rhy=l;EAR.q=null;EAR.done=false;EAR.res=null;earNew()}""", l); await pg.wait_for_timeout(120)
             t = f'{w}px rhythm r{l}'
             check(not await pg.evaluate(SMALL), f'{t}: text under 11 px {(await pg.evaluate(SMALL))[:3]}')

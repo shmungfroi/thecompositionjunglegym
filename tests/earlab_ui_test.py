@@ -60,7 +60,7 @@ async def run(p):
                         tg = await pg.evaluate(TARGETS)
                         check(not tg, f'{tag} {st}: targets under 44 px: {tg[:5]}')
         # ---- B: metre grid
-        for l, rows, want in ((1, 1, ['2/4', '3/4', '4/4']), (2, 2, ['2/4', '3/4', '4/4', '6/8', '9/8', '12/8']), (3, 3, ['2/4', '3/4', '4/4', '6/8', '9/8', '12/8', '5/4', '7/8'])):
+        for l, rows, want in ((1, 1, ['2/4', '3/4', '4/4']), (2, 2, ['2/4', '3/4', '4/4', '6/8', '9/8', '12/8']), (3, 3, ['2/4', '3/4', '4/4', '6/8', '9/8', '12/8', '5/4', '7/8', '7/4'])):   # 0.52 A7 R100: 7/4 at place 8
             await pg.evaluate(VIEW, ['metre', l]); await pg.evaluate("()=>{EAR.q=earGen('metre',earLvl(),R);EAR.q.plays=1;renderEar()}")
             g = await pg.evaluate("""()=>({cells:[...document.querySelectorAll('#earMain .el-mcell')].map(b=>b.dataset.earans),aria:[...document.querySelectorAll('#earMain .el-mcell')].map(b=>b.getAttribute('aria-label')),
                rows:[...document.querySelectorAll('#earMain .el-mr')].map(x=>x.firstChild.textContent),opts:earMetreOpts(earLvl())})""")
@@ -71,10 +71,10 @@ async def run(p):
             if l == 3: check(g['rows'][-1] == 'Irregular', f'{w}px metre r3: third row {g["rows"]}')
             if l == 3:
                 # M1: the header nearest above each irregular cell, in its own column, must state that metre's own beat count (no 5/4 under Duple, no 7/8 under Triple)
-                m1 = await pg.evaluate("""()=>[...document.querySelectorAll('#earMain .el-mcell')].filter(c=>METR[c.dataset.earans].t.startsWith('Irregular')).map(c=>{const r=c.getBoundingClientRect(),cx=r.left+r.width/2;
+                m1 = await pg.evaluate("""()=>[...document.querySelectorAll('#earMain .el-mcell')].filter(c=>['5/4','7/8','7/4'].includes(c.dataset.earans)).map(c=>{const r=c.getBoundingClientRect(),cx=r.left+r.width/2;
                    const hs=[...document.querySelectorAll('#earMain .el-mh')].filter(h=>{const k=h.getBoundingClientRect();return k.bottom<=r.top+1&&k.left<=cx&&k.right>=cx}).sort((x,y)=>y.getBoundingClientRect().bottom-x.getBoundingClientRect().bottom);
-                   const h=hs[0];return{m:c.dataset.earans,want:METR[c.dataset.earans].g.length,got:h?+h.dataset.beats:null,txt:h?h.textContent:null,wide:h?h.getBoundingClientRect().width:0}})""")
-                check(len(m1) == 2 and all(x['got'] == x['want'] for x in m1), f'{w}px metre r3 M1: irregular cell under a header with another beat count {m1}')
+                   const h=hs[0];return{m:c.dataset.earans,want:ELMETB(c.dataset.earans),got:h?+h.dataset.beats:null,txt:h?h.textContent:null,wide:h?h.getBoundingClientRect().width:0}})""")
+                check(len(m1) == 3 and all(x['got'] == x['want'] for x in m1), f'{w}px metre r3 M1: irregular cell under a header with another beat count {m1}')
         # ---- C: rhythm tile names at every rung
         for l in (1, 2, 3):
             await pg.evaluate(VIEW, ['rhy', l]); await pg.evaluate("()=>{EAR.q=earGen('rhy',earLvl(),R);EAR.q.plays=1;renderEar()}")
@@ -167,7 +167,8 @@ async def run(p):
         await pg.evaluate(VIEW, ['rhy', 3]); await pg.evaluate("()=>{let q;do{q=earGen('rhy',3,R)}while(q.metre!=='4/4'||q.a.length<4);q.plays=2;EAR.q=q;EAR.ans=q.a.slice(0,1);renderEar()}")
         h = await pg.evaluate("()=>({g:document.querySelectorAll('#earMain .el-vars .grp').length,holes:[...document.querySelectorAll('#earMain .el-rhy.narrow svg')].map(s=>s.querySelectorAll('rect[stroke-dasharray]').length),note:document.querySelector('#earTips').textContent.includes('The strip under the notes')})")
         check(h['g'] == 2 and h['note'] and all(x > 0 for x in h['holes']), f'{w}px FR-12/13/7 rhythm options grouped, bar placeholders in every bar, tips wording {h}')
-        await pg.evaluate("()=>{let q;do{q=earGen('rhy',3,R)}while(q.metre!=='4/4'||q.a.length<4);q.plays=2;EAR.q=q;const w=q.a.slice(),i=w.length-1;w[i]=ladRhyTiles(3).find(k=>k!==w[i]&&ladW(k)===ladW(w[i]))||w[i];EAR.ans=w;earCheck()}")
+        # 0.52: the item must have a last cell with another cell of the same length to swap in (else the answer is unchanged and right; the draw depends on R)
+        await pg.evaluate("()=>{let q;do{q=earGen('rhy',3,R)}while(q.metre!=='4/4'||q.a.length<4||!ladRhyTiles(3).some(k=>k!==q.a[q.a.length-1]&&ladW(k)===ladW(q.a[q.a.length-1])));q.plays=2;EAR.q=q;const w=q.a.slice(),i=w.length-1;w[i]=ladRhyTiles(3).find(k=>k!==w[i]&&ladW(k)===ladW(w[i]))||w[i];EAR.ans=w;earCheck()}")
         t = await pg.evaluate("document.querySelector('#earMain .el-teach').textContent")
         check(t[0].isupper() and bool(__import__('re').match(r'^((Bar \d is exactly right\. )?In bar \d, beat \d, you wrote)', t)), f'{w}px FR-18 rhythm sentence starts in capitals: {t}')
         # FR-20 / FR-21: option columns, Reset disabled with nothing to reset; FR-17 tips measure
@@ -281,8 +282,66 @@ async def vcheck(b):
         check(not errs, f'V-1 {w}x{h} page errors {errs[:2]}')
         await pg.close()
 
+async def a7check(b):
+    """0.52 A7 (spec 0.52, register R97, R100, R103, R105, R107): the new rhythm rungs, the 7/4 cell and the 8-chord bass item at 1440, 390
+    and 360 px (no text under 11 px, no sideways scroll, phone targets >= 44 px, an 8-chord item in two rows of four); the Sing it back tally
+    (a success then "Hear the answer" leaves n = 1; moving on unsung records a miss); the Forms links to blind analysis say what it does."""
+    for w, h in ((1440, 900), (390, 844), (360, 740)):
+        pg = await b.new_page(viewport={'width': w, 'height': h}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
+        await pg.route('**/*', cjg.make_route(REPO)); await pg.goto('http://app/index.html'); await pg.wait_for_timeout(1000)
+        await pg.evaluate(PRE)
+        await pg.evaluate("window.R=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(17);window.earPlay=()=>{}")
+        for d, l, pred in (('rhy', 11, None), ('rhy', 12, None), ('rhy', 13, None), ('metre', 3, "q.a==='7/4'"), ('bass', 1, 'q.a.length===8'), ('bass', 1, 'q.a.length===3'), ('bass', 2, "q.a.includes('iii')")):
+            tag = f'A7 {w}px {d} internal {l}' + (f' ({pred})' if pred else '')
+            await pg.evaluate(VIEW, [d, l])
+            await pg.evaluate("(pred)=>{const f=pred?eval('(q=>'+pred+')'):(()=>true);let q,i=0;do{q=earGen(EAR.drill,earLvl(),R)}while(!f(q)&&++i<5000);q.plays=1;EAR.q=q;renderEar()}", pred)
+            for st in ('asked', 'answered'):
+                if st == 'answered':
+                    await pg.evaluate("()=>{const q=EAR.q;if(q.d==='rhy'||q.d==='bass')earMark(false,q.d==='rhy'?q.a.slice(0,-1).concat(['q']):q.a.slice(1).map((x,i)=>i?x:(x==='IV'?'V':'IV')));else earMark(false,'5/4');renderEar()}")
+                sm = await pg.evaluate(SMALL)
+                check(not sm, f'{tag} {st}: text under 11 px: {sm[:4]}')
+                check(await pg.evaluate(OVER) <= 0, f'{tag} {st}: sideways scroll {await pg.evaluate(OVER)}')
+                if w < 500:
+                    tg = await pg.evaluate(TARGETS)
+                    check(not tg, f'{tag} {st}: targets under 44 px: {tg[:5]}')
+                if d == 'bass':
+                    sl = await pg.evaluate("()=>{const s=[...document.querySelectorAll('#earMain .el-slot')].map(e=>e.getBoundingClientRect());return{n:s.length,rows:[...new Set(s.map(r=>Math.round(r.top)))].length,right:Math.max(...s.map(r=>r.right)),lbl:document.querySelector('#earMain .el-lbl').textContent,n1:EAR.q.a.length,ov:s.some((r,i)=>s.some((t,j)=>j!==i&&r.left<t.right&&t.left<r.right&&r.top<t.bottom&&t.top<r.bottom))}}")
+                    check(sl['n'] == sl['n1'] and f"chords 2–{sl['n1']}" in sl['lbl'] and sl['right'] <= w and not sl['ov'], f'{tag} {st}: bass slots {sl}')
+                    if sl['n1'] == 8:
+                        check(sl['rows'] == 2, f'{tag} {st}: an 8-chord item shows its two phrases on two rows {sl}')
+            if d == 'bass' and l == 1:
+                # the full answer flow: tap every chord, Check, all right
+                r = await pg.evaluate("()=>{EAR.done=false;EAR.res=null;EAR.ans=[];renderEar();const q=EAR.q;q.a.slice(1).forEach(x=>document.querySelector('#earMain [data-earrn=\"'+x+'\"]').click());const full=!document.querySelector('#earMain [data-earchk]').disabled;document.querySelector('#earMain [data-earchk]').click();return{full,ok:EAR.res&&EAR.res.ok,t:(document.querySelector('#earResult .el-teach')||{}).textContent||''}}")
+                n1 = len(await pg.evaluate('EAR.q.a'))
+                check(r['full'] and r['ok'] and r['t'].startswith('Both right.' if n1 == 3 else 'All seven right.'), f'{tag}: answer flow {r}')
+        # R105 (and R102 in the page): the Sing it back tally, with the microphone replaced by a pitch feed
+        tl = await pg.evaluate("""async()=>{const o={};const feed=(m,n)=>{for(let i=0;i<n;i++)MIC.cb&&MIC.cb(m)};window.micStart=async cb=>{MIC.cb=cb;MIC.on=true;return true};window.micStop=()=>{MIC.on=false;MIC.cb=null};
+            KS.tab='intervals';KS.gym.mode='sing';KS.gym.st.sing={n:0,ok:0,streak:0,best:0};KS.gym.q=null;location.hash='keys';room('keys');renderKeysRoom();renderGymUI();
+            const wait=ms=>new Promise(r=>setTimeout(r,ms)),click=k=>document.querySelector('#ivGym [data-kgq="'+k+'"]').click();
+            click('snew');await wait(1000);let q=KS.gym.q;const inv=q.dir==='down'?q.m1+12:q.m1-12;feed(inv,10);o.inv={...KS.gym.st.sing};
+            feed(q.m0,6);feed(q.m1,8);o.hit={...KS.gym.st.sing};click('shint');o.afterHint={...KS.gym.st.sing};
+            click('snew');await wait(1000);o.next={...KS.gym.st.sing};click('snew');await wait(1000);o.skip={...KS.gym.st.sing};
+            click('shint');click('shint');o.hint2={...KS.gym.st.sing};feed(KS.gym.q.m0,6);feed(KS.gym.q.m1,8);o.hitAfterHint={...KS.gym.st.sing};return o}""")
+        check(tl['inv']['n'] == 0, f'A7 {w}px R102: the inversion is not a hit {tl["inv"]}')
+        check(tl['hit']['n'] == 1 and tl['hit']['ok'] == 1, f'A7 {w}px R102: start then the asked note is a hit {tl["hit"]}')
+        check(tl['afterHint']['n'] == 1 and tl['afterHint']['ok'] == 1, f'A7 {w}px R105: success then Hear the answer leaves n = 1 {tl["afterHint"]}')
+        check(tl['next']['n'] == 1, f'A7 {w}px R105: Next after a success records nothing more {tl["next"]}')
+        check(tl['skip']['n'] == 2 and tl['skip']['ok'] == 1, f'A7 {w}px R105: Next without singing records a miss {tl["skip"]}')
+        check(tl['hint2']['n'] == 3 and tl['hitAfterHint']['n'] == 3 and tl['hitAfterHint']['ok'] == 1, f'A7 {w}px R105: Hear the answer counts once, a later hit adds nothing {tl["hint2"]} {tl["hitAfterHint"]}')
+        # R107: the Forms links to blind analysis
+        for f in ('sonata', 'sonrondo'):
+            await pg.evaluate("(f)=>{location.hash='forms/'+f}", f); await pg.wait_for_timeout(500); await pg.evaluate("sylMount(true)")
+            lk = await pg.evaluate("()=>{const b=[...document.querySelectorAll('[data-eargo]')].find(x=>x.offsetParent);return b?{t:b.textContent,title:b.title,go:b.dataset.eargo}:null}")
+            check(lk and lk['go'] == 'blind' and 'name the cadence' in lk['t'] and 'blind analysis' not in lk['t'], f'A7 {w}px R107 forms/{f}: link {lk}')
+        check(not errs, f'A7 {w}px page errors {errs[:3]}')
+        await pg.close()
+
 async def main():
-    async with async_playwright() as p: await run(p)
+    async with async_playwright() as p:
+        await run(p)
+        b = await cjg.launch(p)
+        try: await a7check(b)
+        finally: await b.close()
     print(f'{N[0]} checks, {len(FAILS)} failed')
     for f in FAILS[:60]: print('FAIL', f)
     sys.exit(1 if FAILS else 0)

@@ -956,12 +956,12 @@ async def main():
         MF = json.loads((pathlib.Path(__file__).resolve().parent / 'fixtures' / 'metre_items.json').read_text())
         mt = await pg.evaluate("""(mk)=>{const R=eval(mk)(67),o={opts:{1:earMetreOpts(1),2:earMetreOpts(2),3:earMetreOpts(3)},label:METL,stage:EARSTAGE.metre,tag:earStageTag('metre'),
               edr:EDR.find(x=>x[0]==='metre')[2],items:[]};
-            for(const l of [1,2,3])for(let i=0;i<6000;i++){const q=earGen('metre',l,R),barLen=q.len/4,nb=Math.max(4,Math.round((q.dur||10)/barLen),Math.ceil(10/barLen-1e-9));
+            for(const l of [1,2,3])for(let i=0;i<6000;i++){const q=earGen('metre',l,R),barLen=q.len/4,nb=Math.max(earMetreMinBars(q.a),Math.round((q.dur||10)/barLen),Math.ceil(10/barLen-1e-9));
               const bars=[0,1,2,3].map(b=>q.ev.filter(e=>e.t>=b*barLen-1e-6&&e.t<(b+1)*barLen-1e-6).map(e=>({t:+(e.t-b*barLen).toFixed(5),a:e.a})));
-              o.items.push({l,a:q.a,bpm:q.bpm,len:q.len,dur:q.dur,nb,play:nb*barLen,n:q.ev.length,bars,lvl:q.lvl})}
+              o.items.push({l,a:q.a,bpm:q.bpm,len:q.len,dur:q.dur,nb,play:nb*barLen,n:q.ev.length,bars,lvl:q.lvl,grp:q.grp||null})}
             // the scheduler's own bar count (the same rule, from the app): a few items through earSchedMetre with a silent click
             const oc=window.earClick,ot=window.c2Tone;window.earClick=()=>{};window.c2Tone=()=>{};o.sched=[];
-            try{for(let i=0;i<300;i++){const q=earGen('metre',1+i%3,R),S=earSchedMetre(q,ELPRE),d=S.events[S.events.length-1].t-S.lead;o.sched.push({span:d,barLen:q.len/4,dur:q.dur})}}finally{window.earClick=oc;window.c2Tone=ot}
+            try{for(let i=0;i<300;i++){const q=earGen('metre',1+i%3,R),S=earSchedMetre(q,ELPRE),d=S.events[S.events.length-1].t-S.lead;o.sched.push({span:d,barLen:q.len/4,dur:q.dur,a:q.a})}}finally{window.earClick=oc;window.c2Tone=ot}
             return o}""", RNG)
         from music21 import meter
         rows = {r['sig']: r for r in MF['metres']}
@@ -987,6 +987,10 @@ async def main():
                 # unequal beats: the grouping adds up to the bar, and the accented clicks fall at the start of each group
                 if sum(r['group']) != ts.numerator:
                     fail('T', f"{sig}: grouping {r['group']} does not add up to {ts.numerator}")
+                for gk, ga in r.get('groupings', {}).items():
+                    g = [int(x) for x in gk.split('+')]
+                    if sum(g) != ts.numerator or [i for i, a in enumerate(ga) if a >= 1] != [sum(g[:i]) for i in range(len(g))]:
+                        fail('T', f"{sig}: grouping {gk} accents {ga} are not at the group starts")
                 starts = [sum(r['group'][:i]) for i in range(len(r['group']))]
                 at = [i for i, a in enumerate(r['accents']) if a >= 1] if r['unit'] == 'crotchet' else [starts[i] for i, a in enumerate(r['accents']) if a >= 1]
                 if at != starts:
@@ -1001,6 +1005,11 @@ async def main():
                 fail('T', f'rung {l}: answers drawn {sorted(cnt)}')
             if max(cnt.values()) / len(qs) > 1 / len(cnt) + 0.03:
                 fail('T', f'rung {l}: unbalanced {dict(cnt)}')
+        # 0.52 A7 R100 (audit C6): metre place 8 (internal rung 3) answers include 7/4, and both its groupings (4+3, 3+4) are drawn
+        COUNT['T R100 7/4 at place 8'] += 1
+        g74 = collections.Counter('+'.join(map(str, q['grp'] or [])) for q in mt['items'] if q['a'] == '7/4')
+        if '7/4' not in mt['opts']['3'] or '7/4' in mt['opts']['2'] or set(g74) != {'4+3', '3+4'}:
+            fail('T', f"R100: 7/4 at rung 3 {mt['opts']['3']}, groupings drawn {dict(g74)}")
         # every item: its bars match the fixture (beats, accents, split) - read from the events, not from METRES
         bad = 0
         for q in mt['items']:
@@ -1009,7 +1018,9 @@ async def main():
             for bar in q['bars']:
                 beats = [e for e in bar if e['a'] >= 0]
                 acc = [e['a'] for e in beats]
-                if acc != r['accents']:
+                # 0.52 R100: 7/4 is grouped 4+3 or 3+4 per item; the accents follow the item's own grouping
+                want_acc = r['groupings'].get('+'.join(map(str, q['grp'] or []))) if 'groupings' in r else r['accents']
+                if acc != want_acc:
                     bad += 1; fail('T', f"{q['a']} rung {q['l']}: accents {acc}, fixture {r['accents']}") if bad < 4 else None
                     break
                 if r.get('unit') == 'quaver':
@@ -1028,15 +1039,16 @@ async def main():
                 bad += 1; fail('T', f"{q['a']}: four bars last {q['len']:.3f} s, expected {4 * r['bar_beats'] * bd:.3f}") if bad < 4 else None
             if q['lvl'] != q['l'] or not 60 <= q['bpm'] <= 120 or not 11 <= q['dur'] <= 17:
                 bad += 1; fail('T', f"{q['a']}: rung {q['lvl']}, bpm {q['bpm']}, drawn length {q['dur']}") if bad < 4 else None
-            if q['nb'] < 4 or q['play'] < 10 - 1e-6:
+            if q['nb'] < (2 if q['a'] == '7/4' else 4) or q['play'] < 10 - 1e-6:   # 0.52 R100: 7/4 may play two bars (earMetreMinBars)
                 bad += 1; fail('T', f"{q['a']} at {q['bpm']}: {q['nb']} bars, {q['play']:.2f} s") if bad < 4 else None
         COUNT['T metre items checked (bars against the fixture)'] = len(mt['items'])
         for x in mt['sched']:
             bars = x['span'] / x['barLen']
-            if abs(bars - round(bars)) > 1e-6 or round(bars) < 4 or x['span'] < 10 - 1e-6:
+            mb = 2 if x['a'] == '7/4' else 4
+            if abs(bars - round(bars)) > 1e-6 or round(bars) < mb or x['span'] < 10 - 1e-6:
                 fail('T', f"earSchedMetre plays {bars:.2f} bars, {x['span']:.2f} s")
                 break
-            if abs(round(bars) - max(4, round(x['dur'] / x['barLen'] + 1e-9), -(-10 // x['barLen']))) > 1:
+            if abs(round(bars) - max(mb, round(x['dur'] / x['barLen'] + 1e-9), -(-10 // x['barLen']))) > 1:
                 fail('T', f"earSchedMetre plays {round(bars)} bars for a drawn length of {x['dur']:.2f} s")
                 break
         COUNT['T scheduler checks'] = len(mt['sched'])
@@ -1249,6 +1261,125 @@ async def main():
         if sorted(both) != sorted([('ohaupt', '10'), ('jesu', '4'), ('jesu', '11'), ('chopin20', '4')]):
             fail('A1', f'R11 V-of-V blind items found: {both} (expected O Haupt bar 10, Jesu bars 4 and 11, Chopin 20 bar 4)')
 
+        # ---------------- A7 (spec 0.52, register rows R97-R105, R99, R107): Ear Lab content ----------------
+        a7 = await pg.evaluate("""(mk)=>{const R=eval(mk)(5207),o={rhy:{},bass:{},clapDup:[],blind:{}};
+            // R97 R98: the rhythm rungs at places 1, 2, 3, 4, 6, 7 (internal 11, 1, 12, 2, 13, 4): distinct items, cells, metres, bars, claps
+            for(const[pl,l,N] of [[1,11,3000],[2,1,3000],[3,12,5000],[4,2,5000],[6,13,5000],[7,4,5000]]){const ids=new Set(),cells=new Set(),mets=new Set(),bars=new Set(),seen=new Map();let clap=0;
+              for(let i=0;i<N;i++){const q=ladGenRhy(l,R);ids.add(q.id);q.a.forEach(c=>cells.add(c));mets.add(q.metre);bars.add(q.cells.length);if(q.clap){clap++;
+                const on=ladRhyEvents(q.a).ev.filter(e=>!e.rest).map(e=>e.on).join()+'|'+q.barLen.join();if(seen.has(on)&&seen.get(on)!==q.id)o.clapDup.push([pl,q.id,seen.get(on)]);seen.set(on,q.id)}}
+              o.rhy[pl]={l,place:rn('rhy',l),n:N,distinct:ids.size,cells:[...cells].sort(),tiles:ladRhyTiles(l).slice().sort(),mets:[...mets].sort(),bars:[...bars],clap,what:earRungWhat('rhy',l)}}
+            o.rhyOrder=earByPlace('rhy').map(n=>rn('rhy',n));
+            // place 1 sounds as claps, place 3 on a tone
+            for(const l of [11,12]){const q=ladGenRhy(l,R),s=[elClap,elRhyNote];let c=0,t=0;elClap=()=>{c++};elRhyNote=()=>{t++};try{ladSchedRhy(q,'all',ac().currentTime+1,{pulse:false})}finally{[elClap,elRhyNote]=s}o.rhy[rn('rhy',l)].sound={clap:c,tone:t}}
+            stopAll();
+            // R101 R103: bass progressions per rung, and every one realised by the strict SATB engine in every key
+            for(const l of [1,2,3]){const P=earBassProgs(l),ids=new Set();let bad=[];for(let i=0;i<3000;i++)ids.add(earGen('bass',l,R).a.join(' '));
+              for(const p of P)for(const k of BKEYS){const X=earBassProg(p,{k,mode:'maj'},{b:47,s:70});if(!X.ch||X.ch.length!==p.length)bad.push(p.join(' ')+' in '+k)}
+              o.bass[l]={place:rn('bass',l),pool:earBassPool(l),progs:P.map(p=>p.join(' ')),drawn:ids.size,lens:[...new Set(P.map(p=>p.length))].sort(),bad:bad.slice(0,5),
+                bad8:P.filter(p=>p.length===8&&!(p[3]==='V'&&p[6]==='V'&&p[7]==='I')).length,badStep:P.filter(p=>p.some((x,i)=>i&&!EBALLOW[p[i-1]].includes(x))).length}}
+            // R104: interval quiz draws at Levels 1-3 (Hear it · name it, up and down)
+            const sv={lv:S.level,mode:KS.gym.mode,dirs:{...KS.gym.dirs},q:KS.gym.q};o.iq={};
+            try{KS.gym.mode='name';KS.gym.dirs={up:true,down:true,harm:false};
+              for(const lv of [1,2,3]){S.level=lv;KS.gym.q=null;const a=[];let rep=0,prev=null;for(let i=0;i<12000;i++){const q=newQ(R);if(prev&&gymLabel(prev.iv)===gymLabel(q.iv)&&prev.dir===q.dir)rep++;prev=q;
+                a.push([gymLabel(q.iv),Math.max(q.m0,q.m1),Math.min(q.m0,q.m1),q.m0,q.m1-q.m0===(q.dir==='down'?-q.iv.s:q.iv.s)?1:0])}o.iq[lv]={items:a,rep,set:gymSet().map(gymLabel)}}}
+            finally{S.level=sv.lv;KS.gym.mode=sv.mode;KS.gym.dirs=sv.dirs;KS.gym.q=sv.q}
+            // R102: the Sing it back hit rule, pitch by pitch (singStep)
+            const run=(start,target,seq)=>{const st={start,target,k:0,ks:null,hs:0,sung:false};let hit=false;for(const[m,n] of seq)for(let i=0;i<n;i++)if(singStep(st,m).hit)hit=true;return hit};
+            o.sing=[];for(const iv of IVS.filter(x=>!['A2','A5','d7','A6','d5'].includes(x.k)))for(const dir of ['up','down']){const s0=60,t=dir==='up'?s0+iv.s:s0-iv.s,inv=dir==='up'?t-12:t+12;
+              o.sing.push({k:iv.k,dir,
+                right:run(s0,t,iv.s%12?[[t,8]]:[[s0,6],[t,8]]),
+                rightLow:run(s0,t,[[s0-12,6],[t-12,8]]),
+                inversion:run(s0,t,[[inv,8]]),
+                startOnly:run(s0,t,[[s0,20]]),
+                lowTargetOnly:iv.s%12?run(s0,t,[[t-12,8]]):null,
+                octaveNoStart:iv.s%12?null:run(s0,t,[[t,8]]),
+                near:run(s0,t,iv.s%12?[[t+.3,8]]:[[s0,6],[t+.3,8]]),off:run(s0,t,iv.s%12?[[t+.5,8]]:[[s0,6],[t+.5,8]])})}
+            return o}""", RNG)
+        # R97 / R98: places, floors, cells new at each place (table 08), metres and bars, clapping
+        R = a7['rhy']
+        COUNT['A7 R97/R98 rhythm items sampled'] = sum(v['n'] for v in R.values())
+        if [int(k) for k in sorted(R, key=int)] != [R[k]['place'] for k in sorted(R, key=int)]:
+            fail('A7', f"R97 places: {[(k, R[k]['place']) for k in R]}")
+        if a7['rhyOrder'][:7] != [1, 2, 3, 4, 5, 6, 7]:
+            fail('A7', f"R97/R98 rhythm places by order {a7['rhyOrder']}: places 1-7 are all written")
+        FLOOR = {'1': 60, '2': 90, '3': 500, '4': 1000, '6': 1000, '7': 1000}
+        for pl, f in FLOOR.items():
+            COUNT['A7 R97/R98 depth floors'] += 1
+            if R[pl]['distinct'] < f:
+                fail('A7', f"rhythm place {pl}: {R[pl]['distinct']} distinct items, floor {f}")
+        NEW = {'1': {'q', 'e2', 'qr'}, '2': {'h'}, '3': set(), '4': {'w', 'hd'}, '6': {'dq', 'er', 're'}, '7': {'es2', 's2e'}}
+        BELOW = {'2': '1', '3': '2', '4': '3', '7': '6'}
+        for pl, want in NEW.items():
+            COUNT['A7 R97/R98 new cells per place'] += 1
+            below = set(R[BELOW[pl]]['tiles']) if pl in BELOW else set(['q', 'e2', 'h', 'qr', 'w', 'hd', 's4']) if pl == '6' else set()
+            got = set(R[pl]['tiles']) - below
+            if got != want or set(R[pl]['cells']) != set(R[pl]['tiles']):
+                fail('A7', f"rhythm place {pl}: new cells {sorted(got)} (table 08: {sorted(want)}); drawn {R[pl]['cells']}, tiles {R[pl]['tiles']}")
+        if R['1']['mets'] != ['4/4'] or R['1']['bars'] != [1] or R['1']['clap'] != R['1']['n'] or R['1']['sound'] != {'clap': R['1']['sound']['clap'], 'tone': 0} or not R['1']['sound']['clap']:
+            fail('A7', f"R97 place 1: one bar of 4/4, clapped: {R['1']['mets']} {R['1']['bars']} claps {R['1']['clap']}/{R['1']['n']} sound {R['1'].get('sound')}")
+        if R['3']['mets'] != ['2/4', '3/4', '4/4'] or R['3']['bars'] != [2] or R['3']['clap'] or R['3']['sound']['clap'] or not R['3']['sound']['tone']:
+            fail('A7', f"R97 place 3: two bars of 2/4, 3/4, 4/4 on a tone: {R['3']['mets']} {R['3']['bars']} claps {R['3']['clap']} sound {R['3']['sound']}")
+        if R['4']['mets'] != R['3']['mets'] or R['4']['bars'] != R['3']['bars']:
+            fail('A7', f"R97 place 4 changes only its new values: metres {R['4']['mets']} vs {R['3']['mets']}, bars {R['4']['bars']} vs {R['3']['bars']}")
+        if any(R[p]['clap'] for p in ('2', '3', '4', '6', '7')):
+            fail('A7', 'R97 only place 1 is clapped')
+        if a7['clapDup']:
+            fail('A7', f"R97 a clapped rung has two items with the same onsets: {a7['clapDup'][:3]}")
+        if 'clapped' not in R['1']['what'] or 'minim' not in R['2']['what']:
+            fail('A7', f"R97 rung lines: place 1 '{R['1']['what']}', place 2 '{R['2']['what']}'")
+        # R101 / R103: bass pools and progressions
+        B = a7['bass']
+        COUNT['A7 R101/R103 bass progressions realised'] = sum(len(v['progs']) for v in B.values()) * 10
+        if B['1']['place'] != 3 or len(set(B['1']['progs'])) < 30 or B['1']['drawn'] < 30 or B['1']['lens'] != [3, 4, 8] or B['1']['bad8']:
+            fail('A7', f"R103 bass place 3: {len(set(B['1']['progs']))} progressions ({B['1']['drawn']} drawn), lengths {B['1']['lens']}, 8-chord items not I…V ‖ …V–I: {B['1']['bad8']}")
+        if B['1']['pool'] != ['I', 'IV', 'V', 'vi']:
+            fail('A7', f"R103 bass place 3 keeps its four chords: {B['1']['pool']}")
+        if B['2']['place'] != 4 or 'iii' not in B['2']['pool'] or not any(' iii' in p for p in B['2']['progs']) or 'iii' not in B['3']['pool']:
+            fail('A7', f"R101 bass place 4 pool {B['2']['pool']} (table 08: + ii, iii); place 10 pool {B['3']['pool']}")
+        for l, v in B.items():
+            if v['bad'] or v['badStep']:
+                fail('A7', f"bass internal {l}: unrealised {v['bad']}, successions outside EBALLOW {v['badStep']}")
+        # R104: no register tell (held-out prediction from the top note, the bottom note or the first note at most chance + 5 points); no repeats
+        for lv, v in a7['iq'].items():
+            items = v['items']; half = len(items) // 2; tr, te = items[:half], items[half:]
+            chance = collections.Counter(x[0] for x in te).most_common(1)[0][1] / len(te)
+            for fi, fname in ((1, 'top note'), (2, 'bottom note'), (3, 'first note')):
+                c = collections.defaultdict(collections.Counter)
+                for x in tr: c[x[fi]][x[0]] += 1
+                best = {k: cc.most_common(1)[0][0] for k, cc in c.items()}
+                maj = collections.Counter(x[0] for x in tr).most_common(1)[0][0]
+                acc = sum(best.get(x[fi], maj) == x[0] for x in te) / len(te)
+                COUNT['A7 R104 tell checks'] += 1
+                COUNT[f'A7 R104 Level {lv} {fname} %'] = f'{acc*100:.1f} (chance {chance*100:.1f})'
+                if acc > chance + 0.05:
+                    fail('A7', f"R104 Level {lv}: {fname} predicts the interval {acc*100:.1f}% (chance {chance*100:.1f}%)")
+            if v['rep'] or not all(x[4] for x in items) or min(min(x[1], x[2]) for x in items) < 48 or max(x[1] for x in items) > 80:
+                fail('A7', f"R104 Level {lv}: {v['rep']} back-to-back repeats; interval or range wrong")
+        # R102: hit rule
+        for x in a7['sing']:
+            COUNT['A7 R102 hit-rule cases'] += 1
+            want = {'right': True, 'rightLow': True, 'inversion': False, 'startOnly': False, 'near': True, 'off': False}
+            if x['lowTargetOnly'] is not None: want['lowTargetOnly'] = False
+            if x['octaveNoStart'] is not None: want['octaveNoStart'] = False
+            bad = {k: x[k] for k, w in want.items() if x[k] != w}
+            if bad:
+                fail('A7', f"R102 Sing it back {x['k']} {x['dir']}: {bad} (inversions, the start again and the octave alone are not hits)")
+        # R99: blind analysis rungs labelled by what they hold; R107: Forms links say what the drill does
+        bl = await pg.evaluate("""async()=>{await earLoadBlind();const o={};for(const l of [1,2,3]){o[l]={place:rn('blind',l),line:earRungWhatShort('blind',l),n:earBlindPool(l).length,cats:earBlindCats(l),pieces:new Set(earBlindPool(l).map(x=>x.score)).size}}
+            o.links={};for(const[k,m] of Object.entries(SYLM))if(m.ear==='blind'){const d=document.createElement('div');d.innerHTML=sylBar(k);const b=d.querySelector('[data-eargo]');o.links[k]={t:b.textContent,title:b.title}}return o}""")
+        for l in ('1', '2', '3'):
+            v = bl[l]; COUNT['A7 R99 blind rung labels'] += 1
+            if f"{v['n']} excerpts" not in v['line'] or ' and '.join(v['cats']) + ' cadences' not in v['line']:
+                fail('A7', f"R99 blind rung {v['place']}: label '{v['line']}' does not say its {v['n']} excerpts and {v['cats']}")
+            if l != '1' and set(v['cats']) <= {'perfect', 'imperfect'} and ('not written yet' not in v['line'] or f"rung {bl['1']['place']}" not in v['line']):
+                fail('A7', f"R99 blind rung {v['place']}: holds only {v['cats']} but is not labelled as more rung {bl['1']['place']} practice: '{v['line']}'")
+            if l == '1' and 'not written yet' in v['line']:
+                fail('A7', f"R99 blind rung {v['place']}: '{v['line']}'")
+        for k, v in bl['links'].items():
+            COUNT['A7 R107 link texts'] += 1
+            if k.startswith('f:') and ('cadence' not in v['t'] or 'section' not in v['title']):
+                fail('A7', f"R107 {k}: link '{v['t']}' ({v['title']}) does not say the drill names cadences")
+
         # ---------------- T2: metre sentences claim only what every item plays (IC_EAR_048 S6) ----------------
         # each split click sounds three times in four, so "you heard ... in every bar / each beat" is true only if every split sounded
         ms = await pg.evaluate("""(mk)=>{const R=eval(mk)(73),o=[];for(const l of [1,2,3])for(let i=0;i<600;i++){const q=earGen('metre',l,R),M=METRES[q.a];
@@ -1281,6 +1412,7 @@ async def main():
         for g in WANT:
             WANT[g]['cad'] = [1, 2, 4, 3]
             WANT[g]['mel'] = [1, 2, 3, 4, 5, 13, 6, 7, 8, 9, 10, 11, 12]
+            WANT[g]['rhy'] = [11, 1, 12, 2, 3, 13, 4, 5, 6, 7, 8, 9, 10]   # 0.52 A7 (R97, R98): places 1, 3, 6 appended as internal 11, 12, 13
         await pg.evaluate("()=>{EAR.q=null;EAR.done=false}")
         for g in (4, 5, 6):
             await pg.evaluate(f"document.getElementById('lvBtn').click();document.querySelector('#lvPop .lvopt[data-l=\"{g}\"]').click()")   # 0.50 V4: the real level control
