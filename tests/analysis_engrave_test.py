@@ -8,10 +8,14 @@ All ten Analysis scores, every layer on, at 1440x900, 1366x768, 1280x800, 1024x7
   C  vertical scroll only: nothing in the score box or the page overflows sideways
   D  at least 3 systems fully in view on desktop (or the whole score, if it has fewer)
   E  every overlay label (form, harmony, cadence) inside the frame; the first form label below the pinned section bar
-  F  cadence tags: NSW names, two words ("Perfect cadence", ...), one per cadence whose label names one; K. 545 none
+  F  cadence tags: NSW names, two words ("Perfect cadence", ...), one per cadence whose label names one, or the cadence's own
+     "tag" (audit R115: O Haupt phrase 3 "Weak close (see table)"); every chorale fermata is tagged; K. 545 none
   G  no overlay or engraved text overlaps a notehead or another overlay label; overlay text >= 11 px (figures 9 px)
   H  section index beside the score on desktop, chip row on the phone; a jump brings the section's system to the top
      and the pinned bar shows it
+  J  0.52 A8 (audit R109, R112, R116), at 1440 px: the six corrected numerals are drawn in the harmony row; a one-bar section
+     reads "13", never "13–13"; "computed by the app" shows only under scores with computed labels (the chorales), the piano
+     pieces say their cadence labels were written by hand; the K. 331 theme and Variation III link to each other.
   I  R1: Analysis playback. Every scheduled audio source is recorded (start and stop, as in the E6 blind-analysis
      test); each note stops no later than its written length + 150 ms, and every written note is played.
 Also: the engraved bars and notes match scores/meta.json (ids), and no page errors.
@@ -153,15 +157,46 @@ async def main():
                         fail('E', f'{tag}: first form label "{f0["txt"]}" is under the pinned bar')
                 # F cadence tags
                 tags = [o for o in r['ov'] if 'ancad' in o['cls']]
-                want = sum(1 for c in m['cads'] if re.match(r'^(Perfect|Imperfect|Plagal|Interrupted)\b', c['t']))
+                want = sum(1 for c in m['cads'] if c.get('tag') or re.match(r'^(Perfect|Imperfect|Plagal|Interrupted)\b', c['t']))
+                own = {c['tag'] for c in m['cads'] if c.get('tag')}
+                if k in ('chorale', 'ohaupt', 'jesu') and want != len(m['cads']):
+                    fail('F', f'{tag}: {len(m["cads"]) - want} fermata(s) with no cadence tag (R115)')
                 for o in tags:
                     count['cadence tags'] += 1
-                    if not NSW.match(o['txt']):
+                    if not NSW.match(o['txt']) and o['txt'] not in own:
                         fail('F', f'{tag}: cadence tag "{o["txt"]}" is not a two-word NSW name')
                 if len(tags) != want:
                     fail('F', f'{tag}: {len(tags)} cadence tags, expected {want}')
                 if k == 'k545' and tags:
                     fail('F', f'{tag}: K. 545 has no cadence data but shows tags')
+                # J 0.52 A8: corrected numerals drawn, info panel strings, the K. 331 link (desktop view only)
+                if (W, Hh) == (1440, 900):
+                    J = await pg.evaluate("""()=>({harm:[...document.querySelectorAll('#anScore text.anharm')].map(t=>t.textContent),
+                        info:document.getElementById('anInfo').innerText,bars:[...document.querySelectorAll('#anInfo table.cadtab tr td:nth-child(2)')].map(td=>td.textContent),
+                        see:[...document.querySelectorAll('#anInfo [data-ansc]')].map(b=>b.dataset.ansc)})""")
+                    count['J A8 views checked'] += 1
+                    drawn = {'ohaupt': ['V43', 'vii°7/ii', 'V6/V', 'V65/V/V'], 'jesu': ['V(6)/v']}.get(k, [])
+                    gone = {'ohaupt': ['iiø42/ii', 'II6', 'V65/ii'], 'jesu': ['VII+6'], 'chorale': ['IV42']}.get(k, [])
+                    for t in drawn:
+                        if t not in J['harm']:
+                            fail('J', f'{tag}: corrected numeral {t} not drawn in the harmony row')
+                    for t in gone:
+                        if t in J['harm']:
+                            fail('J', f'{tag}: old numeral {t} still drawn')
+                    for b_ in J['bars']:
+                        if re.fullmatch(r'(\d+)–\1', b_.strip()):
+                            fail('J', f'{tag}: a one-bar section reads "{b_}"')
+                    if m['cads']:
+                        comp = 'computed by the app' in J['info']
+                        if comp != bool(m['labels']):
+                            fail('J', f'{tag}: "computed by the app" shown={comp}, but the score has {len(m["labels"])} computed labels')
+                        if not m['labels'] and 'written by hand' not in J['info']:
+                            fail('J', f'{tag}: the hand-written cadence labels are not said to be hand-written')
+                    want_see = {'k331a': ['k331d'], 'k331d': ['k331a']}.get(k, [])
+                    if J['see'] != want_see:
+                        fail('J', f'{tag}: links to {J["see"]}, expected {want_see}')
+                    if m['labels'] and '(6) a 6th above the bass' not in J['info']:
+                        fail('J', f'{tag}: the numeral key does not explain (6)')
                 # G overlaps and sizes
                 texts = r['ov'] + r['vt']
                 for o in texts:

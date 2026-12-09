@@ -45,6 +45,7 @@ SUP = str.maketrans('0123456789', '⁰¹²³⁴⁵⁶⁷⁸⁹')
 #   drop: pitches at the anchor that are non-chord tones; lines: read these lines instead of the anchor's;
 #   sus: (suspended pitch, resolution pitch, figure); target: applied-chord target degree (1-7) when the
 #   resolution is not the next label; plain: True to name a chromatic chord as it stands (no applied reading).
+#   hand: the label shown, decided by hand (0.52 A8, audit R109), with gen: what the generator must still read from the notes.
 # Every entry carries 'why' (the evidence, which goes into the report).
 DECIDE = {
     ('chorale', 'L107', 0): {'drop': ['F#4'], 'why': 'alto F♯ is a 9–8 suspension tied over from bar 16, resolving to E on the next quaver'},
@@ -56,7 +57,14 @@ DECIDE = {
     ('chorale', 'L117', 0): {'sus': ('G3', 'F#3', '2–3'), 'why': 'G–D–A–D: the bass G is tied from the previous I and falls to F♯ (a bass 2–3 suspension); the upper voices D–A–D are the dominant. No 3rd above G, so not a minor i'},
     ('ohaupt', 'L40', 0): {'sus': ('B3', 'A#3', '4–3'), 'target': 6, 'why': 'F♯–B–F♯–C♯: tenor B is held from the previous chord and falls to A♯ (4–3); the 6th of a 6/4 (D) is absent, so this is V of B minor with a suspended 4th, not vi⁶₄'},
     ('ohaupt', 'L61', 1): {'lines': [62], 'why': 'beat 2: the 6/4 neighbour returns to D–A–F♯–D; label moved to the tenor A (note-L62F2) where this chord starts'},
-    ('ohaupt', 'L69', 0): {'target': 2, 'why': 'E–C–F♯–A: F♯–A–C–E over E is the half-diminished ii of E minor in 4/2 (the bass then dips to D♯, vii°7 of E minor, before E minor arrives). C natural, so not iii⁴₂ of D major'},
+    # audit 050 R109 (0.52 A8): what a teacher would write, checked against the notes (each 'gen' is what the generator
+    # reads from the decided notes; 'hand' is the label shown, which keeps the generator's root, quality and inversion)
+    ('ohaupt', 'L69', 0): {'lines': [70], 'why': 'E–C–F♯–A, then the bass falls to D♯ under the same F♯–A–C: the bass walks G–F♯–E–D♯ in quavers, so the E on the beat is an accented passing note and the beat is D♯–F♯–A–C, the diminished 7th on the leading note of E minor, resolving to E minor: vii°7/ii (was iiø42/ii, which names the passing bass). C natural, so not in D major'},
+    ('ohaupt', 'L58', 0): {'lines': [59], 'why': 'bar 5 beat 4: E–G–G–C♯ on the beat, the tenor G rising to A on the second quaver: E–A–G–C♯ = A–C♯–E–G over E, V⁴₃ (the G on the beat is the 7th, the A the root arriving). The cadence table already reads V⁴₃–I here; the chord row said vii°6 for the first quaver only'},
+    ('ohaupt', 'L81', 0): {'target': 5, 'why': 'bar 9 beat 2: G♯–B–E–E = E major over G♯, one beat after V and two after V⁶₅/V (bar 8): the dominant of V in first inversion, its G♯ (the leading note of A) in the bass. It moves on to I⁶ (the bass G♯–F♯ falls), an irregular resolution, but the chord is still V⁶/V (was II6)'},
+    ('ohaupt', 'L87', 0): {'hand': 'V65/V/V', 'gen': 'V65/ii', 'why': 'bar 10 beat 1: D♯–F♯–A–B = B7 over D♯ (V⁶₅ of E), resolving to E major (V/V, bar 10 beat 2), then A (V): a chain of dominants B7–E–A. Its target is E major, the dominant of V, not E minor (ii): V⁶₅/V/V (was V65/ii)'},
+    ('jesu', 'L74', 0): {'drop': ['D5'], 'target': 5, 'hand': 'V(6)/v', 'gen': 'V/v', 'why': 'bar 9 beat 3: F♯–A♯–F♯–D, the bass then passing E: F♯ major (the dominant of B) with the soprano D, which steps up from C♯ and leaps down to B, a 6th above the bass in place of the 5th (C♯); it resolves to B minor (v⁶) on beat 4: V of v with the 6th noted, V(6)/v (was VII+6, the augmented triad D–F♯–A♯ read literally)'},
+    ('chorale', 'L37', 0): {'drop': ['B2'], 'why': 'bar 3 beat 2: the bass B is a passing note in the quaver walk C–B–A–G (beat 1 to beat 3); the upper voices hold C–E–G (alto E–F♯ and soprano G–A pass on the second quaver): IV continues (was IV42, which names the passing bass)'},
     ('ohaupt', 'L71', 0): {'drop': ['F#4'], 'why': 'alto F♯ is re-struck over E–G–B and falls to E: an appoggiatura (9–8)'},
     ('ohaupt', 'L97', 0): {'sus': ('D4', 'C#4', '4–3'), 'why': 'A–A–D–E: the alto D falls (through B) to C♯ on beat 4: V with a 4–3 suspension. No F♯, so not a 6/4 of D, and never a minor i'},
     ('jesu', 'L50', 0): {'sus': ('E4', 'D#4', '4–3'), 'why': 'B–E–B–F♯: tenor E falls to D♯ on beat 4 (4–3); no G, so not a minor i⁶₄'},
@@ -76,7 +84,9 @@ CAD_DECIDE = {
 }
 
 # anchors moved so that a label sits on the note where its chord starts
-REANCHOR = {('ohaupt', 'L61', 1): 'note-L62F2'}  # the I of beat 2 hangs on the tenor A that starts it
+REANCHOR = {('ohaupt', 'L61', 1): 'note-L62F2',  # the I of beat 2 hangs on the tenor A that starts it
+            ('ohaupt', 'L58', 0): 'note-L59F2',  # 0.52 A8: V⁴₃ hangs on the tenor A that completes it
+            ('ohaupt', 'L69', 0): 'note-L70F1'}  # 0.52 A8: vii°7/ii hangs on the bass D♯ that completes it
 
 
 def kpitch(tok):
@@ -311,6 +321,11 @@ def main():
         keep = []
         for i, l in enumerate(labs):
             c, (new, f, info) = chords[i], out[i]
+            # a hand label (0.52 A8) replaces the generated one only while the notes still give the generated reading
+            if 'hand' in c['dc']:
+                if new != c['dc']['gen']:
+                    diffs.append(f"{key_} line {c['line']}: the hand label {c['dc']['hand']} was decided on '{c['dc']['gen']}', the notes now give '{new}'")
+                new = c['dc']['hand']
             line = int(l['id'].split('L')[1].split('F')[0])
             bar = next((b for b, ln in reversed(bars) if ln < c['line']), '') or 'upbeat'
             nid = REANCHOR.get(c['dc']['ref'], l['id'])

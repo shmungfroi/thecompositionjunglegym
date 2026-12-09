@@ -18,7 +18,8 @@ Run: python3 tests/sound_test.py <repo dir>
    level in the tone band is at least 20 dB below the note's.
 6. EL-12 loudness: K-weighted, gated loudness (ITU-R BS.1770) of every drill, 6 items per rung; each drill's mean within 2 dB of -26 LUFS.
 7. R13: every note of every Analysis score at 0.75, 1 and 1.25 speed is played by a piano sample (no synth fallback; the scores go down
-   to MIDI 24) and lasts its written length + 0 to 150 ms. Long notes are held: a 6 s note at MIDI 24, 36, 48, 60, 72, 84 and 92 (the scores' range) is at most 12 dB
+   to MIDI 24) and lasts its written length + 0 to 150 ms; BWV 269 is played with as many different lengths as it has written
+   lengths (audit 050 D12/R118: the old gap "playback ignores note lengths" stays closed). Long notes are held: a 6 s note at MIDI 24, 36, 48, 60, 72, 84 and 92 (the scores' range) is at most 12 dB
    quieter at 5.5 s than where the hold begins, and the level steps by no more than 3 dB across any loop seam.
 """
 import sys, asyncio, json, pathlib, math
@@ -126,7 +127,7 @@ ANAL_JS = r"""async(sp)=>{ac();await loadSamples('piano');const meta=await anLoa
  for(const k of Object.keys(meta)){const m=meta[k];AN.score=k;AN.speed=sp;__N.length=0;anPlay();const nodes=__N.map(n=>({...n}));stopAll();
   const ev=anSeq(m).ev.filter(e=>e[0]/sp<=600000);   /* audit R10: the playing order (repeats played) */let osc=nodes.filter(n=>n.k==='osc').length;const smp=nodes.filter(n=>n.k==='smp');
   let bad=[],worst=0;ev.forEach((e,i)=>{const n=smp[i];if(!n){bad.push(`event ${i} not sampled`);return}const w=e[2]/1000/sp,h=n.e-n.s;worst=Math.max(worst,Math.abs(h-w-.075));if(h<w-1e-6||h>w+.15+1e-6)bad.push(`MIDI ${e[1]} at ${e[0]} ms: sounds ${h.toFixed(3)} s, written ${w.toFixed(3)} s`)});
-  out.push({k,sp,n:ev.length,smp:smp.length,osc,lo:Math.min(...ev.map(e=>e[1])),long:ev.filter(e=>e[2]/1000/sp>2.6).length,bad:bad.slice(0,4),nbad:bad.length})}
+  out.push({k,sp,n:ev.length,smp:smp.length,osc,nlen:new Set(smp.map(x=>Math.round((x.e-x.s)*1000))).size,wlen:new Set(ev.map(e=>e[2])).size,lo:Math.min(...ev.map(e=>e[1])),long:ev.filter(e=>e[2]/1000/sp>2.6).length,bad:bad.slice(0,4),nbad:bad.length})}
  return out}"""
 
 
@@ -226,6 +227,12 @@ async def render_tests(p, fails, counts):
                 fails.append(f"Analysis {r['k']} at {sp}: {r['nbad']} notes not held to their written length, e.g. {r['bad'][:2]}")
             if sp == .75:
                 counts[f"Analysis {r['k']}: notes over 2.6 s at 0.75"] = r['long']
+            # audit 050 D12/R118: the gap "playback ignores note lengths" stays closed: BWV 269 is played with as many
+            # different note lengths as it has written lengths (0.50 audit: 8), not one length for every note
+            if r['k'] == 'chorale' and sp == 1:
+                counts['Analysis BWV 269: different written / played note lengths'] = f"{r['wlen']} / {r['nlen']}"
+                if r['wlen'] < 2 or r['nlen'] < r['wlen']:
+                    fails.append(f"Analysis BWV 269: {r['wlen']} written note lengths but {r['nlen']} played lengths")
     counts['Analysis notes timed (3 speeds)'] = nn
     if errs:
         fails.append(f'render page errors: {errs[:3]}')
