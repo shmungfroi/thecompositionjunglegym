@@ -12,7 +12,7 @@ a8      (0.52 A8, audit R109-R116, L140) scores/meta.json against tests/fixtures
         readings, imperfect in the home key first, then perfect in the key of V; the K. 331 theme and Variation III write
         their bar 8 and 18 closes as predominant - cadential 6/4 - V(7) - I and link to each other; K. 545 T 5-12 with a
         one-bar lead-in (13, and 58 in the recapitulation); O Haupt phrase 3 carries a tag; The Entertainer's credit says
-        "Form layer", not "computed by the app".
+        "Form layer", and no credit says "computed by the app" where all the labels are hand-entered (K. 331, Chopin).
 order   (audit 050 R10) meta.json "order" is built from each Humdrum source's expansion list (scores/src/playorder.py): written
         repeats are played, and no first-ending bar is followed straight by its second-ending bar.
 """
@@ -170,6 +170,10 @@ if meta['ohaupt']['cads'][w['index']].get('tag') != w['tag']:
 es = meta['entertainer']['src']
 if FX['entertainer_src_has'] not in es or FX['entertainer_src_not'] in es:
     fails.append(f'a8 entertainer credit: {es}')
+# no credit says "computed by the app" for a score whose Analysis labels are all hand-entered (only the chorales' are computed)
+for k, m in meta.items():
+    if not m['labels'] and 'computed by the app' in m['src']:
+        fails.append(f'a8 {k} credit says "computed by the app", but the score has no computed labels')
 for suf in ('', '.t', '.p'):
     if FX['entertainer_src_not'] in (REPO / 'scores' / f'entertainer{suf}.svg').read_text():
         fails.append(f'a8 entertainer{suf}.svg: the embedded credit still says "computed by the app" (run python3 scores/src/credit.py)')
