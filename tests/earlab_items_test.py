@@ -958,7 +958,7 @@ async def main():
               edr:EDR.find(x=>x[0]==='metre')[2],items:[]};
             for(const l of [1,2,3])for(let i=0;i<6000;i++){const q=earGen('metre',l,R),barLen=q.len/4,nb=Math.max(4,Math.round((q.dur||10)/barLen),Math.ceil(10/barLen-1e-9));
               const bars=[0,1,2,3].map(b=>q.ev.filter(e=>e.t>=b*barLen-1e-6&&e.t<(b+1)*barLen-1e-6).map(e=>({t:+(e.t-b*barLen).toFixed(5),a:e.a})));
-              o.items.push({l,a:q.a,bpm:q.bpm,len:q.len,dur:q.dur,nb,play:nb*barLen,n:q.ev.length,bars,lvl:q.lvl})}
+              o.items.push({l,a:q.a,bpm:q.bpm,len:q.len,dur:q.dur,nb,play:nb*barLen,n:q.ev.length,bars,lvl:q.lvl,grp:q.grp||null})}
             // the scheduler's own bar count (the same rule, from the app): a few items through earSchedMetre with a silent click
             const oc=window.earClick,ot=window.c2Tone;window.earClick=()=>{};window.c2Tone=()=>{};o.sched=[];
             try{for(let i=0;i<300;i++){const q=earGen('metre',1+i%3,R),S=earSchedMetre(q,ELPRE),d=S.events[S.events.length-1].t-S.lead;o.sched.push({span:d,barLen:q.len/4,dur:q.dur})}}finally{window.earClick=oc;window.c2Tone=ot}
@@ -987,6 +987,10 @@ async def main():
                 # unequal beats: the grouping adds up to the bar, and the accented clicks fall at the start of each group
                 if sum(r['group']) != ts.numerator:
                     fail('T', f"{sig}: grouping {r['group']} does not add up to {ts.numerator}")
+                for gk, ga in r.get('groupings', {}).items():
+                    g = [int(x) for x in gk.split('+')]
+                    if sum(g) != ts.numerator or [i for i, a in enumerate(ga) if a >= 1] != [sum(g[:i]) for i in range(len(g))]:
+                        fail('T', f"{sig}: grouping {gk} accents {ga} are not at the group starts")
                 starts = [sum(r['group'][:i]) for i in range(len(r['group']))]
                 at = [i for i, a in enumerate(r['accents']) if a >= 1] if r['unit'] == 'crotchet' else [starts[i] for i, a in enumerate(r['accents']) if a >= 1]
                 if at != starts:
@@ -1001,6 +1005,11 @@ async def main():
                 fail('T', f'rung {l}: answers drawn {sorted(cnt)}')
             if max(cnt.values()) / len(qs) > 1 / len(cnt) + 0.03:
                 fail('T', f'rung {l}: unbalanced {dict(cnt)}')
+        # 0.52 A7 R100 (audit C6): metre place 8 (internal rung 3) answers include 7/4, and both its groupings (4+3, 3+4) are drawn
+        COUNT['T R100 7/4 at place 8'] += 1
+        g74 = collections.Counter('+'.join(map(str, q['grp'] or [])) for q in mt['items'] if q['a'] == '7/4')
+        if '7/4' not in mt['opts']['3'] or '7/4' in mt['opts']['2'] or set(g74) != {'4+3', '3+4'}:
+            fail('T', f"R100: 7/4 at rung 3 {mt['opts']['3']}, groupings drawn {dict(g74)}")
         # every item: its bars match the fixture (beats, accents, split) - read from the events, not from METRES
         bad = 0
         for q in mt['items']:
@@ -1009,7 +1018,9 @@ async def main():
             for bar in q['bars']:
                 beats = [e for e in bar if e['a'] >= 0]
                 acc = [e['a'] for e in beats]
-                if acc != r['accents']:
+                # 0.52 R100: 7/4 is grouped 4+3 or 3+4 per item; the accents follow the item's own grouping
+                want_acc = r['groupings'].get('+'.join(map(str, q['grp'] or []))) if 'groupings' in r else r['accents']
+                if acc != want_acc:
                     bad += 1; fail('T', f"{q['a']} rung {q['l']}: accents {acc}, fixture {r['accents']}") if bad < 4 else None
                     break
                 if r.get('unit') == 'quaver':
