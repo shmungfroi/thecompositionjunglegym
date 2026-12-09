@@ -43,9 +43,9 @@ LISTS = [
 
 # read a rendered list: the id and level of every item in each band, in DOM order
 READ = """(id)=>{const root=document.getElementById(id);if(!root)return null;
- const ATTRS=['pq','ksc','kiv','vt','clex','c4ex','c5fam','c6ex','c7ex','c8ex','c9ex','c10ex','c11v','c12m','c12s','c1m','c2m','c2s','fopen','clopen','ansc'];
+ const ATTRS=['pq','ksc','kiv','vt','clex','c4ex','c5fam','c6ex','c7ex','c8ex','c9ex','c10ex','c11v','c12m','c12s','c1m','c2m','c2s','fopen','clopen','ansc','fclimb'];
  const idOf=b=>{for(const a of ATTRS)if(b.dataset[a]!==undefined)return b.dataset[a];const t=b.querySelector('b,h4');return t?t.textContent:null};
- const items=el=>[...el.querySelectorAll('[data-pq],[data-ksc],[data-kiv],[data-vt],[data-clex],[data-c4ex],[data-c5fam],[data-c6ex],[data-c7ex],[data-c8ex],[data-c9ex],[data-c10ex],[data-c11v],[data-c12m],[data-c12s],[data-c1m],[data-c2m],[data-c2s],[data-fopen],[data-clopen],[data-ansc],.climb.dim')].filter(b=>!b.closest('summary'));
+ const items=el=>[...el.querySelectorAll('[data-pq],[data-ksc],[data-kiv],[data-vt],[data-clex],[data-c4ex],[data-c5fam],[data-c6ex],[data-c7ex],[data-c8ex],[data-c9ex],[data-c10ex],[data-c11v],[data-c12m],[data-c12s],[data-c1m],[data-c2m],[data-c2s],[data-fopen],[data-clopen],[data-ansc],[data-fclimb],.climb.dim')].filter(b=>!b.closest('summary'));
  const lvOf=b=>{const g=b.closest('.lvgrp');if(g)return +g.getAttribute('aria-label').match(/Level (\\d)/)[1];const m=b.querySelector('.lvm');if(m)return +m.textContent;return null};
  const out={};
  for(const k of ['new','met','ahead']){const band=root.querySelector('.lvband.'+k);if(!band){out[k]=null;continue}
