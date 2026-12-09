@@ -416,7 +416,8 @@ async def ladder_section(pg):
     COUNT['self-check L0 Stage table and settings'] = 1
     # 0.50: levels of the built rungs, from their places 1-21 in the approved re-tag table 8 (level = ceil(place / 3))
     # 0.50 ICfix: melody internal rung 13 (natural minor, split from rung 5) is appended at place 7; EARSLOT stays in internal order
-    MEL_SLOT, RHY_SLOT = [2, 3, 4, 5, 6, 9, 10, 12, 13, 15, 16, 18, 7], [2, 4, 5, 7, 8, 9, 11, 13, 15, 16]
+    # 0.52 A7 (R97, R98): rhythm places 1, 3 and 6 are appended as internal rungs 11, 12, 13
+    MEL_SLOT, RHY_SLOT = [2, 3, 4, 5, 6, 9, 10, 12, 13, 15, 16, 18, 7], [2, 4, 5, 7, 8, 9, 11, 13, 15, 16, 1, 3, 6]
     lev = lambda a: [-(-n // 3) for n in a]
     if st['mel'] != lev(MEL_SLOT) or st['rhy'] != lev(RHY_SLOT):
         fail('L', f"EARSTAGE mel {st['mel']} rhy {st['rhy']}")

@@ -791,6 +791,7 @@ button.fch{cursor:pointer}.fch b{font-size:15px;font-weight:600}.fch span{font-s
 /* beats shown (after answering) */
 .el-beats{display:grid;grid-template-columns:repeat(4,minmax(0,max-content));justify-content:start;gap:6px 0;margin-top:12px}
 .el-beats svg{display:block;width:100%;height:auto}
+.el-beats.wide{grid-template-columns:repeat(2,minmax(0,max-content))}   /* 0.52: 7/4, two bars a line */
 
 /* ---- rhythm (EL-5) ---- */
 .el-rhy{margin-top:4px}
@@ -854,6 +855,7 @@ button.fch{cursor:pointer}.fch b{font-size:15px;font-weight:600}.fch span{font-s
  .el-result{grid-template-columns:auto minmax(0,1fr);padding:14px 12px 14px}
  .el-result>.el-btn{grid-column:1 / -1;order:9;margin-top:14px}
  .el-beats.two{grid-template-columns:repeat(2,minmax(0,max-content))}
+ .el-beats.wide{grid-template-columns:minmax(0,max-content)}   /* 0.52: 7/4 (14 units a bar), one bar a line on phones so the beat numbers keep 11 px */
  .el-body{grid-column:1 / -1;margin-top:6px}
  .el-answer{font-size:24px}
  .el-replay .el-play{--sz:56px}
@@ -8766,7 +8768,9 @@ const pn=(m,t,d,v=.55)=>tone(m,t,'piano',v,d);
    The generated four-bar pattern repeats. Returns the beats with their times (from the press) for "hear it again with beats shown". */
 /* Whole bars, as near the question's own drawn length (q.dur, 11–17 s) as whole bars allow, never fewer than four bars or under 10 s.
    (0.48 logic: "whole bars until at least 10 s" made the playing time a tell: slow quadruple and 5/4 always ran 16–20 s, 2/4 about 10 s.) */
-function earSchedMetre(q,t0){const barLen=q.len/4,nb=Math.max(4,Math.round((q.dur||10)/barLen),Math.ceil(10/barLen-1e-9)),lead=.6,t=t0-ELPRE+lead,ev=[],beats=[],n={};
+// the fewest bars a metre question plays: four, but two for 7/4 (four bars of seven beats would play 14-28 s, so the playing time would give it away)
+function earMetreMinBars(m){return m==='7/4'?2:4}
+function earSchedMetre(q,t0){const barLen=q.len/4,nb=Math.max(earMetreMinBars(q.a),Math.round((q.dur||10)/barLen),Math.ceil(10/barLen-1e-9)),lead=.6,t=t0-ELPRE+lead,ev=[],beats=[],n={};
  for(let b=0;b<nb;b++){const k=b%4;q.ev.forEach(e=>{if(e.t>=k*barLen-1e-6&&e.t<(k+1)*barLen-1e-6)ev.push({t:b*barLen+e.t-k*barLen,a:e.a,bar:b+1})})}
  ev.push({t:nb*barLen,a:2,bar:nb+1});
  ev.forEach(e=>{earClick(t+e.t,e.a);if(e.a>=2)c2Tone(43,t+e.t,.25,0);e.t+=lead;e.kind=['sub','beat','accent','down'][e.a+1];if(e.a>=0){n[e.bar]=(n[e.bar]||0)+1;beats.push({t:e.t,a:e.a,bar:e.bar,beat:n[e.bar],kind:e.kind})}});
@@ -8910,7 +8914,7 @@ function elBeatsSVG(m,grp){const M=METRES[m],step=11,irr=m==='7/8',acc=earMetreA
    for(let k=1;k<=subs;k++)s+=`<circle cx="${x+k*step}" cy="12" r="1.7" fill="${ELC.MUTED}"/>`;
    s+=`<text x="${x}" y="34" text-anchor="middle">${b+1}</text></g>`;u0+=irr?groups[b]:M.sub}
   h+=s+'</svg>'}
- return`<div class="el-beats${units>5?' two':''}" id="earLane" role="img" aria-label="Four bars of ${m}, the beats shown">${h}</div>`}
+ return`<div class="el-beats${units>5?' two':''}${units>10?' wide':''}" id="earLane" role="img" aria-label="Four bars of ${m}, the beats shown">${h}</div>`}
 /* ---- Curwen hand signs (simple line drawings) ---- */
 const EHSIGN={
  d:'<rect x="7" y="9" width="14" height="11" rx="4"/><path d="M10 9v3M14 9v3M18 9v3M7 14h-2"/>',
@@ -9844,7 +9848,7 @@ function earBassSolTxt(q){return q.bass.map(m=>earSolOfMidi(m,q.key)).join(' –
 function earTeachBass(q,res){const g=res.given,a=q.a,key=q.key,heads=a.map((rn,i)=>`<span class="rn" style="color:${ELFN[earNumFn(rn,key.mode)][1]}">${earRnTxt(rn)}</span>`).join(' – ');
  const bad=g?a.map((_,i)=>i).filter(i=>i>0&&g[i-1]!==a[i]):[];let t;
  if(g===null)t=`The bass spells it out: ${earBassSolTxt(q)}.`;
- else if(!bad.length)t=`All ${ELNUMW[a.length-1]} right. The bass spells it out: ${earBassSolTxt(q)}.`;
+ else if(!bad.length)t=`${a.length===3?'Both':`All ${ELNUMW[a.length-1]}`} right. The bass spells it out: ${earBassSolTxt(q)}.`;
  else{const k=bad[0],gv=g[k-1],av=a[k],gf=earNumFn(gv,key.mode),af=earNumFn(av,key.mode),sol=earSolOfMidi(q.bass[k],key);
   if(/\//.test(av))t=`Chord ${k+1} has a note from outside the key, ${/V7\/vi/.test(av)?'si':'fi'}, leaning into the next chord. It is ${av}, the dominant of ${av.split('/')[1]}.`;
   else if(gf===af)t=`Chord ${k+1}: you wrote ${gv}; it is ${av}. Both do the same job here (${af==='PD'?'pre-dominant: they lead to V':af==='T'?'tonic: a place of rest':af==='MD'?'modal dominant: a soft pull home, with no leading note':'dominant'}), so you heard its role. The bass tells them apart: it is on ${sol}, not ${ELDEG[gv]||'the root of '+gv}.`;

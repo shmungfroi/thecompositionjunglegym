@@ -404,7 +404,7 @@ async def main():
         ck(ic['saved'] == [5, 6, 12, 18], f"saved internal numbers keep their rung and place {ic['saved']}")
         ck(ic['next'] == [13, 6, 4, 3], f"next written rung by place {ic['next']}")
         h = ic['help']
-        ck('Stage' not in h and 'rung 1,' not in h and 'clapped' not in h and 'the rhythm on one note' in h and 'Rung 13 (Level 5)' in h and 'from rung 6' in h and 'the 7th (rung 13)' in h, f"Ear Lab help text: {h[:400]}")
+        ck('Stage' not in h and 'rung 1,' not in h and 'clapped' not in h.replace('at rung 1 it is clapped', '') and 'the rhythm on one note' in h and 'Rung 13 (Level 5)' in h and 'from rung 6' in h and 'the 7th (rung 13)' in h, f"Ear Lab help text: {h[:400]}")
         for k, v in ic['steps'].items():
             ck(v['missing'] == 0 and v['rising'] and not v['sk'], f"steps {k}: {v}")
         ck(ic['ivs'] == '1,2,3,4,5,6,6,7,8,9,10,11,12,3,8,9,10', f"interval semitones {ic['ivs']}")
