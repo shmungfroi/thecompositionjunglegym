@@ -58,5 +58,27 @@
    "suitability": "Content note (mild): nightmare/death imagery in the lyric; no explicit language.",
    "fallback": null
   }
+ },
+ {
+  "name": "Scale song with a genre note in the Metal slot (0.52 R45)",
+  "must_fail": true,
+  "entry": {
+   "slot": "Metal",
+   "song": "A hard-rock song",
+   "artist": "A hard-rock band",
+   "genre_note": "Usually classed as hard rock rather than metal.",
+   "fallback": false
+  }
+ },
+ {
+  "name": "Scale song relabelled out of the Metal slot (0.52 R45)",
+  "must_fail": false,
+  "entry": {
+   "slot": "Australian pick",
+   "song": "A hard-rock song",
+   "artist": "A hard-rock band",
+   "genre_note": null,
+   "fallback": false
+  }
  }
 ]

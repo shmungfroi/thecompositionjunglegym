@@ -12,6 +12,7 @@ Run: python3 tests/level_mark_test.py <repo dir>
   A   a run of two unwritten rungs reads "Rungs a and b, not yet written"
   S7  compact climb cards show the title and the family, no "Climb n" (text and aria-label); full cards and the climb page keep the number
   S8  Chord Library above its highest written level: "No new chord types at Level n yet: they arrive in a later update. ..."
+      0.52 R63: the same line for scales (Levels 6-7), scores (Level 6 only) and voicings (Level 7), where the tables plan items
 """
 import sys, asyncio, pathlib
 REPO = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '.').resolve()
@@ -171,9 +172,23 @@ async def run():
             elif o['rows']: check(o['none'] is None, f'S8 L{lv}: empty line beside {o["rows"]} rows')
             else: check(o['none'] == f'No new chord types at Level {lv}. Everything you have met is below.', f'S8 L{lv}: "{o["none"]}"')
         check(top < 7, f'S8: the library now reaches Level {top}; the later-update line is no longer exercised')
-        # a list that has not opted in keeps the plain line
-        await pg.evaluate("()=>{lvlSet(7);location.hash='keys';room('keys')}"); await pg.wait_for_timeout(150)
-        for t in await pg.evaluate("()=>[...document.querySelectorAll('#room-keys .lvnone')].map(e=>e.textContent)"): check('later update' not in t, f'S8 keys: "{t}"')
+        # 0.52 R63: the empty-band line depends on whether the approved tables plan items at that level. Scales: Levels 6 and 7 are planned
+        # (table 2); scores: Level 6 is planned, Level 7 is not (table 7, L121); voicings: Level 7 is planned (table 9, L124).
+        for lv in (6, 7):
+            await pg.evaluate("(l)=>{lvlSet(l);location.hash='keys';KS.tab='scales';room('keys');renderKeysRoom()}", lv); await pg.wait_for_timeout(200)
+            t = await pg.evaluate("()=>{const p=document.querySelector('#ksType .lvband.new .lvnone');return p?p.textContent:null}")
+            check(t == f'No new scales at Level {lv} yet: they arrive in a later update. Everything you have met is below.', f'S8/R63 scales L{lv}: "{t}"')
+        for lv, want in ((6, 'No new scores at Level 6 yet: they arrive in a later update. Everything you have met is below.'), (7, 'No new scores at Level 7. Everything you have met is below.')):
+            await pg.evaluate("(l)=>{lvlSet(l);location.hash='analysis';AN.tab='score';room('analysis')}", lv); await pg.wait_for_timeout(500)
+            t = await pg.evaluate("()=>{const p=document.querySelector('#anBody .lvnone');return p?p.textContent:null}")
+            check(t == want, f'S8/R63 scores L{lv}: "{t}"')
+        for lv, want in ((7, 'No new voicings at Level 7 yet: they arrive in a later update. Everything you have met is below.'),):
+            await pg.evaluate("(l)=>{lvlSet(l);location.hash='voice';room('voice')}", lv); await pg.wait_for_timeout(300)
+            t = await pg.evaluate("()=>{const p=document.querySelector('#vlTabs .lvband.new .lvnone');return p?p.textContent:null}")
+            check(t == want, f'S8/R63 voicings L{lv}: "{t}"')
+        # a list that has not opted in keeps the plain line (intervals: the tables' levels for new intervals were not readable for this batch)
+        await pg.evaluate("()=>{lvlSet(7);location.hash='keys';KS.tab='intervals';room('keys');renderKeysRoom()}"); await pg.wait_for_timeout(200)
+        for t in await pg.evaluate("()=>[...document.querySelectorAll('#ivType .lvnone')].map(e=>e.textContent)"): check('later update' not in t, f'S8 intervals: "{t}"')
         await pg.close()
         check(not errs, f'page errors {errs[:3]}')
         await b.close()
