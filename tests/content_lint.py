@@ -9,6 +9,8 @@ Run: python3 tests/content_lint.py <repo dir>      Prints a JSON report; exits 1
     sources are the known exceptions below (open question OQ6) and are counted, not failed
  3b. source links: every rendered source href is a bare URL (no spaces); the note text is shown beside it
  5. syllabus tags (0.49 C10): every outcome code used has NESA's wording, every code listed is used, element letters exist
+ 7. analysis text (0.52 A8, audit R111, R116): no "computed by the app" credit on a hand-labelled score; no "bar 13 is the
+    pause"; a one-bar section is not written "13–13"; the piano pieces' cadence labels are said to be written by hand
  4. credits: NOTICE.md names every third-party source; the footer has a Credits link; the Credits panel (details#credits,
     not the footer line) holds the sound credits and
     include the score and hand-sign credits
@@ -414,6 +416,20 @@ for _m in re.finditer(r'(?:class="kicker"[^>]*>|class="crumb">|crumb[^\n]{0,60}i
 for _m in re.finditer(r'class="lv">\s*\d', INDEX):
     report['area_labels']['failures'].append('line %d: numeral in a rail area name' % line_of(INDEX, _m.start()))
 
-report['passed'] = not any(report[k]['failures'] for k in ('us_terms', 'censor_terms', 'sources', 'source_links', 'credits', 'lyric_words', 'syllabus_tags', 'song_rules', 'stage_wording', 'area_labels'))
+# ---------- 0.52 A8 (audit R116): Analysis text slips ----------
+report['analysis_text'] = {'failures': []}
+_meta = json.loads(META)
+for _k, _m in _meta.items():
+    # "computed by the app" only where the labels are computed (the chorales); hand-entered layers are credited as such
+    if not _m['labels'] and 'computed by the app' in _m['src']:
+        report['analysis_text']['failures'].append(f'{_k}: credit says "computed by the app" but its labels are hand-entered')
+    if any('bar 13 is the pause' in _x[4] for _x in _m['sections']):
+        report['analysis_text']['failures'].append(f'{_k}: "bar 13 is the pause" (the pause ends bar 12; audit R111)')
+# the section table writes a one-bar section as "13", not "13–13"; the info note says "computed" only for computed labels
+if '<td>${s[1]}–${s[2]}</td>' in INDEX:
+    report['analysis_text']['failures'].append('Analysis section table writes a one-bar section as "13–13"')
+if 'The cadence labels were written by hand from the score' not in INDEX:
+    report['analysis_text']['failures'].append('Analysis info note: no hand-written wording for the piano pieces\' cadence labels')
+report['passed'] = not any(report[k]['failures'] for k in ('us_terms', 'censor_terms', 'sources', 'source_links', 'credits', 'lyric_words', 'syllabus_tags', 'song_rules', 'stage_wording', 'area_labels', 'analysis_text'))
 print(json.dumps(report, ensure_ascii=False, indent=1))
 sys.exit(0 if report['passed'] else 1)
