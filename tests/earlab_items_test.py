@@ -20,6 +20,7 @@ Sections
   P  reconcile 0.48: every cadence result-panel sentence (card, spec 9.5), for every answer at every rung, is true of its item
   A1 audit 050 (fix A1): R9 rhythm place 2 plays on a tone, no clapped rung has two items with the same onsets, a clap-identical
            answer is right on a clapped rung; R11 the four blind items ending V of V - V accept imperfect and perfect, feedback gives both
+           (L140, 0.52 A8: and K. 331 Var. III bar 12, vii°7/V - V, with its chord named as a leading-note chord)
   B  IC_EAR_048 S5: blind analysis sentences against each excerpt (no single-voice claims, its own numerals and mode, the key it
            cadences in, the bass on the root of the last chord from meta.json events and music21)
   T2 IC_EAR_048 S6: metre sentences say "you heard ... every bar / each beat" only when every split click sounded
@@ -1228,13 +1229,15 @@ async def main():
         r11 = await pg.evaluate("""async()=>{await earLoadBlind();return EAR.blind.map(x=>{const q={d:'blind',...x,a:x.cat,l:3,lvl:3},T={};
             for(const g of ['perfect','imperfect','plagal','interrupted',null]){const j=g===null?'shown':earJudge(q,g),kind=g===null?'shown':j==='correct'?'ok':'miss';
               const d=document.createElement('div');d.innerHTML=earTeachCad(q,{kind,given:g}).teach;T[String(g)]={j,t:d.textContent}}
-            return{score:x.score,bar:x.bar,chords:x.chords,cat:x.cat,alt:x.alt||null,vkey:x.vkey||null,key:x.key,T}})}""")
+            return{score:x.score,bar:x.bar,chords:x.chords,cat:x.cat,alt:x.alt||null,vkey:x.vkey||null,via:x.via||null,key:x.key,T}})}""")
         vv = re.compile(r'^V[^/]*/V(?![a-z])')
+        lt = re.compile(r'^vii[°ø][^/]*/V(?![a-z])')   # L140 (0.52 A8): a leading-note chord of V, then V (K. 331 Var. III bar 12)
         both = []
         for x in r11:
             COUNT['A1 R11 blind items checked'] += 1
             p = re.split(r'\s+–\s+', x['chords'])
-            is_vv = len(p) >= 2 and bool(vv.match(p[-2].strip())) and bool(re.match(r'^V(?![a-z/])', p[-1].strip()))
+            is_lt = len(p) >= 2 and bool(lt.match(p[-2].strip())) and bool(re.match(r'^V(?![a-z/])', p[-1].strip()))
+            is_vv = is_lt or (len(p) >= 2 and bool(vv.match(p[-2].strip())) and bool(re.match(r'^V(?![a-z/])', p[-1].strip())))
             where = f"{x['score']} bar {x['bar']} ({x['chords']})"
             if is_vv:
                 both.append((x['score'], x['bar']))
@@ -1244,10 +1247,15 @@ async def main():
                     t = x['T'][g]['t']
                     if not re.search(r'In the home key \([^)]*\) it is an imperfect cadence', t) or 'perfect cadence in the new key' not in t or x['vkey'] not in t or t.find('it is an imperfect cadence') > t.find('perfect cadence in the new key'):
                         fail('A1', f'R11 {where} given {g}: feedback does not give both readings (Australian terms first): {t}')
+                    # the leading-note item names its chord as a leading-note chord standing in for V's dominant, never as a dominant
+                    if is_lt and ('reached through its own leading-note chord' not in t or f"leading-note chord of {x['vkey']}" not in t or 'reached through its own dominant' in t):
+                        fail('A1', f'L140 {where} given {g}: the leading-note chord of V is not named as such: {t}')
+                    if not is_lt and 'leading-note' in t:
+                        fail('A1', f'R11 {where} given {g}: a V of V item calls its chord a leading-note chord: {t}')
             elif x['alt']:
                 fail('A1', f"R11 {where}: accepts {x['alt']} too, but it does not end V of V - V")
-        if sorted(both) != sorted([('ohaupt', '10'), ('jesu', '4'), ('jesu', '11'), ('chopin20', '4')]):
-            fail('A1', f'R11 V-of-V blind items found: {both} (expected O Haupt bar 10, Jesu bars 4 and 11, Chopin 20 bar 4)')
+        if sorted(both) != sorted([('ohaupt', '10'), ('jesu', '4'), ('jesu', '11'), ('chopin20', '4'), ('k331d', '12')]):
+            fail('A1', f'R11 V-of-V blind items found: {both} (expected O Haupt bar 10, Jesu bars 4 and 11, Chopin 20 bar 4, and (L140) K. 331 Var. III bar 12)')
 
         # ---------------- T2: metre sentences claim only what every item plays (IC_EAR_048 S6) ----------------
         # each split click sounds three times in four, so "you heard ... in every bar / each beat" is true only if every split sounded

@@ -1,0 +1,26 @@
+{
+ "_about": "0.52 batch A8 (audit 050 R109-R116, L140). Hand-checked Analysis data; tests/score_ids_test.py section a8 checks scores/meta.json against it. Each entry was checked against the Humdrum source in scores/src (music21 chordify and tests/numeral_reread.py); the reasons are in numeral_reread.py DECIDE and tests/reports/spec052/REPORT_A8.md.",
+ "labels": [
+  {"score": "ohaupt", "id": "note-L81F1", "t": "V6/V", "was": "II6", "bar": 9},
+  {"score": "jesu", "id": "note-L74F1", "t": "V(6)/v", "was": "VII+6", "bar": 9},
+  {"score": "ohaupt", "id": "note-L70F1", "t": "vii°7/ii", "was": "iiø42/ii", "bar": 7},
+  {"score": "ohaupt", "id": "note-L87F1", "t": "V65/V/V", "was": "V65/ii", "bar": 10},
+  {"score": "chorale", "id": "note-L37F1", "t": "IV", "was": "IV42", "bar": 3},
+  {"score": "ohaupt", "id": "note-L59F2", "t": "V43", "was": "vii°6", "bar": 5, "cad": "V43 – I"}
+ ],
+ "both_readings": [
+  {"score": "ohaupt", "bar_or_index": 4, "home": "D major", "new": "A major"},
+  {"score": "jesu", "bar_or_index": 1, "home": "E minor", "new": "B major"},
+  {"score": "jesu", "bar_or_index": 4, "home": "E minor", "new": "B major"},
+  {"score": "chopin20", "bar_or_index": 0, "home": "C minor", "new": "G major"},
+  {"score": "k331d", "bar_or_index": 2, "home": "A minor", "new": "E major"}
+ ],
+ "k331_close": {
+  "k331a": {"8": "ii6 – I64 – V7 – I", "18": "IV – I64 – V7 – I"},
+  "k331d": {"8": "iv6 – i64 – V – i", "18": "iv6 – i64 – V – i"}
+ },
+ "k545_sections": [["T (transition)", 5, 12], ["Lead-in", 13, 13], ["S (second subject)", 14, 25], ["T", 46, 57], ["Lead-in", 58, 58], ["S", 59, 70]],
+ "ohaupt_weak_close": {"index": 2, "tag": "Weak close (see table)"},
+ "entertainer_src_has": "Form layer: Composition Jungle Gym",
+ "entertainer_src_not": "computed by the app"
+}
