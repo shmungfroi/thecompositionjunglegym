@@ -1229,7 +1229,7 @@ async def main():
             for(const g of ['perfect','imperfect','plagal','interrupted',null]){const j=g===null?'shown':earJudge(q,g),kind=g===null?'shown':j==='correct'?'ok':'miss';
               const d=document.createElement('div');d.innerHTML=earTeachCad(q,{kind,given:g}).teach;T[String(g)]={j,t:d.textContent}}
             return{score:x.score,bar:x.bar,chords:x.chords,cat:x.cat,alt:x.alt||null,vkey:x.vkey||null,key:x.key,T}})}""")
-        vv = re.compile(r'^V[^/]*/V(?![a-z])')
+        vv = re.compile(r'^(?:V[^/]*|vii[^/]*)/V(?![a-z])')
         both = []
         for x in r11:
             COUNT['A1 R11 blind items checked'] += 1
@@ -1246,8 +1246,8 @@ async def main():
                         fail('A1', f'R11 {where} given {g}: feedback does not give both readings (Australian terms first): {t}')
             elif x['alt']:
                 fail('A1', f"R11 {where}: accepts {x['alt']} too, but it does not end V of V - V")
-        if sorted(both) != sorted([('ohaupt', '10'), ('jesu', '4'), ('jesu', '11'), ('chopin20', '4')]):
-            fail('A1', f'R11 V-of-V blind items found: {both} (expected O Haupt bar 10, Jesu bars 4 and 11, Chopin 20 bar 4)')
+        if sorted(both) != sorted([('ohaupt', '10'), ('jesu', '4'), ('jesu', '11'), ('k331d', '12'), ('chopin20', '4')]):
+            fail('A1', f'R11 V-of-V blind items found: {both} (expected O Haupt bar 10, Jesu bars 4 and 11, K. 331 Var. III bar 12 (L140), Chopin 20 bar 4)')
 
         # ---------------- T2: metre sentences claim only what every item plays (IC_EAR_048 S6) ----------------
         # each split click sounds three times in four, so "you heard ... in every bar / each beat" is true only if every split sounded

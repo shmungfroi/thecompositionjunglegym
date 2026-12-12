@@ -15,11 +15,12 @@ Last updated: 2026-12-13 (0.52 text batch started on branch `052-text`; audit ap
 ## In progress: 0.52 text batch (branch `052-text`, not merged, not published)
 
 - Applied (A5 wording, 2026-12-13): R41, R49–R56, R59–R61, R65–R72, R74, plus the "your level" fix (E10) and the didjeridu (yidaki) name (Q7, option B). Q8 option A (jazz manouche; Rondo all'Ongarese) and Q10 option A (label both ways) approved 2026-12-13.
-- Not yet done from A5: R42–R47 (song-card builder notes, tradition tags: need a data/structure change), R48 "before harmony" wording, R57, R58 (source checks pending), R62 (Q12), R63, R64, R73 (waits on R010), R75 (dead code), and Q6 (tierce de Picardie, 12 places).
-- Not yet done, approved: K. 331 Var. III bar 12 accepts both answers; Level 4 "modulation" line (L133 kept the wording, so it needs a decision: reword or move the item).
+- Also applied (2026-12-13): Q6 (tierce de Picardie, with "US: Picardy third" at first mention in the Gym reader, climb 3 and the songwriting prompt); K. 331 Var. III bar 12 accepts both answers (L140; the V-of-V rule now covers vii°7/V).
+- Not yet done from A5: R42–R47 (song-card builder notes, tradition tags: need a data/structure change), R48 "before harmony" wording, R57, R58 (source checks pending), R62 (Q12), R63, R64, R73 (waits on R010), R75 (dead code).
+- Needs a decision: Level 4 "modulation" line (L133 kept the wording: reword it, or move the item to Level 4?).
 - R118 (A8): the "playback ignores note lengths" gap is closed (one play of BWV 269 sent 229 notes with 8 different written lengths). Still to add: one Analysis score to `sound_test`.
 - The Climb 2 change list moved out of the teacher note to `docs/CLIMB2_RULE_CHANGES.md`.
-- Tests on the branch: see the commit message for what was run.
+- Tests run on the branch (each passes): content_lint, terms_test, unit_test, earlab_test, earlab_items_test, score_ids_test. Two tests updated for the new text and the L140 rule. Not yet run: full `run_all`, independent check. Run browser suites with the proxy variables unset.
 
 ## Records in this repo
 

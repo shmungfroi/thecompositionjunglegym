@@ -1085,7 +1085,7 @@ async def main():
         for (k, i), ch in want.items():
             if meta[k]['cads'][i]['ch'] != ch:
                 fail('E', f'{k} cadence {i+1}: chords "{meta[k]["cads"][i]["ch"]}", expected "{ch}"')
-        if 'Picardy' not in meta['jesu']['cads'][5]['t']:
+        if 'Picardy' not in meta['jesu']['cads'][5]['t'] and 'Picardie' not in meta['jesu']['cads'][5]['t']:
             fail('E', 'Jesu final cadence does not mention the Picardy third')
         if meta['chopin7']['cads'][1].get('bar') not in (None, 15):
             fail('E', 'Chopin 7 final cadence still shows bar %s' % meta['chopin7']['cads'][1].get('bar'))
