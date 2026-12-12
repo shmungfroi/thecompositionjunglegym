@@ -3,7 +3,7 @@
 Register row: **P10** in the Master Project Register (Ear Lab: P11). Lead: Claude.
 This file is the app's status record (Decision D008). Update it at the end of every working session.
 
-Last updated: 2026-12-07 (audit approvals and naming: L137–L139)
+Last updated: 2026-12-13 (0.52 text batch started on branch `052-text`; audit approvals and naming: L137–L139)
 
 ## Where it is
 
@@ -11,6 +11,15 @@ Last updated: 2026-12-07 (audit approvals and naming: L137–L139)
 - **`main`:** `9a1892a` (0.50 release, published 2026-11-26). `050-levels` = `main`.
 - **Other branches:** many 048/049 working branches remain from earlier builds; all their work is merged into `main` or superseded. None is waiting to merge.
 - **Tests:** `tests/run_all`, 22 suites. Last full gate: 21/22 on `6746617`, the one layout failure fixed in `7d5431c` and re-run clean.
+
+## In progress: 0.52 text batch (branch `052-text`, not merged, not published)
+
+- Applied (A5 wording, 2026-12-13): R41, R49–R56, R59–R61, R65–R72, R74, plus the "your level" fix (E10) and the didjeridu (yidaki) name (Q7, option B). Q8 option A (jazz manouche; Rondo all'Ongarese) and Q10 option A (label both ways) approved 2026-12-13.
+- Not yet done from A5: R42–R47 (song-card builder notes, tradition tags: need a data/structure change), R48 "before harmony" wording, R57, R58 (source checks pending), R62 (Q12), R63, R64, R73 (waits on R010), R75 (dead code), and Q6 (tierce de Picardie, 12 places).
+- Not yet done, approved: K. 331 Var. III bar 12 accepts both answers; Level 4 "modulation" line (L133 kept the wording, so it needs a decision: reword or move the item).
+- R118 (A8): the "playback ignores note lengths" gap is closed (one play of BWV 269 sent 229 notes with 8 different written lengths). Still to add: one Analysis score to `sound_test`.
+- The Climb 2 change list moved out of the teacher note to `docs/CLIMB2_RULE_CHANGES.md`.
+- Tests on the branch: see the commit message for what was run.
 
 ## Records in this repo
 
