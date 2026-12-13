@@ -4,8 +4,8 @@ Run: python3 tests/level_mark_test.py <repo dir>
   M1  the "your level" disc (.lvm.now) survives stopAll(): on #lvBtn, the checked row of the level list (popover and More sheet),
       the "New at Level n" header and the Ear Lab picker caption; after load, after a rail click, after Play in the Ear Lab, after Stop.
       "Playing now" marks (.now without .lvm) are still cleared by stopAll().
-  M2  Chord Library side panel at 1100x700, 1280x800, 1366x768, 1440x900, Levels 1, 4, 7: Root, the selected row and Inversion on screen,
-      the panel inside the window, the panel itself not scrolled, only the list scrolls, no sideways scroll
+  M2  Chord Library (0.54 layout) at 1100x700, 1280x800, 1366x768, 1440x900, Levels 1, 4, 7: picker and The Seed equal width, On your instrument
+      full width below them, chord-type list in two columns and not scrolling, selected row and Inversion inside the picker, no sideways scroll
   S1  Esc on the Curriculum select closes the level popover (focus back on the button); Tab out of the popover closes it
   S2  after a rung-tab press focus is on that tab        S3  after a chord type is picked in the sheet focus is on the chord-type button
   S4  tablet sheet rows >= 46 px, band headers >= 44 px  S6  no "null" in the melody instruction before the first Play
@@ -27,6 +27,8 @@ def check(c, m):
 MARKS = """()=>{const c=s=>{const e=document.querySelector(s);return e?e.classList.contains('now'):null};
  return{btn:c('#lvBtn .lvm'),pop:c('#lvPop .lvopt[aria-checked="true"] .lvm'),sheet:c('#msLvl .lvopt[aria-checked="true"] .lvm'),
   popOther:document.querySelectorAll('#lvPop .lvopt:not([aria-checked="true"]) .lvm.now').length,level:S.level,btnText:document.querySelector('#lvBtn .lvm').textContent.trim()}}"""
+M2NEW = """()=>{const d=document.documentElement,R=e=>e.getBoundingClientRect(),P=R(document.querySelector('#room-seed>#picker')),S=R(document.querySelector('#room-seed .seedtop>div:nth-child(1)>.card')),I=R(document.querySelector('#room-seed .seedtop>div:nth-child(2)>.card')),L=document.querySelector('#qualList'),sel=L.querySelector('.lvrow.on'),inv=document.querySelector('#invPads'),xs=new Set([...L.querySelectorAll('.lvrow')].filter(e=>R(e).width>0).map(e=>Math.round(R(e).left)));
+ return{over:d.scrollWidth-d.clientWidth,pw:P.width,sw:S.width,iw:I.width,pb:P.bottom,sb:S.bottom,pt:P.top,it:I.top,listScroll:L.scrollHeight-L.clientHeight>2&&getComputedStyle(L).overflowY!=='visible'?1:0,cols:xs.size,sel:sel?[R(sel).top,R(sel).bottom]:null,inv:[R(inv).top,R(inv).bottom]}}"""
 PANEL = """()=>{const r=e=>{const b=e.getBoundingClientRect();return[Math.round(b.top),Math.round(b.bottom)]},pk=document.getElementById('picker'),l=document.getElementById('qualList');
  return{win:innerHeight,panel:r(pk),panelScroll:pk.scrollTop,panelOver:pk.scrollHeight-pk.clientHeight,rootLbl:r(pk.querySelector('.plbl')),root:r(document.getElementById('rootPads')),
   sel:r(l.querySelector('.lvrow.on')),list:r(l),listScrolls:l.scrollHeight>l.clientHeight,listOv:getComputedStyle(l).overflowY,inv:r(document.getElementById('invPads')),
@@ -114,16 +116,16 @@ async def run():
                 types = await pg.evaluate("()=>[...document.querySelectorAll('#qualList [data-pq]')].map(e=>e.dataset.pq)")
                 for q in ([None] if lv is None else [types[0], types[len(types) // 2], types[-1]]):
                     if q is not None: await pg.evaluate("(q)=>document.querySelector('#qualList [data-pq=\"'+q+'\"]').click()", q); await pg.wait_for_timeout(120)
-                    g = await pg.evaluate(PANEL); t = f'M2 {w}x{h} L{lv or "fresh"} {q!r}'
-                    check(g['panel'][1] <= g['win'] and g['panel'][0] >= 0, f'{t}: panel {g["panel"]} outside the {g["win"]} px window')
-                    check(g['panelScroll'] == 0 and g['panelOver'] <= 1, f'{t}: the panel itself scrolls ({g["panelScroll"]}, {g["panelOver"]})')
-                    check(g['rootLbl'][0] >= g['panel'][0] and g['root'][1] <= g['list'][0], f'{t}: Root {g["rootLbl"]} {g["root"]} not pinned above the list {g["list"]}')
-                    check(g['sel'][0] >= g['list'][0] - 1 and g['sel'][1] <= g['list'][1] + 1, f'{t}: selected row {g["sel"]} outside the list {g["list"]}')
-                    check(g['inv'][0] >= g['list'][1] and g['inv'][1] <= g['panel'][1], f'{t}: Inversion {g["inv"]} not pinned below the list {g["list"]} in {g["panel"]}')
-                    check(g['listOv'] == 'auto' and g['list'][1] - g['list'][0] >= 120, f'{t}: list area {g["list"]}')
+                    t = f'M2 {w}x{h} L{lv or "fresh"} {q!r}'
+                    g = await pg.evaluate(M2NEW)
                     check(g['over'] <= 0, f'{t}: sideways scroll {g["over"]}')
-            await pg.evaluate("window.scrollTo(0,500)"); await pg.wait_for_timeout(120); g = await pg.evaluate(PANEL)
-            check(g['panel'][0] >= 0 and g['panel'][1] <= g['win'] and g['inv'][1] <= g['win'], f'M2 {w}x{h} scrolled: panel {g["panel"]}')
+                    check(abs(g['pw'] - g['sw']) <= 2, f'{t}: picker {g["pw"]} and seed {g["sw"]} are not equal width')
+                    check(g['iw'] >= g['pw'] + g['sw'], f'{t}: On your instrument {g["iw"]} is not full width')
+                    check(g['it'] >= g['pb'] - 1 and g['it'] >= g['sb'] - 1, f'{t}: instrument starts above the picker or seed ends')
+                    check(g['listScroll'] == 0, f'{t}: chord-type list scrolls inside the picker ({g["listScroll"]})')
+                    check(g['cols'] >= 2, f'{t}: chord-type list is not in two columns ({g["cols"]})')
+                    check(g['sel'] is not None and g['sel'][0] >= g['pt'] and g['sel'][1] <= g['pb'], f'{t}: selected row {g["sel"]} outside the picker')
+                    check(g['inv'][1] <= g['pb'], f'{t}: Inversion {g["inv"]} outside the picker')
             await pg.close()
         # ---- S2 (rung tabs, 900 px and under) ----
         for w, h in ((820, 1180), (390, 844)):
