@@ -52,6 +52,13 @@ KNOWN = {
     # tap that root's neighbour chip, then tap the aug (or dim7 for Cb) quality pad.
     'CS-K1': ('A', r'^(B#aug|F##aug|Cbdim7) inv\d: the Seed Bank render throws: .*Invalid key name'),
 }
+NEWDOM = r'(7b9|7#9|7#5|7b5|13|9sus4|9#11|7alt|13b9|13#11|7#11|7b13|7b9b13|7#9#5)'
+KNOWN.update({
+    # DOM-K1 (0.53): the hardest roots and inversions of the new dominant types have no comfortable guitar / ukulele shape or bass
+    # pattern (five or six distinct notes in a four-fret reach). The app says so on screen ("No comfortable shape found").
+    'DOM-K1': ('D', r'^[A-G][#b]*' + NEWDOM + r' inv\d (guitar|uke): no shape at all'),
+    'DOM-K2': ('E', r'^[A-G][#b]*' + NEWDOM + r' inv\d bass: no bass pattern'),
+})
 KNOWN_HITS = collections.defaultdict(list)
 
 
@@ -70,9 +77,19 @@ FORM = {'5': ['1', '5'], '': ['1', '3', '5'], 'm': ['1', 'b3', '5'], '7': ['1', 
         'm7': ['1', 'b3', '5', 'b7'], '6': ['1', '3', '5', '6'], 'add9': ['1', '3', '5', '9'], 'madd9': ['1', 'b3', '5', '9'],
         'm6': ['1', 'b3', '5', '6'], 'm7b5': ['1', 'b3', 'b5', 'b7'], 'dim7': ['1', 'b3', 'b5', 'bb7'],
         '9': ['1', '3', '5', 'b7', '9'], 'maj9': ['1', '3', '5', '7', '9'], 'm9': ['1', 'b3', '5', 'b7', '9'],
-        '7sus4': ['1', '4', '5', 'b7']}
+        '7sus4': ['1', '4', '5', 'b7'],
+        '7b9': ['1', '3', '5', 'b7', 'b9'], '7#9': ['1', '3', '5', 'b7', '#9'], '7#5': ['1', '3', '#5', 'b7'], '7b5': ['1', '3', 'b5', 'b7'],
+        '13': ['1', '3', '5', 'b7', '9', '13'], '9sus4': ['1', '4', '5', 'b7', '9'], '9#11': ['1', '3', '5', 'b7', '9', '#11'],
+        '7alt': ['1', '3', 'b7', '#9', 'b13'], '13b9': ['1', '3', '5', 'b7', 'b9', '13'], '13#11': ['1', '3', '5', 'b7', '9', '#11', '13'],
+        '7#11': ['1', '3', '5', 'b7', '#11'], '7b13': ['1', '3', '5', 'b7', 'b13'], '7b9b13': ['1', '3', '5', 'b7', 'b9', 'b13'],
+        '7#9#5': ['1', '3', '#5', 'b7', '#9']}
+# degrees a piano / guitar voicing may leave out (never the bass), written from the theory
+OG = {'7b9': ['5'], '7#9': ['5'], '13': ['5', '9'], '9sus4': ['5'], '9#11': ['5'], '13b9': ['5'], '13#11': ['5', '9'], '7#11': ['5'], '7b13': ['5'], '7b9b13': ['5']}
+UK = {'7b9': ['1', '3', 'b7', 'b9'], '7#9': ['1', '3', 'b7', '#9'], '13': ['1', '3', 'b7', '13'], '9sus4': ['1', '4', 'b7', '9'], '9#11': ['3', 'b7', '9', '#11'],
+      '7alt': ['3', 'b7', '#9', 'b13'], '13b9': ['3', 'b7', 'b9', '13'], '13#11': ['3', 'b7', '#11', '13'], '7#11': ['1', '3', 'b7', '#11'],
+      '7b13': ['1', '3', 'b7', 'b13'], '7b9b13': ['3', 'b7', 'b9', 'b13'], '7#9#5': ['3', '#5', 'b7', '#9']}
 IVL = {'1': 'P1', '2': 'M2', 'b3': 'm3', '3': 'M3', '4': 'P4', 'b5': 'd5', '5': 'P5', '#5': 'A5', '6': 'M6', 'bb7': 'd7',
-       'b7': 'm7', '7': 'M7', '9': 'M9'}
+       'b7': 'm7', '7': 'M7', '9': 'M9', 'b9': 'm9', '#9': 'A9', '#11': 'A11', '13': 'M13', 'b13': 'm13'}
 M21FIG = {'5': 'C5', '': 'C', 'm': 'Cm', '7': 'C7', 'sus2': 'Csus2', 'sus4': 'Csus4', 'dim': 'Cdim', 'aug': 'Caug',
           'maj7': 'Cmaj7', 'm7': 'Cm7', '6': 'C6', 'add9': 'Cadd9', 'madd9': 'Cmadd9', 'm6': 'Cm6', 'm7b5': 'Cm7b5',
           'dim7': 'Cdim7', '9': 'C9', 'maj9': 'CM9', 'm9': 'Cm9', '7sus4': 'C7sus4'}
@@ -129,7 +146,7 @@ JS = r"""(roots)=>{const out=[];const tx=e=>e?e.textContent:'';
  const nt=n=>({d:n.d,name:n.name,midi:n.midi,oct:n.oct});
  const dots=b=>[...b.querySelectorAll('svg text')].filter(t=>t.getAttribute('font-weight')==='700').map(t=>t.textContent);
  for(const root of roots)for(const q of qualItems())   // 0.50 ICfix: the library's own list (the augmented sixths are now tagged Level 6 but are not library types)
- for(let inv=0;inv<q.d.length;inv++){
+ for(let inv=0;inv<(q.ni||q.d.length);inv++){
   Object.assign(S,{root,q:q.k,inv,level:6,vi:0,dots:'deg',more:false,inst:'piano',pmode:'beg'});
   let rerr=null;try{render()}catch(e){rerr=String(e.message||e).slice(0,160)}const c=chord();
   const R={root,q:q.k,inv,rerr,formula:q.d,sym:$('sym').textContent,bassTxt:$('bassTxt').textContent,tones:c.tones.map(nt),bassName:c.bass.name};
@@ -223,7 +240,7 @@ def check_piano(R, E):
             fail('B', f'{w}: power chord notes {ms}')
     else:
         third = next(d for d in FORM[R['q']] if d in ('3', 'b3', '2', '4'))
-        fifth = next(d for d in FORM[R['q']] if d in ('5', 'b5', '#5'))
+        fifth = next((d for d in FORM[R['q']] if d in ('5', 'b5', '#5')), None) or next(d for d in FORM[R['q']] if d not in ('1', third))
         tri = ['1', third, fifth]
         k = min(R['inv'], 2)
         want = [deg[d]['pc'] for d in tri[k:] + tri[:k]]
@@ -251,7 +268,7 @@ def check_piano(R, E):
     ms = [n['midi'] for n in P['notes']]
     if ms[0] % 12 != E[R['inv']]['pc'] or not 41 <= ms[0] <= 52:
         fail('C', f"{w}: left-hand bass {P['notes'][0]['name']} ({ms[0]}), expected {E[R['inv']]['name']} in F2-E3")
-    if sorted(m % 12 for m in ms) != sorted(pcs) :
+    if sorted(m % 12 for m in ms) != sorted(e['pc'] for e in E if e['d'] not in OG.get(R['q'], ()) or e is E[R['inv']]):
         fail('C', f'{w}: not every chord tone exactly once {ms}')
     rh = ms[1:]
     if rh != sorted(rh) or (rh and (rh[0] < 60 or rh[-1] - rh[0] > 12)):
@@ -293,6 +310,10 @@ def check_fretted(R, E, inst, ceil):
     deg_of = {e['pc']: e['d'] for e in E}
     five = next((e['pc'] for e in E if e['d'] == '5'), None)
     optional = {five} if five is not None and len(E) > 3 else set()
+    if R['q'] in OG:
+        optional = {e['pc'] for e in E[:len(FORM[R['q']])] if e['d'] in OG[R['q']] and e['pc'] != E[R['inv']]['pc']}
+    if inst == 'uke' and R['q'] in UK:
+        optional = {e['pc'] for e in E if e['d'] not in UK[R['q']]}
     D = R[inst]
     sh = D['shapes']
     if not sh:
@@ -396,7 +417,7 @@ def check_bass(R, E):
     bpc = E[R['inv']]['pc']
     B = R['bass']
     pl = B['play']
-    if not pl or pl[0] % 12 != bpc or not 28 <= pl[0] <= 39 or {m % 12 for m in pl} != pcs:
+    if not pl or pl[0] % 12 != bpc or not 28 <= pl[0] <= 39 or {m % 12 for m in pl} != {e['pc'] for e in E if e['d'] not in OG.get(R['q'], ()) or e['pc'] == bpc}:
         fail('E', f'{where}: bass play button notes {pl}')
     if not B['pats']:
         fail('E', f'{where}: no bass pattern')
@@ -440,7 +461,7 @@ def check_bass(R, E):
             if R['inv'] or not fdeg or unpretty(m.group(1)) != fdeg['d'] or ms != [ms[0], ms[0] + fdeg['semis'], ms[0] + 12]:
                 fail('E', f'{w}: notes {ms}')
         elif p['nm'].startswith('Arpeggio'):
-            want = [x for x in range(ms[0], ms[0] + 13) if x % 12 in pcs]
+            want = [x for x in range(ms[0], ms[0] + 13) if x % 12 in {e['pc'] for e in E if e['d'] not in OG.get(R['q'], ()) or e['pc'] == bpc}]
             if ms != want:
                 fail('E', f'{w}: {ms}, expected every chord tone bass to octave {want}')
             two = p['nm'] == 'Arpeggio · two positions'

@@ -170,7 +170,7 @@ async def run():
                 check(o['none'] == f'No new chord types at Level {lv} yet: they arrive in a later update. Everything you have met is below.' and o['rows'] == 0 and o['met'] > 0, f'S8 L{lv}: "{o["none"]}"')
             elif o['rows']: check(o['none'] is None, f'S8 L{lv}: empty line beside {o["rows"]} rows')
             else: check(o['none'] == f'No new chord types at Level {lv}. Everything you have met is below.', f'S8 L{lv}: "{o["none"]}"')
-        check(top < 7, f'S8: the library now reaches Level {top}; the later-update line is no longer exercised')
+        # 0.53: the library now reaches Level 7, so no level shows the later-update line; S8 above still checks any level that is empty
         # a list that has not opted in keeps the plain line
         await pg.evaluate("()=>{lvlSet(7);location.hash='keys';room('keys')}"); await pg.wait_for_timeout(150)
         for t in await pg.evaluate("()=>[...document.querySelectorAll('#room-keys .lvnone')].map(e=>e.textContent)"): check('later update' not in t, f'S8 keys: "{t}"')

@@ -3,7 +3,7 @@
 Register row: **P10** in the Master Project Register (Ear Lab: P11). Lead: Claude.
 This file is the app's status record (Decision D008). Update it at the end of every working session.
 
-Last updated: 2026-12-07 (audit approvals and naming: L137–L139)
+Last updated: 2026-12-13 (0.53: dominant chord types)
 
 ## Where it is
 
@@ -24,6 +24,16 @@ Last updated: 2026-12-07 (audit approvals and naming: L137–L139)
 1. ~~**Full detail audit**~~ (done) (decided L127): one Play/Stop toggle everywhere; Ear Lab depth per rung; Analysis deepened and added to; content accuracy; design and first use. Framework: `CJG_Full_Audit_and_Guide_Framework.md`. Ends with the user guide (in-app walkthrough + Word; student and teacher layers).
 2. **Batch 1:** Levels 1–2 content (correction register 0.50).
 3. **Batches 2–4:** Levels 3–4, 5–6, 7.
+
+## 0.53 (13 Dec 2026): the dominant chord types
+
+- 14 altered and extended dominant types added to the Chord Library: 7♭9, 7♯9, 7♯5, 7♭5, 13, 9sus4, 9♯11, 7alt (Level 6) and 13♭9, 13♯11, 7♯11, 7♭13, 7♭9♭13, 7♯9♯5 (Level 7). Justin's decisions 13 Dec: all included; no guitar-shape review step; live as soon as the tests pass.
+- Voicing rule: the 5th (and the 9th in 13ths) may be left out on piano, guitar, ukulele and bass, never the bass note; the screen says what is left out. Ukulele sounds the four notes that name the chord.
+- The Gym accepts the new symbols (V7♭9, V13, V7alt ...) and reads a V of these types as the dominant (function D).
+- Tests: `tests/dominants_test.py` (music21 spelling and pitch for 14 types x 17 roots x inversions, voicing rules, symbol aliases, Gym parsing). `chordshape_test` and `level_mark_test` updated for the new types.
+- Known gap (DOM-K1/K2, reported by the tests, said on screen): a few hard roots and inversions of the new types have no comfortable guitar or ukulele shape or bass pattern. Shapes were not hand-written; they come from the automatic search.
+- No song examples yet for the new types (none confirmed from a source).
+- Branch `052-text` (wording batch A5) is separate: pushed, not merged, waits on the independent check R014.
 
 ## Known gaps
 
