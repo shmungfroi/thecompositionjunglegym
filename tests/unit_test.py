@@ -463,9 +463,9 @@ async def main():
                         flags.append('6: augmented 6ths (not in the Chord Library picker)')
         # '4: modulation' found by this test (7 Dec 2026): the Level 4 line says "modes and modulation", but the first item about modulation is
         # the Ear Lab melody rung at place 13 (Level 5); reported to the coordinator, not a wording change here
-        KNOWN = ['4: modulation', '6: 11ths', '6: 13ths', '6: augmented 6ths (not in the Chord Library picker)', '6: melodic-minor colours', '7: altered dominants', '7: slash chords']
+        KNOWN = ['4: modulation', '6: augmented 6ths (not in the Chord Library picker)', '6: melodic-minor colours', '7: slash chords']
         print('R20 level-line words with no items:', flags)
-        ck(flags == KNOWN, f'R20 level-line words with no items changed: {flags} (known until Batches 3-4: {KNOWN})')
+        ck(flags == KNOWN, f'R20 level-line words with no items changed: {flags} (known until the later batches: {KNOWN})')
 
         if errs:
             FAIL.append(f'page errors: {errs[:3]}')

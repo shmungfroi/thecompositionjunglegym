@@ -2241,7 +2241,7 @@ details:not([open])>summary.lvch{margin-bottom:0}
 const LET='CDEFGAB', NAT=[0,2,4,5,7,9,11];
 const ROOTS=['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B'];
 // degree label -> semitones from root
-const DEG={'1':0,'b2':1,'2':2,'b3':3,'3':4,'4':5,'#4':6,'b5':6,'5':7,'#5':8,'#6':10,'6':9,'bb7':9,'b7':10,'7':11,'9':14,'b9':13,'11':17,'13':21};
+const DEG={'1':0,'b2':1,'2':2,'b3':3,'3':4,'4':5,'#4':6,'b5':6,'5':7,'#5':8,'#6':10,'6':9,'bb7':9,'b7':10,'7':11,'9':14,'b9':13,'#9':15,'11':17,'#11':18,'13':21,'b13':20};
 const Q=[
  {k:'5',n:'power chord',d:['1','5'],l:1,stp:2,t:'Just the root and the 5th, with no 3rd, so it is neither major nor minor. With distortion it sounds huge but stays clear: the engine of rock, punk, grunge and metal riffs.'},
  {k:'',n:'major',d:['1','3','5'],l:1,stp:1,t:'The bright, settled triad that most music calls home. Root, major 3rd and perfect 5th: the 3rd decides its open, sunny colour.'},
@@ -2265,9 +2265,23 @@ const Q=[
  {k:'It+6',n:'Italian augmented sixth',d:['1','3','#6'],l:6,stp:20,t:'le, do and fi: the augmented 6th between le and fi expands outward to so.'},
  {k:'Fr+6',n:'French augmented sixth',d:['1','3','#4','#6'],l:6,stp:20,t:'le, do, re and fi: the Italian sixth plus re.'},
  {k:'Ger+6',n:'German augmented sixth',d:['1','3','5','#6'],l:6,stp:20,t:'le, do, ma and fi: sounds like a dominant 7th, but le falls and fi rises a semitone to so. The chord moves to V, often through I⁶₄ first.'},
- {k:'7sus4',n:'dominant seventh suspended fourth',d:['1','4','5','b7'],l:4,stp:9,t:'A dominant 7th with the 4th in place of the 3rd. It delays the pull of the dominant; often resolves to a plain 7th before landing.'}
+ {k:'7sus4',n:'dominant seventh suspended fourth',d:['1','4','5','b7'],l:4,stp:9,t:'A dominant 7th with the 4th in place of the 3rd. It delays the pull of the dominant; often resolves to a plain 7th before landing.'},
+ {k:'7b9',n:'dominant seventh flat ninth',d:['1', '3', '5', 'b7', 'b9'],l:6,stp:13,og:['5'],uk:['1', '3', 'b7', 'b9'],ni:4,t:'A dominant 7th with a flattened 9th: the darkest, most tense dominant. The ♭9 grinds a semitone above the root, so the chord pulls even harder towards the chord a 5th below, most often a minor chord. The standard V of a minor ii–V–i; at home in jazz, flamenco and tango.'},
+ {k:'7#9',n:'dominant seventh sharp ninth',d:['1', '3', '5', 'b7', '#9'],l:6,stp:14,og:['5'],uk:['1', '3', 'b7', '#9'],ni:4,t:'A dominant 7th with a raised 9th. The ♯9 is a minor 3rd above the root, so the chord holds a major 3rd and a minor 3rd at once: the gritty, bluesy clash known as the Hendrix chord. Blues, funk and rock.'},
+ {k:'7#5',n:'dominant seventh sharp fifth',d:['1', '3', '#5', 'b7'],l:6,stp:15,uk:['1', '3', '#5', 'b7'],ni:4,t:'A dominant 7th with the 5th raised a semitone: an augmented triad with a minor 7th on top (also written 7+ or aug7). The raised 5th leans up into the 3rd of the chord a 5th below. Jazz, film and early jazz-influenced pop.'},
+ {k:'7b5',n:'dominant seventh flat fifth',d:['1', '3', 'b5', 'b7'],l:6,stp:16,uk:['1', '3', 'b5', 'b7'],ni:4,t:'A dominant 7th with the 5th lowered a semitone. It holds two tritones (the 3rd–♭7 and the root–♭5), and C7♭5 shares both with F♯7♭5, so the two chords can stand in for each other. It has the same notes as a French augmented 6th. Jazz harmony.'},
+ {k:'13',n:'dominant thirteenth',d:['1', '3', '5', 'b7', '9', '13'],l:6,stp:17,og:['5', '9'],uk:['1', '3', 'b7', '13'],ni:4,t:'A dominant 9th with the 13th (the 6th, an octave up) added: the full, ripe dominant. The 11th is left out because it clashes with the 3rd. On piano, guitar and ukulele the 5th, and often the 9th, are left out too. Jazz, blues, funk and big-band endings.'},
+ {k:'9sus4',n:'dominant ninth suspended fourth',d:['1', '4', '5', 'b7', '9'],l:6,stp:18,og:['5'],uk:['1', '4', 'b7', '9'],ni:4,t:'A dominant 9th with the 4th in place of the 3rd. Its notes make a minor 7th chord a 5th above the root, over a bass on the root (C9sus4 holds the notes of Gm7 over C). Open and unresolved, so pop, soul and funk use it instead of a plain dominant.'},
+ {k:'9#11',n:'dominant ninth sharp eleventh',d:['1', '3', '5', 'b7', '9', '#11'],l:6,stp:19,og:['5'],uk:['3', 'b7', '9', '#11'],ni:4,t:'A dominant 9th with a raised 11th: the Lydian dominant sound (a mixolydian scale with its 4th raised). The ♯11 makes a tritone with the root, which gives the chord a bright, floating colour. Jazz, film and Brazilian music.'},
+ {k:'7alt',n:'altered dominant seventh',d:['1', '3', 'b7', '#9', 'b13'],l:6,stp:20,uk:['3', 'b7', '#9', 'b13'],ni:3,t:'The altered dominant: 3rd, ♭7, ♯9 and ♭13 over the root, so both the 9th and the 5th are altered. The name "alt" can mean any mix of ♭9, ♯9, ♭5 (♯11) and ♯5 (♭13); this entry shows one standard voicing. The tensest dominant in jazz, taken from the altered scale (the seventh mode of melodic minor).'},
+ {k:'13b9',n:'dominant thirteenth flat ninth',d:['1', '3', '5', 'b7', 'b9', '13'],l:7,stp:21,og:['5'],uk:['3', 'b7', 'b9', '13'],ni:4,t:'The dominant 13th with a flattened 9th. A dark, rich dominant: the ♭9 and 13th sit inside the half-whole diminished scale. Common as the V of a minor ii–V–i.'},
+ {k:'13#11',n:'dominant thirteenth sharp eleventh',d:['1', '3', '5', 'b7', '9', '#11', '13'],l:7,stp:22,og:['5', '9'],uk:['3', 'b7', '#11', '13'],ni:4,t:'The dominant 13th with a raised 11th: every colour note of the Lydian dominant scale at once. Its upper notes (9th, ♯11 and 13th) make a major triad a tone above the root, so C13♯11 reads as D major over C7. Bright and luxurious; jazz and film.'},
+ {k:'7#11',n:'dominant seventh sharp eleventh',d:['1', '3', '5', 'b7', '#11'],l:7,stp:23,og:['5'],uk:['1', '3', 'b7', '#11'],ni:4,t:'A dominant 7th with a raised 11th and no 9th. The ♯11 makes a tritone with the root: the Lydian dominant colour in its plainest form.'},
+ {k:'7b13',n:'dominant seventh flat thirteenth',d:['1', '3', '5', 'b7', 'b13'],l:7,stp:24,og:['5'],uk:['1', '3', 'b7', 'b13'],ni:4,t:'A dominant 7th with a flattened 13th (a minor 6th above the root). The ♭13 is the same pitch as a raised 5th, but it is named as a 6th, so the chord reads as a full dominant with a dark colour on top, not as an augmented chord. Jazz and film.'},
+ {k:'7b9b13',n:'dominant seventh flat ninth flat thirteenth',d:['1', '3', '5', 'b7', 'b9', 'b13'],l:7,stp:25,og:['5'],uk:['3', 'b7', 'b9', 'b13'],ni:4,t:'A dominant 7th with both the 9th and the 13th lowered: the sound of a minor ii–V–i at its darkest, as in climb 9.'},
+ {k:'7#9#5',n:'dominant seventh sharp ninth sharp fifth',d:['1', '3', '#5', 'b7', '#9'],l:7,stp:26,uk:['3', '#5', 'b7', '#9'],ni:4,t:'A dominant 7th with a raised 9th and a raised 5th: two raised notes pushing upward. Tense and gritty; common in funk, blues-rock and jazz.'}
 ];
-const ALIAS={'5':'5','':'', 'M':'', 'maj':'', 'm':'m','min':'m','-':'m','7':'7','dom7':'7','sus2':'sus2','sus4':'sus4','sus':'sus4','dim':'dim','°':'dim','o':'dim','aug':'aug','+':'aug','maj7':'maj7','M7':'maj7','Δ':'maj7','Δ7':'maj7','ma7':'maj7','m7':'m7','min7':'m7','-7':'m7','6':'6','add9':'add9','madd9':'madd9','m(add9)':'madd9','m6':'m6','m7b5':'m7b5','ø':'m7b5','ø7':'m7b5','min7b5':'m7b5','dim7':'dim7','°7':'dim7','o7':'dim7','9':'9','maj9':'maj9','M9':'maj9','m9':'m9','min9':'m9','7sus4':'7sus4','7sus':'7sus4'};
+const ALIAS={'5':'5','':'', 'M':'', 'maj':'', 'm':'m','min':'m','-':'m','7':'7','dom7':'7','sus2':'sus2','sus4':'sus4','sus':'sus4','dim':'dim','°':'dim','o':'dim','aug':'aug','+':'aug','maj7':'maj7','M7':'maj7','Δ':'maj7','Δ7':'maj7','ma7':'maj7','m7':'m7','min7':'m7','-7':'m7','6':'6','add9':'add9','madd9':'madd9','m(add9)':'madd9','m6':'m6','m7b5':'m7b5','ø':'m7b5','ø7':'m7b5','min7b5':'m7b5','dim7':'dim7','°7':'dim7','o7':'dim7','9':'9','maj9':'maj9','M9':'maj9','m9':'m9','min9':'m9','7sus4':'7sus4','7sus':'7sus4','7b9':'7b9','7(b9)':'7b9','7-9':'7b9','7♭9':'7b9','7#9':'7#9','7(#9)':'7#9','7+9':'7#9','7♯9':'7#9','7#5':'7#5','7+5':'7#5','7(#5)':'7#5','aug7':'7#5','+7':'7#5','7aug':'7#5','7+':'7#5','7b5':'7b5','7(b5)':'7b5','7-5':'7b5','13':'13','9sus4':'9sus4','9sus':'9sus4','9#11':'9#11','9(#11)':'9#11','9+11':'9#11','9♯11':'9#11','7alt':'7alt','alt':'7alt','7(alt)':'7alt','13b9':'13b9','13(b9)':'13b9','13#11':'13#11','13(#11)':'13#11','7#11':'7#11','7(#11)':'7#11','7+11':'7#11','7b13':'7b13','7(b13)':'7b13','7b9b13':'7b9b13','7(b9,b13)':'7b9b13','7(b9b13)':'7b9b13','7#9#5':'7#9#5','7(#9,#5)':'7#9#5','7+9+5':'7#9#5'};
 const mod=(a,n)=>((a%n)+n)%n;
 function pcOf(name){const L=LET.indexOf(name[0]);let a=0;for(const c of name.slice(1)){if(c==='#')a++;if(c==='b')a--}return mod(NAT[L]+a,12)}
 function accStr(a){return a>0?'#'.repeat(a):a<0?'b'.repeat(-a):''}
@@ -2458,13 +2472,13 @@ let S={root:'B',q:'m7',inv:0,level:1,inst:'piano',vi:0,key:null};   // audit R3:
 function chordOf(root,qk,inv=0){
  const q=Q.find(x=>x.k===qk),rl=LET.indexOf(root[0]),rpc=pcOf(root);
  const tones=q.d.map(d=>{const s=DEG[d];return{d,s,...spell(rl+degNum(d)-1,rpc+s+60)}});
- inv=Math.min(inv,tones.length-1);
- return{q,tones,rpc,inv,sym:root+q.k,bass:tones[inv]};
+ const ni=q.ni||tones.length;inv=Math.min(inv,ni-1);
+ return{q,tones,rpc,inv,ni,sym:root+q.k,bass:tones[inv]};
 }
 function chord(){return chordOf(S.root,S.q,S.inv)}
 // piano voicing: bass note in the left hand (F2–E3), the other tones close together in the right hand from middle C up
 function voicing(c){
- const n=c.tones.length,ord=[];for(let i=0;i<n;i++)ord.push(c.tones[(c.inv+i)%n]);
+ const n=c.tones.length,og=c.q.og||[],ord=[];for(let i=0;i<n;i++){const t=c.tones[(c.inv+i)%n];if(i===0||!og.includes(t.d))ord.push(t)}
  const b=ord[0];let bm=41+mod(mod(b.midi,12)-41,12);
  const out=[{...b,...spell(b.li,bm)}];let prev=59;
  ord.slice(1).forEach(t=>{let m=prev+1;while(mod(m,12)!==mod(t.midi,12))m++;prev=m;out.push({...t,...spell(t.li,m)})});
@@ -2575,7 +2589,7 @@ const pfr=s=>{const[s1,fg]=s.split('@'),[a,n]=s1.split(':');return{fr:a.length==
 function frSounds(fr,inst){return fr.map((f,i)=>f<0?null:TUN[inst][i]+f)}
 function frInnerMutes(fr){const s=fr.map((f,i)=>f>=0?i:-1).filter(i=>i>=0);if(!s.length)return 0;let m=0;for(let i=s[0];i<=s[s.length-1];i++)if(fr[i]<0)m++;return m}
 // the chord's notes: every required tone present, nothing outside the chord
-function frHasChord(fr,c,inst){const pcs=c.tones.map(t=>mod(t.midi,12)),opt=new Set(c.tones.filter(t=>t.d==='5'&&c.tones.length>3).map(t=>mod(t.midi,12)));
+function frHasChord(fr,c,inst){const pcs=c.tones.map(t=>mod(t.midi,12)),bpc=mod(c.bass.midi,12),og=c.q.og,uk=inst==='uke'&&c.q.uk,opt=new Set(uk?c.tones.filter(t=>!c.q.uk.includes(t.d)).map(t=>mod(t.midi,12)):og?c.tones.filter(t=>og.includes(t.d)&&mod(t.midi,12)!==bpc).map(t=>mod(t.midi,12)):c.tones.filter(t=>t.d==='5'&&c.tones.length>3).map(t=>mod(t.midi,12)));
  const have=new Set(frSounds(fr,inst).filter(x=>x!==null).map(x=>mod(x,12)));for(const p of have)if(!pcs.includes(p))return false;for(const p of pcs)if(!opt.has(p)&&!have.has(p))return false;return true}
 function frBassOK(fr,c,inst){if(inst!=='guitar')return true;const s=frSounds(fr,inst).filter(x=>x!==null);return mod(Math.min(...s),12)===mod(c.bass.midi,12)}
 // realism: four-fret reach, open strings only in first position, four fingers, enough strings
@@ -2629,10 +2643,12 @@ function shapeInfo(v,c,inst){const F=vFingers(v),open=frIsOpen(v.fr),sym=pretty(
  let sub='';
  if(inst==='guitar'){const fs=TUN.guitar.length-v.first,bf=v.fr[v.first];sub=`${c.inv?'Bass':'Root'} on ${ORD[fs]} string`+(!open&&!c.inv?` · fret ${bf}`:'')}
  else{if(open)sub='Open strings ring';else if(v.from&&b)sub=`Barre at fret ${b.fret} · up ${v.up} fret${v.up>1?'s':''}`;else if(v.from)sub=`Moved up ${v.up} fret${v.up>1?'s':''}`;else if(b)sub=`Barre at fret ${b.fret}`;else if(ra)sub=`Root at fret ${ra.f}, ${UKS[ra.i]} string`}
+ const have=new Set(frSounds(v.fr,inst).filter(x=>x!==null).map(x=>mod(x,12))),miss=c.tones.filter(t=>!have.has(mod(t.midi,12))&&(c.q.og||c.q.uk)).map(t=>t.d.replace('b','♭').replace('#','♯'));
+ if(miss.length)sub+=` · leaves out the ${miss.join(', ')}`;
  return{nm,sub,F,open,ra}}
 /* ---------- bass patterns: root–5th–octave and one-position arpeggios, starting from the bass note ---------- */
-function bassPatterns(c){const tun=TUN.bass,bpc=mod(c.bass.midi,12),out=[],tones=c.tones.map(t=>({d:t.d,pc:mod(t.midi,12)})),SN=['E','A','D','G'];
- const dOf=m=>tones.find(t=>t.pc===mod(m,12)).d;
+function bassPatterns(c){const tun=TUN.bass,bpc=mod(c.bass.midi,12),out=[],ct=c.tones.filter(t=>t===c.bass||!(c.q.og||[]).includes(t.d)),tones=ct.map(t=>({d:t.d,pc:mod(t.midi,12)})),SN=['E','A','D','G'];
+ const dOf=m=>c.tones.find(t=>mod(t.midi,12)===mod(m,12)).d;
  // place a run of notes in one four-fret position (window w..w+3, open strings allowed in first position), strings never moving backwards
  const place=(seq,s0,w)=>{let cs=s0;const n=[];for(const m of seq){let put=null;for(let st=cs;st<4;st++){const f=m-tun[st];if((f>=w&&f<=w+3&&f>0)||(f===0&&w<=1)){put={s:st,f,m};break}}if(!put)return null;cs=put.s;n.push(put)}return n};
  const fing=(n,w)=>n.map(x=>({...x,d:dOf(x.m),fg:x.f===0?0:x.f-Math.max(1,w)+1}));
@@ -2733,7 +2749,7 @@ function fillSelects(){
  $('selQual').innerHTML=qs.map(q=>`<option value="${q.k}" ${q.k===S.q?'selected':''}>${(q.k||'maj')} · ${q.n}</option>`).join('');
 }
 function render(){
- fillSelects();const c=chord(),n=c.tones.length;if(S.inv>=n)S.inv=0;
+ fillSelects();const c=chord(),n=c.ni;if(S.inv>=n)S.inv=0;
  $('selInv').innerHTML=['Root position','1st inversion','2nd inversion','3rd inversion','4th inversion'].slice(0,n).map((x,i)=>`<option value="${i}" ${i===S.inv?'selected':''}>${x}</option>`).join('');
  const slash=S.inv?'/'+c.tones[S.inv].name:'';
  $('sym').textContent=pretty(c.sym)+pretty(slash);if($('crumbSym'))$('crumbSym').textContent=pretty(c.sym+slash);
@@ -2778,12 +2794,13 @@ function homes(c){const pcs=c.tones.map(t=>mod(t.midi,12)),out=[];
    out.push({k,mode,deg,f,name:(mode==='maj'?MAJN[k]+' major':MINN[k]+' minor'),num:numeral(c,deg)})})}
  return out}
 function numeral(c,deg){if(/\+6$/.test(c.q.k))return c.q.k.replace('+6','')+'⁺⁶';const q=c.q.k,lower=/^(m|dim|m7|m6|m9|m7b5|dim7|madd9)$/.test(q);let r=ROM[deg];if(lower)r=r.toLowerCase();
- const suf={'5':'5','':'','m':'','7':'7','sus2':'sus2','sus4':'sus4','dim':'°','aug':'+','maj7':'maj7','m7':'7','6':'6','add9':'add9','madd9':'add9','m6':'6','m7b5':'ø7','dim7':'°7','9':'9','maj9':'maj9','m9':'9','7sus4':'7sus4'}[q];return r+suf}
+ const suf={'5':'5','':'','m':'','7':'7','sus2':'sus2','sus4':'sus4','dim':'°','aug':'+','maj7':'maj7','m7':'7','6':'6','add9':'add9','madd9':'add9','m6':'6','m7b5':'ø7','dim7':'°7','9':'9','maj9':'maj9','m9':'9','7sus4':'7sus4'}[q]??q.replace(/b/g,'♭').replace(/#/g,'♯');return r+suf}
 const FTXT={T:'a tonic-function chord: it feels like home, or a close relative of home, and can open or close a phrase',PD:'a predominant-function chord: it moves the music away from home and sets up the dominant',D:'a dominant-function chord: it builds tension that wants to resolve to the tonic',MD:'a modal dominant, a soft pull: built on the dominant side of the key but without the leading note',
  D5:'a dominant-function chord with no 3rd, so it has no leading note either. In common-practice harmony a suspended V (Vsus4) is heard as a dominant whose 4th will fall to the 3rd, and a bare 5th takes its major or minor quality from the music around it; on its own it is open whether it will act as V (with the leading note) or as the softer minor v. In rock and folk the sus or power chord on the 5th often stands for either',
  MDv:'a modal dominant, a soft pull: the minor v, built on the 5th of the natural minor. In common-practice minor it lacks the leading note (the raised 7th), so it pulls to the tonic more softly than V; composers in that style raise the 7th to make V at cadences and use v mostly in passing, as in a falling bass (i–v⁶–iv⁶–V). In modal, folk and rock harmony v–i is an ordinary close',
  MDVII:'a modal dominant, a soft pull: the subtonic VII, built on the unraised 7th. In common-practice minor it lacks the leading note, so it pulls to the tonic only softly; there it most often leads to III, acting as the dominant of the relative major. In modal, folk and rock harmony VII–i (often written ♭VII–i) is an ordinary close'};
 function renderKeys(c){const h=homes(c);
+ if(!h.length&&c.tones.some(t=>t.d==='3')&&c.tones.some(t=>t.d==='b7')){$('keys').innerHTML='<span class="empty">An altered dominant: it has a major 3rd and a minor 7th, but its extra notes come from no single major or minor scale. It pulls to the chord a 5th below, and composers use it to make that arrival stronger.</span>';$('ctx').textContent='';S.key=null;return}
  if(!h.length){$('keys').innerHTML='<span class="empty">This chord is not built from a single major or minor scale. It is a colour chord, borrowed or chromatic: the Guide will show where composers use it.</span>';$('ctx').textContent='';S.key=null;return}
  if(!S.key||!h.find(x=>x.k===S.key.k&&x.mode===S.key.mode))S.key=h[0];
  $('keys').innerHTML=h.map(x=>`<button class="kchip ${x.k===S.key.k&&x.mode===S.key.mode?'on':''}" style="--c:${FN[x.f]}" data-k="${x.k}" data-mode="${x.mode}">${x.name} <em>${x.num}</em></button>`).join('');
@@ -3054,7 +3071,7 @@ const PADS=[['C'],['C#','Db'],['D'],['D#','Eb'],['E'],['F'],['F#','Gb'],['G'],['
 const QGROUPS=[['Power & triads',['5','','m','dim','aug','sus2','sus4']],['Sixths & sevenths',['7','maj7','m7','m7b5','dim7','6','m6','7sus4']],['Added & extended',['add9','madd9','9','maj9','m9']]];
 const qualItems=()=>Q.filter(q=>q.l<=7&&QSHORT[q.k]!==undefined);
 function qualList(id,fold){return lvBands(id,qualItems(),{fold,later:true,noun:'chord types',label:'Chord type',cls:'pad',on:x=>x.k===S.q,row:x=>{const on=x.k===S.q;return`<button class="lvrow${on?' on':''}" role="option" aria-selected="${on}" data-pq="${x.k}"><b>${pretty(S.root+x.k)}</b><span>${QSHORT[x.k]}</span></button>`}})}
-const QSHORT={'5':'power chord','':'major','m':'minor','dim':'diminished','aug':'augmented','sus2':'sus 2nd','sus4':'sus 4th','7':'dominant 7th','maj7':'major 7th','m7':'minor 7th','m7b5':'half-dim 7th','dim7':'dim 7th','6':'major 6th','m6':'minor 6th','7sus4':'7th sus 4th','add9':'added 9th','madd9':'minor add 9','9':'dominant 9th','maj9':'major 9th','m9':'minor 9th'};
+const QSHORT={'5':'power chord','':'major','m':'minor','dim':'diminished','aug':'augmented','sus2':'sus 2nd','sus4':'sus 4th','7':'dominant 7th','maj7':'major 7th','m7':'minor 7th','m7b5':'half-dim 7th','dim7':'dim 7th','6':'major 6th','m6':'minor 6th','7sus4':'7th sus 4th','add9':'added 9th','madd9':'minor add 9','9':'dominant 9th','maj9':'major 9th','m9':'minor 9th','7b9':'7th ♭9','7#9':'7th ♯9','7#5':'7th ♯5','7b5':'7th ♭5','13':'13th','9sus4':'9th sus 4th','9#11':'9th ♯11','7alt':'altered 7th','13b9':'13th ♭9','13#11':'13th ♯11','7#11':'7th ♯11','7b13':'7th ♭13','7b9b13':'7th ♭9 ♭13','7#9#5':'7th ♯9 ♯5'};
 function renderPads(c){
  const rpc=pcOf(S.root);
  $('rootPads').innerHTML=PADS.map(p=>p.length===1?`<button class="rp ${S.root===p[0]?'on':''}" data-pr="${p[0]}">${p[0]}</button>`:
@@ -3064,7 +3081,7 @@ function renderPads(c){
  $('qualPads').innerHTML=`<button class="qbtn" id="qualBtn" aria-haspopup="dialog" aria-label="Chord type: ${pretty(S.root+S.q)}, ${QSHORT[S.q]||''}, Level ${cq.l}. Change"><b>${pretty(S.root+S.q)}</b><span class="qn">${QSHORT[S.q]||''}</span><span class="lvm ${LVCH(cq.l)}" aria-hidden="true">${cq.l}</span><svg class="car" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>`+qualList('qualList');
  if(!$('qsheet').hidden)$('qsBody').innerHTML=qualList('qualListS','qualList');
  lvReveal($('qualList'))
- $('invPads').innerHTML=c.tones.map((t,i)=>`<button class="ip ${i===S.inv?'on':''}" data-pinv="${i}">${i?ORD[i]+' inversion':'Root position'} <span style="opacity:.7">· ${pretty(t.name)} in the bass</span></button>`).join('');
+ $('invPads').innerHTML=c.tones.slice(0,c.ni).map((t,i)=>`<button class="ip ${i===S.inv?'on':''}" data-pinv="${i}">${i?ORD[i]+' inversion':'Root position'} <span style="opacity:.7">· ${pretty(t.name)} in the bass</span></button>`).join('');
  lvReveal($('qualList'));padStripFocus();
 }
 /* phones: the pinned chooser rows scroll sideways; keep the chosen pad in view */
@@ -3129,6 +3146,7 @@ function parseRoman(str,k){
  const m=parts[0].match(/^([b#]?)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(.*)$/);if(!m)return null;
  const acc=m[1]==='b'?-1:m[1]==='#'?1:0,up=m[2]===m[2].toUpperCase(),d=RN.indexOf(m[2].toUpperCase());
  const map={'5':'5','':up?'':'m','7':up?'7':'m7','maj7':'maj7','M7':'maj7','°':'dim','o':'dim','dim':'dim','°7':'dim7','o7':'dim7','dim7':'dim7','ø7':'m7b5','ø':'m7b5','h7':'m7b5','+':'aug','aug':'aug','sus2':'sus2','sus4':'sus4','sus':'sus4','6':up?'6':'m6','9':up?'9':'m9','maj9':'maj9','add9':up?'add9':'madd9','7sus4':'7sus4'};
+ ['7b9','7#9','7#5','7b5','13','9sus4','9#11','7alt','13b9','13#11','7#11','7b13','7b9b13','7#9#5'].forEach(x=>{map[x]=up?x:undefined});
  const q=map[m[3]];if(q===undefined)return null;
  const sc=base.mode==='maj'?MAJ:MIN;let off=sc[d];
  if(base.mode==='min'&&d===6&&!up)off=11;            // leading-note chord in minor
@@ -3149,11 +3167,13 @@ function analyse(ch,k){
  const dia=acc===0&&pcs.every(p=>set.includes(p))&&spelt(sc,k.mode==='min');
  const LT=mod(k.k+11,12);
  if(dia)return{num:numeral(c,d),f:k.mode==='min'&&(d===4||d===6)&&isMD(c.rpc,pcs,k.k)?'MD':['T','PD','T','PD','D','T','D'][d],d,dia:true};
+ // the altered and extended dominant types on V are the dominant itself (function D), not a colour chord
+ if(/^(7b9|7#9|7#5|7b5|13|9sus4|9#11|7alt|13b9|13#11|7#11|7b13|7b9b13|7#9#5)$/.test(c.q.k)&&d===4&&acc===0)return{num:numeral(c,4),f:'D',d:4,dia:false};
  // borrowed from the parallel major or minor
  const par=(k.mode==='maj'?MIN:MAJ).map(x=>mod(x+k.k,12));if(k.mode==='maj')par.push(mod(k.k+11,12));
  if(pcs.every(p=>par.includes(p))&&spelt(k.mode==='maj'?MIN:MAJ,k.mode==='maj')){const pd=(k.mode==='maj'?MIN:MAJ)[d],pacc=mod(c.rpc-(k.k+pd)+6,12)-6;
   if(pacc===0||(k.mode==='maj'&&d===6&&pacc===1))return{num:(acc<0?'♭':acc>0?'♯':'')+numeral(c,d),f:k.mode==='maj'&&d===6&&acc===0&&pcs.includes(LT)&&/^dim/.test(c.q.k)?'D':MD_MAJOR&&k.mode==='maj'&&pacc===0&&(d===4||d===6)&&isMD(c.rpc,pcs,k.k)?'MD':'C',d,dia:false,borrowed:true}}
- // secondary dominant: a major or dominant chord a 5th above a diatonic chord
+  // secondary dominant: a major or dominant chord a 5th above a diatonic chord
  if(['','7','9'].includes(c.q.k)){const t=mod(d+3,7),tr=mod(k.k+sc[t],12);
   if(t!==0&&mod(c.rpc-tr,12)===7){const th=mod(sc[(t+2)%7]-sc[t],12),fi=mod(sc[(t+4)%7]-sc[t],12);
    if(fi!==6){let tn=RN[t];if(th===3&&!(k.mode==='min'&&t===4))tn=tn.toLowerCase();return{num:(c.q.k===''?'V':'V'+c.q.k)+'/'+tn,f:'C',d,dia:false,sec:true}}}}
@@ -3354,7 +3374,7 @@ function renderFrame(){
 COLS['var(--gold)']='#c9a24a';
 function gymStep(i){document.querySelectorAll('#prog .pc').forEach((e,j)=>e.classList.toggle('now',j===i));document.querySelectorAll('#frame .col').forEach((e,j)=>e.classList.toggle('now',j===i))}
 function addRomans(str){const toks=str.trim().split(/[\s,|–-]+/).filter(Boolean);let bad=[];
- toks.forEach(t=>{const[rt,iv]=t.split(':'),p=parseRoman(rt,K);if(p)P.push({...p,inv:Math.min(+(iv||0),chordOf(p.root,p.q,0).tones.length-1),beats:gBar()});else bad.push(t)});
+ toks.forEach(t=>{const[rt,iv]=t.split(':'),p=parseRoman(rt,K);if(p)P.push({...p,inv:Math.min(+(iv||0),chordOf(p.root,p.q,0).ni-1),beats:gBar()});else bad.push(t)});
  saveP();renderGym();if(bad.length)toast(`I couldn't read: ${bad.join(' ')}. Try I, ii7, V7/V, bVII, vii°7…`);else logIt('added '+toks.join(' '))}
 function chart(){const lines=P.map(ch=>{const a=analyse(ch,K),c=chordOf(ch.root,ch.q,ch.inv||0);return`${c.sym}${ch.inv?'/'+c.bass.name:''} (${a.num.replace(/♭/g,'b').replace(/♯/g,'#')}) × ${ch.beats||4} beats`});
  return`Composition Jungle Gym · chord chart\nKey: ${keyName(K).replace(/♭/g,'b').replace(/♯/g,'#')} · ${G.metre} · ${G.tempo} bpm\n\n| ${P.map(ch=>{const c=chordOf(ch.root,ch.q,ch.inv||0);return c.sym+(ch.inv?'/'+c.bass.name:'')}).join(' | ')} |\n\n${lines.join('\n')}\n\nCadence: ${(cadence()||['—'])[0]}`}
@@ -3405,7 +3425,7 @@ function diceChord(){const d=O.dice.deg,face=DICE.col.faces[O.dice.col],tri=list
  if(face==='add9'){if(tri.q==='')ch={root:tri.root,q:'add9'};else if(tri.q==='m')ch={root:tri.root,q:'madd9'};else{ch={...sev};note='Diminished chords take a 7th instead of an added 9th.'}}
  if(face==='borrowed'){const par={k:K.k,mode:K.mode==='maj'?'min':'maj'};ch=listFrom(diatonicRomans(par,false),par)[d];note=`Borrowed from ${keyName(par)}, the parallel ${par.mode==='maj'?'major':'minor'}.`;
   if(analyse(ch,K).dia)note+=' On this degree both keys share the same chord, so it sounds diatonic.'}
- const c=chordOf(ch.root,ch.q),ninv=Math.min({'root':0,'1st inv.':1,'2nd inv.':2}[DICE.inv.faces[O.dice.inv]],c.tones.length-1);
+ const c=chordOf(ch.root,ch.q),ninv=Math.min({'root':0,'1st inv.':1,'2nd inv.':2}[DICE.inv.faces[O.dice.inv]],c.ni-1);
  return{root:ch.root,q:ch.q,inv:ninv,beats:parseInt(DICE.len.faces[O.dice.len]),note}}
 function heptagon(t){let p='';for(let i=0;i<7;i++){const a=-Math.PI/2+i*2*Math.PI/7;p+=`${52+44*Math.cos(a)},${54+44*Math.sin(a)} `}
  return`<svg viewBox="0 0 104 104"><polygon points="${p}" fill="none" stroke="#c9a24a" stroke-width="1.4"/><text x="52" y="64" text-anchor="middle" font-family="Poiret One,Outfit" font-size="30" fill="#ece2c8">${t}</text></svg>`}
@@ -3515,7 +3535,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-load],[dat
   if(a==='right'&&i<P.length-1){[P[i+1],P[i]]=[P[i],P[i+1]];G.sel=i+1}
   if(a==='short')ch.beats=Math.max(1,(ch.beats||4)-1);
   if(a==='long')ch.beats=Math.min(Math.max(8,2*gBar()),(ch.beats||4)+1);
-  if(a==='inv'){const n=chordOf(ch.root,ch.q).tones.length;ch.inv=((ch.inv||0)+1)%n;play(voiceProg([ch]).flatMap(v=>[v.bass.midi,...v.rh.map(x=>x.midi)]))}
+  if(a==='inv'){const n=chordOf(ch.root,ch.q).ni;ch.inv=((ch.inv||0)+1)%n;play(voiceProg([ch]).flatMap(v=>[v.bass.midi,...v.rh.map(x=>x.midi)]))}
   if(a==='dup')P.splice(i+1,0,{...ch});
   if(a==='del'){P.splice(i,1);G.sel=-1}
   if(a==='seed'){S.root=ch.root;S.q=ch.q;S.inv=ch.inv||0;S.vi=0;location.hash='seed';room('seed');return}
