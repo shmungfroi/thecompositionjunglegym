@@ -72,7 +72,7 @@ Deliberate deviations (for Justin to accept or reject)
 
 ## (d) Design checker
 
-`check_design.py mockup.html --lab composition`: **22 PASS, 1 FAIL, 6 WARN.**
+`check_design.py mockup.html --lab composition`: **23 PASS, 1 FAIL, 6 WARN.**
 - FAIL: "Page title uses the approved name". The checker expects "The Composition Lab"; the mock-up uses "The Jungle Gym" as briefed (deviation 5). Explained, not fixed.
 - WARN: no shared-layer marker; no `light-dark()`; no `data-theme` (deviations 3, 4). Token names differ (`--ink` is the page colour in this app). Old name "jungle gym" (same as the FAIL). "Shouting capitals" is the catalogue number BWV in a song title.
 - Passed, among others: fonts, no monospace, no retired colours, all colours in the family, no gradients, trace present, contrast, 44 px buttons, text 12 px or larger, focus, reduced motion, print, no AI-look tells.
