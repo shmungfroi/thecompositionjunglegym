@@ -1,7 +1,7 @@
 # Spec 0.57: one name per interval (Keys room, Intervals & Aural Gym tab)
 
 Approved by Justin 14 Dec 2026 21:34 ("1 ... 2 yes. 3 yes ... 4 not sure yet, flag ... 5 yes. 6 confirmed").
-Branch `057-interval-names`, cut from `main` (0.55). Branch `056-songs-and-order` stays separate.
+Branch `057-interval-names`, cut from `main`, which already carries 0.56 (checked 14 Dec: main HEAD 6d9aa95 "0.56: song row ..."; the footer reads 0.56). This build is 0.57.
 
 ## Aim
 This tab is where students first hear, see and understand intervals. Each sound gets ONE commonly accepted name, using only the
