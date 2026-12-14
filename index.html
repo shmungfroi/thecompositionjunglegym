@@ -4328,7 +4328,7 @@ const IVS=[
    [W-D4] "Diminished fourth"; [W-A3] "Augmented third"; [W-D3] "Diminished third"; [W-D6] "Diminished sixth"; [W-AT] "Augmented triad";
    [W-D7] "Diminished seventh chord"; [W-A6] "Augmented sixth chord"; [W-D8] "Diminished octave"; [W-A7] "Augmented seventh";
    [W-TK] "Theoretical key"; [MMT] mymusictheory.com "Double sharps, flats and enharmonics"; [W-MC] "Major chord"; [W-KS] "Key signature". */
-const IVRARE=(from,need,why)=>`A double sharp or double flat moves a note two semitones, and music almost never needs one. From ${from}, this spelling needs ${need}, so ${why}`;
+const IVRARE=(from,need,why)=>`A double sharp or double flat moves a note two semitones, and a key signature never contains one. From ${from}, this spelling needs ${need}, so ${why}`;
 const IVALT={
  m2:[{k:'A1',n:'augmented unison',num:1,s:1,how:'common',when:'Used when a note moves to the same letter with a sharp or flat added, such as C to C♯.',
   ctx:'You meet it in melodies that creep up or down one semitone at a time.'}],
