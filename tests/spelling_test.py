@@ -370,10 +370,9 @@ def check_chords_room(R):
 
 
 def ivname(iv):
+    # 0.57 (IV2): quality word always, unison and octave as words: "perfect octave", "perfect unison" (the inversion of P8)
     n = iv.generic.undirected
-    if n == 8 and iv.name == 'P8':
-        return 'octave'
-    ordn = {1: '1st (unison)', 2: '2nd', 3: '3rd'}.get(n, f'{n}th')
+    ordn = {1: 'unison', 2: '2nd', 3: '3rd', 8: 'octave'}.get(n, f'{n}th')
     return f"{IVQ[iv.name[0]]} {ordn}"
 
 
@@ -605,7 +604,7 @@ def check_keys(D):
         gnum = iv.generic.undirected
         if not num.startswith(str(gnum)) or f"from {a.step} to {b.step}" not in num:
             fail('I', f"{where}: number text '{num}'")
-        if not qual.startswith('octave' if r['k'] == 'P8' else IVQ[r['k'][0]]):
+        if not qual.startswith(IVQ[r['k'][0]]):   # 0.57: P8 reads 'perfect'
             fail('I', f"{where}: quality text '{qual}'")
         inv = iv.complement
         if not r['dd'][4].startswith(f"{ivname(inv)} ({inv.name})"):

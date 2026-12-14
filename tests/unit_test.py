@@ -407,7 +407,7 @@ async def main():
         ck('Stage' not in h and 'rung 1,' not in h and 'clapped' not in h and 'the rhythm on one note' in h and 'Rung 13 (Level 5)' in h and 'from rung 6' in h and 'the 7th (rung 13)' in h, f"Ear Lab help text: {h[:400]}")
         for k, v in ic['steps'].items():
             ck(v['missing'] == 0 and v['rising'] and not v['sk'], f"steps {k}: {v}")
-        ck(ic['ivs'] == '1,2,3,4,5,6,6,7,8,9,10,11,12,3,8,9,10', f"interval semitones {ic['ivs']}")
+        ck(ic['ivs'] == '1,2,3,4,5,6,7,8,9,10,11,12', f"interval semitones (0.57: 12 rows, one per sound) {ic['ivs']}")
         # ---- audit 050 R3, R4 (fix A1): a new visitor (nothing saved) starts at Level 1, and Library and Voicing open on C major ----
         fr = await b.new_page()
         await fr.route('**/*', cjg.make_route(REPO))

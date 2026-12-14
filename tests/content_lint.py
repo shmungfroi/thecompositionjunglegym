@@ -9,6 +9,8 @@ Run: python3 tests/content_lint.py <repo dir>      Prints a JSON report; exits 1
     sources are the known exceptions below (open question OQ6) and are counted, not failed
  3b. source links: every rendered source href is a bare URL (no spaces); the note text is shown beside it
  5. syllabus tags (0.49 C10): every outcome code used has NESA's wording, every code listed is used, element letters exist
+ 7. interval names (0.57 IV10): no "tritone" or retired interval rows in the Intervals tab code or IVSONGS, except in the
+    explainer data block (IVALT/IVEXPL/IVTRAIL), which is checked to be the only exemption
  4. credits: NOTICE.md names every third-party source; the footer has a Credits link; the Credits panel (details#credits,
     not the footer line) holds the sound credits and
     include the score and hand-sign credits
@@ -414,6 +416,65 @@ for _m in re.finditer(r'(?:class="kicker"[^>]*>|class="crumb">|crumb[^\n]{0,60}i
 for _m in re.finditer(r'class="lv">\s*\d', INDEX):
     report['area_labels']['failures'].append('line %d: numeral in a rail area name' % line_of(INDEX, _m.start()))
 
-report['passed'] = not any(report[k]['failures'] for k in ('us_terms', 'censor_terms', 'sources', 'source_links', 'credits', 'lyric_words', 'syllabus_tags', 'song_rules', 'stage_wording', 'area_labels'))
+
+# ---------- 0.57 IV10 (L141): one name per interval in the Intervals & Aural Gym tab ----------
+# In the tab's code (from "/* ---------- intervals ---------- */" to "/* ---------- microphone pitch ---------- */") and in the IVSONGS data,
+# the word "tritone" and the five retired picker rows (A2, A5, d7, A6, d5 as rows or as their full names) may not appear. The one exemption
+# is the interval explainer data block (IVALT-BEGIN ... IVALT-END: IVALT, IVEXPL, IVTRAIL), the sanctioned place that names every spelling.
+# The exemption is itself checked: exactly one block, holding exactly the consts IVRARE, IVALT, IVEXPL and IVTRAIL and no function.
+# The US-terms rule (section 1) is NOT exempted anywhere: the explainer names spellings, not US terms, so it needs no exemption from it.
+IV_RETIRED = re.compile(r"\btritone\b|\b(?:augmented 2nd|augmented 5th|augmented 6th|diminished 5th|diminished 7th)\b|\bk:'(?:A2|A5|d7|A6|d5)'", re.I)
+IV_ALLOWED_CONSTS = {'IVRARE', 'IVALT', 'IVEXPL', 'IVTRAIL'}
+
+
+def iv_exempt_span(text):
+    b, e = text.find('/* IVALT-BEGIN'), text.find('/* IVALT-END */')
+    return (b, e) if b != -1 and e > b else None
+
+
+def iv_single_name(text):
+    """[(pos, word)] of retired interval words in the Intervals tab code or IVSONGS, outside the explainer block"""
+    out = []
+    a, z = text.find('/* ---------- intervals ---------- */'), text.find('/* ---------- microphone pitch ---------- */')
+    sp = iv_exempt_span(text)
+    spans = [(a, z)] if a != -1 and z > a else []
+    m = re.search(r'IVSONGS=\{.*?\};', text, re.S)
+    if m:
+        spans.append((m.start(), m.end()))
+    for s0, s1 in spans:
+        for mm in IV_RETIRED.finditer(text, s0, s1):
+            if sp and sp[0] <= mm.start() < sp[1]:
+                continue
+            out.append((mm.start(), mm.group(0)))
+    return out
+
+
+report['interval_names'] = {'failures': [], 'exempt_block': None}
+_IVR = report['interval_names']['failures']
+# the rule's own probes: outside the block is found, inside is not
+_probe_in = "/* ---------- intervals ---------- */\n/* IVALT-BEGIN */const IVALT={A4:[{k:'d5',n:'diminished 5th'}]};const IVEXPL={nick:'tritone'};/* IVALT-END */\n/* ---------- microphone pitch ---------- */"
+_probe_out = "/* ---------- intervals ---------- */\nconst IVS=[{k:'d5',n:'diminished 5th'}];function gymLabel(x){return x.tt?'Tritone':x.k}\n/* ---------- microphone pitch ---------- */"
+if iv_single_name(_probe_in):
+    _IVR.append('lint probe: a word inside the explainer block was flagged')
+if len(iv_single_name(_probe_out)) != 3:
+    _IVR.append('lint probe: expected 3 retired words outside the block, found %s' % iv_single_name(_probe_out))
+if INDEX.count('/* IVALT-BEGIN') != 1 or INDEX.count('/* IVALT-END */') != 1:
+    _IVR.append('the explainer exemption must be exactly one IVALT-BEGIN ... IVALT-END block')
+_sp = iv_exempt_span(INDEX)
+if _sp:
+    _blk = INDEX[_sp[0]:_sp[1]]
+    _consts = set(re.findall(r'(?m)^const (\w+)=', _blk))
+    report['interval_names']['exempt_block'] = {'lines': [line_of(INDEX, _sp[0]), line_of(INDEX, _sp[1])], 'consts': sorted(_consts)}
+    if _consts != IV_ALLOWED_CONSTS:
+        _IVR.append('the explainer block holds %s, expected exactly %s' % (sorted(_consts), sorted(IV_ALLOWED_CONSTS)))
+    if re.search(r'\bfunction\b', _blk):
+        _IVR.append('the explainer block holds a function: only data may be exempt')
+    _a, _z = INDEX.find('/* ---------- intervals ---------- */'), INDEX.find('/* ---------- microphone pitch ---------- */')
+    if not (_a < _sp[0] < _sp[1] < _z):
+        _IVR.append('the explainer block is outside the Intervals tab code')
+for _p, _w in iv_single_name(INDEX):
+    _IVR.append('line %d: "%s" outside the interval explainer data' % (line_of(INDEX, _p), _w))
+
+report['passed'] = not any(report[k]['failures'] for k in ('us_terms', 'censor_terms', 'sources', 'source_links', 'credits', 'lyric_words', 'syllabus_tags', 'song_rules', 'stage_wording', 'area_labels', 'interval_names'))
 print(json.dumps(report, ensure_ascii=False, indent=1))
 sys.exit(0 if report['passed'] else 1)
