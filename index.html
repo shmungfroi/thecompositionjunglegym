@@ -1165,21 +1165,7 @@ label.ck{gap:8px;cursor:pointer}
 /* C16 (0.49, IC_SELF Fable N-2): the song-card links in the other rooms get the same 44 px phone pill as the Keys song starters. */
 @media (max-width:760px){.song .sb,.c6h .sb{gap:8px}.song .sb a,.c6h .sb a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;font-size:14px}}
 
-/* C5-5  Keys, Intervals and Aural gym on phones: every control at least 44 px. */
-@media (max-width:760px){
- #kp-intervals .rp{height:91px;align-items:flex-end;padding-bottom:12px}
- #kp-intervals .rk{height:91px}
- #kp-intervals .qp{min-height:48px;padding:6px 12px 5px}
- #kp-intervals .ip{min-height:44px;padding:0 18px;border-radius:22px}
- #kp-intervals .invs{gap:8px}
- #ivGym .mini{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:22px;font-size:14px}
- #ivGym .gtabs{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
- #ivGym .gq{flex-wrap:wrap;margin:10px 0 12px}
- #ivGym .gq .mini{flex:1 1 0;white-space:nowrap}
- #ivGym .gans{gap:8px}
- #ivGym .gans .chip{min-width:56px;min-height:44px;padding:0 14px;border-radius:22px;font-size:15px}
- #ivGym .ctrl{row-gap:0}
- #ivGym .ctrl .note:not(:first-child){flex:1 1 100%;margin-left:0}
+/* C5-5 (0.49) retired in 0.57: the Intervals & Aural Gym tab has its own scoped rules at the end of this style block. */
 }
 
 /* C5-6  Top bar between the phone layout and 1280 px: the chord search keeps a usable width (never under 220 px). */
@@ -1641,7 +1627,7 @@ details:not([open])>summary.lvch{margin-bottom:0}
 .lvgrp>.cads{padding-right:2px}
 .lvgrp>.chips{padding:4px 0}
 .lvlst.wide .lvrow{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
-#ksType,#ivType{max-height:min(54vh,440px);overflow-y:auto;overscroll-behavior:contain;max-width:430px;padding-right:4px}
+#ksType{max-height:min(54vh,440px);overflow-y:auto;overscroll-behavior:contain;max-width:430px;padding-right:4px}
 .lvlst.one .lvrow{grid-template-columns:minmax(0,1fr)}
 .vlwrap{display:grid;grid-template-columns:minmax(230px,280px) minmax(0,1fr);gap:22px;align-items:start}
 .vlpick{max-height:min(60vh,480px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
@@ -1848,6 +1834,216 @@ details:not([open])>summary.lvch{margin-bottom:0}
  .gbar .rng b{flex:none;min-width:58px;text-align:right;font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ivory);white-space:nowrap;font-variant-numeric:tabular-nums}
  body:has(#room-gym:not([hidden])) .tstop{display:none}   /* IC_A1 S2: in the looper on phones the Play bar is the Stop; the floating Stop no longer covers chord buttons */
 }
+
+/* ==================================================================================================================
+   0.57 step 2 (IV11, L144): Intervals & Aural Gym, the lean pass. EVERY rule below starts with #kp-intervals, so no
+   other room changes. Five cards became one page parted by hairlines; only the Aural gym keeps a card. Family tokens
+   only (black, ivory, two golds, one muted). Trace at .07 on this tab (approved deviation, L144; the skill says .17).
+   ================================================================================================================== */
+#kp-intervals{--line2:#5c5240;--ivory2:#d9cfb6;--ivtrace:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MjAgNTIwIj4KPGcgdHJhbnNmb3JtPSJyb3RhdGUoNDUgMjYwIDI2MCkiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CjxyZWN0IHg9IjgwIiB5PSI4MCIgd2lkdGg9IjM2MCIgaGVpZ2h0PSIzNjAiIHN0cm9rZT0iIzdkNzI1NyIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIuODIiLz4KPHBhdGggZD0iTTIwMCA4MCBWNDQwIE0zMjAgODAgVjQ0MCBNODAgMjAwIEg0NDAgTTgwIDMyMCBINDQwIiBzdHJva2U9IiM3ZDcyNTciIHN0cm9rZS13aWR0aD0iMS42IiBvcGFjaXR5PSIuNjgiLz4KPHBhdGggZD0iTTgyIDgwIEg0MzggTTgwIDIwMiBWNDM5IE0yMDAgODIgVjQzOCIgc3Ryb2tlPSIjYzlhMjRhIiBzdHJva2Utd2lkdGg9Ii42NSIgc3Ryb2tlLWRhc2hhcnJheT0iMiA3IiBvcGFjaXR5PSIuMzAiLz4KPC9nPgo8dGV4dCB4PSIyNjAuMCIgeT0iMTA2LjMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iNjIiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNjOWEyNGEiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBvcGFjaXR5PSIuODIiPjI8L3RleHQ+PHRleHQgeD0iMzQ0LjkiIHk9IjE5MS4xIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjYyIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWNlMmM4IiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgb3BhY2l0eT0iLjgyIj4zPC90ZXh0Pjx0ZXh0IHg9IjQyOS43IiB5PSIyNzYuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSI2MiIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2VjZTJjOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9Ii44MiI+MzwvdGV4dD48dGV4dCB4PSIxNzUuMSIgeT0iMTkxLjEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iNjIiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNlY2UyYzgiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBvcGFjaXR5PSIuODIiPjM8L3RleHQ+PHRleHQgeD0iMjYwLjAiIHk9IjI3Ni4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjYyIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzlhMjRhIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgb3BhY2l0eT0iLjgyIj4yPC90ZXh0Pjx0ZXh0IHg9IjM0NC45IiB5PSIzNjAuOSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSI2MiIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2VjZTJjOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9Ii44MiI+MzwvdGV4dD48dGV4dCB4PSI5MC4zIiB5PSIyNzYuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSI2MiIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2VjZTJjOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9Ii44MiI+MzwvdGV4dD48dGV4dCB4PSIxNzUuMSIgeT0iMzYwLjkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iNjIiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNlY2UyYzgiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBvcGFjaXR5PSIuODIiPjM8L3RleHQ+PHRleHQgeD0iMjYwLjAiIHk9IjQ0NS43IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjYyIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzlhMjRhIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgb3BhY2l0eT0iLjgyIj4yPC90ZXh0Pgo8L3N2Zz4=");position:relative;isolation:isolate;max-width:1136px;padding-bottom:36px;font-weight:400;font-size:16px;line-height:1.55;font-variant-numeric:tabular-nums}
+#kp-intervals::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background-image:var(--ivtrace);background-size:600px 600px;background-position:190px 115px;opacity:.07}
+#kp-intervals :is(h2,h3,h4,p,dl,dd,dt,ol,ul,figure){margin:0;padding:0}
+#kp-intervals :is(ol,ul){list-style:none}
+#kp-intervals button{background:none;border:0;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;color:var(--ivory);font-size:16px;font-weight:400;letter-spacing:0;text-transform:none;transition:none}
+#kp-intervals a{color:var(--goldhi);text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:1px;text-underline-offset:4px}
+#kp-intervals a:hover{text-decoration-thickness:2px}
+#kp-intervals :is(button,a,summary,input):focus-visible{outline:2px solid var(--goldhi);outline-offset:2px}
+#kp-intervals h3{font:400 23px/1.2 "Poiret One",Outfit,sans-serif;letter-spacing:.03em;color:var(--ivory);text-transform:none;display:block}
+#kp-intervals .ivpl{width:13px;height:13px;margin-right:8px;vertical-align:-1px;flex:none}
+
+/* picker: three rows straight on the page */
+#kp-intervals .ivp{padding:8px 0 30px;display:grid;gap:18px}
+#kp-intervals .ivp-row{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:start}
+#kp-intervals .ivp-lbl{font-size:13px;color:var(--muted);line-height:44px}
+#kp-intervals .roots{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;max-width:720px}
+#kp-intervals .rp{width:auto;height:44px;padding:0;background:none;box-shadow:none;font-size:16px;font-weight:600;line-height:1.15;display:block}
+#kp-intervals .rk{width:auto;height:44px;gap:0}
+#kp-intervals .rk button{flex:1;min-height:0;padding:0;border-radius:6px;background:none;font-size:13px;line-height:1;color:var(--ivory2)}
+#kp-intervals #ivType{max-height:none;max-width:none;overflow:visible;padding:0}
+#kp-intervals .ivl{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+#kp-intervals .ivc{position:relative;display:block;width:100%;padding:10px 2px 11px;text-align:center;line-height:1.25}
+#kp-intervals .ivc b{display:block;font-weight:600;font-size:19px}
+#kp-intervals .ivc span{display:block;margin-top:3px;font-size:13px;color:var(--muted)}
+#kp-intervals .ivc.ahead b{font-weight:400;color:var(--ivory2)}
+#kp-intervals .ivc sup{position:absolute;top:7px;right:9px;font-size:12px;line-height:1;color:var(--muted)}
+#kp-intervals :is(.rp,.rk button,.ivc,.ivd):hover{background:var(--panel);transform:none;color:var(--ivory)}
+#kp-intervals :is(.rp,.rk button,.ivc,.ivd).on{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--gold);color:var(--ivory);font-weight:600}
+#kp-intervals .ivc.on b{font-weight:600;color:var(--goldhi)}
+#kp-intervals .ivc.on span{color:var(--ivory2)}
+#kp-intervals .ivhint{margin-top:8px;font-size:13px;color:var(--muted)}
+#kp-intervals .ivdirwrap{display:flex;gap:10px 32px;align-items:center;flex-wrap:wrap}
+#kp-intervals .ivdirs{display:flex;gap:4px}
+#kp-intervals .ivd{padding:0 20px}
+#kp-intervals .ivd.on{font-weight:400}
+#kp-intervals .ivd.on::before{content:"✓ ";color:var(--goldhi)}
+#kp-intervals .ivdefs{font-size:14px;color:var(--ivory2);display:grid;gap:1px}
+#kp-intervals .ivdefs b{font-weight:600;color:var(--ivory)}
+
+/* the interval: the one loud thing on the page */
+#kp-intervals .ivx{padding:30px 0 34px;border-top:1px solid var(--line)}
+#kp-intervals .ivhero{display:flex;align-items:center;gap:14px 28px;flex-wrap:wrap}
+#kp-intervals .ivname{font:400 62px/1 "Poiret One",Outfit,sans-serif;color:var(--goldhi);letter-spacing:.01em}
+#kp-intervals .ivname .alt{font-size:34px;color:var(--ivory2);margin-left:6px}
+#kp-intervals .ivpill{min-height:40px;padding:0 18px;border-radius:999px;font-size:14px;color:var(--ivory2);box-shadow:inset 0 0 0 1px var(--line2)}
+#kp-intervals .ivpill:hover{color:var(--ivory);box-shadow:inset 0 0 0 1px var(--gold)}
+#kp-intervals .ivpill.quiet{color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+#kp-intervals .ivpill.quiet:hover{color:var(--ivory2);box-shadow:inset 0 0 0 1px var(--line2)}
+#kp-intervals .ivsub{margin-top:10px;font-size:20px;color:var(--ivory2)}
+#kp-intervals .ivfacts{margin-top:26px;display:grid;grid-template-columns:150px 130px 210px minmax(0,1fr);gap:32px}
+#kp-intervals .ivfacts dt{font-size:13px;color:var(--muted);letter-spacing:0;text-transform:none;font-weight:400}
+#kp-intervals .ivfacts dd{margin-top:2px;font-size:17px;color:var(--ivory)}
+#kp-intervals .ivfacts .wide dd{font-size:16px;max-width:44ch}
+
+/* two columns: reading on the left, the gym and the songs on the right */
+#kp-intervals .ivcols{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:64px;align-items:start}
+#kp-intervals .ivleft>section,#kp-intervals .ivleft>details{border-top:1px solid var(--line)}
+#kp-intervals .ivsee{padding:26px 0 30px}
+#kp-intervals .ivkb{display:block;width:100%;max-width:660px;margin-top:16px}
+#kp-intervals .ivkb [data-m]{cursor:pointer}
+#kp-intervals .ivkb text{font-family:Outfit,sans-serif;pointer-events:none}
+#kp-intervals .ivkb.kbp{display:none}
+#kp-intervals .ivseerow{display:flex;align-items:center;gap:10px 36px;flex-wrap:wrap;margin-top:10px}
+#kp-intervals .staff{background:none;border:0;border-radius:0;padding:0;overflow:visible}
+#kp-intervals .ivzoom{zoom:1.5;width:272px;max-width:100%;flex:none}
+#kp-intervals .ivzoom.sm{zoom:1.2;width:176px}
+#kp-intervals .ivquiet{display:inline-flex;align-items:center;padding:0 14px 0 12px;font-size:14px;color:var(--ivory2);box-shadow:inset 0 0 0 1px var(--line)}
+#kp-intervals .ivquiet:hover{box-shadow:inset 0 0 0 1px var(--line2);color:var(--ivory)}
+#kp-intervals .ivquiet .ivpl{color:var(--gold)}
+
+#kp-intervals .ivsame{padding:26px 0 30px}
+#kp-intervals .ivsames{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:24px 16px;margin:6px 0 18px}
+#kp-intervals figcaption{margin-top:2px;font-size:15px;line-height:1.5}
+#kp-intervals figcaption b{font-weight:600}
+#kp-intervals figcaption .sp{display:block;color:var(--ivory2)}
+#kp-intervals figcaption .tag{display:block;margin-top:3px;font-size:14px;color:var(--ivory2)}
+#kp-intervals figcaption .when{display:block;margin-top:3px;font-size:14px;color:var(--muted);max-width:38ch}
+#kp-intervals .ivnote{margin:0 0 18px;font-size:15px;color:var(--ivory2);max-width:66ch}
+#kp-intervals .ivnote b{font-weight:600;color:var(--ivory)}
+
+#kp-intervals summary{list-style:none;cursor:pointer;display:flex;align-items:center;min-height:60px;border-radius:6px;font:400 23px/1.2 "Poiret One",Outfit,sans-serif;letter-spacing:.03em;color:var(--ivory)}
+#kp-intervals summary::-webkit-details-marker{display:none}
+#kp-intervals summary::before{content:"";flex:none;width:9px;height:9px;margin:0 19px 0 2px;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:rotate(-45deg);transition:transform .15s}
+#kp-intervals details[open]>summary::before{transform:rotate(45deg) translate(-2px,-2px)}
+#kp-intervals .ivsteps{counter-reset:s;padding:4px 0 30px;display:grid;gap:26px}
+#kp-intervals .ivsteps>li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr)}
+#kp-intervals .ivsteps>li::before{content:counter(s);grid-row:1/span 4;font:600 16px/1.4 Outfit,sans-serif;color:var(--gold)}
+#kp-intervals .ivsteps>li>*{grid-column:2}
+#kp-intervals h4{font:600 16px/1.4 Outfit,sans-serif;color:var(--ivory);letter-spacing:0;text-transform:none}
+#kp-intervals .ivsteps p{margin-top:4px;font-size:15.5px;color:var(--ivory2);max-width:64ch}
+#kp-intervals .ivletters{margin-top:12px;border-collapse:collapse;font-size:15px;display:table;overflow:visible}
+#kp-intervals .ivletters th{font-weight:400;text-align:left;padding:5px 28px 5px 0;white-space:nowrap;color:var(--ivory)}
+#kp-intervals .ivletters td{padding:5px 28px 5px 0;color:var(--muted)}
+#kp-intervals .ivletters i{font-style:normal;font-weight:600;font-size:18px;color:var(--ivory);display:inline-block;width:26px}
+#kp-intervals .ivs2{display:flex;gap:28px;align-items:flex-start;margin-top:12px}
+#kp-intervals .ivs2 p{margin-top:-3px}
+#kp-intervals .ivkb.kbs{flex:none;width:auto;height:74px;max-width:none;margin:0}
+#kp-intervals .ivleads{border-bottom:1px solid var(--line)}
+#kp-intervals .ivleads summary{font-size:19px;color:var(--ivory2);min-height:56px}
+#kp-intervals .ivtrail{counter-reset:t;padding:0 0 22px;display:grid;gap:12px}
+#kp-intervals .ivtrail li{counter-increment:t;display:grid;grid-template-columns:30px minmax(0,1fr);font-size:15px}
+#kp-intervals .ivtrail li::before{content:counter(t);color:var(--muted)}
+#kp-intervals .ivtrail li>*{grid-column:2}
+#kp-intervals .ivtrail a{justify-self:start}
+#kp-intervals .ivtrail span{color:var(--muted);font-size:14px;max-width:62ch}
+
+/* right column: the gym is the only card on the page */
+#kp-intervals .ivg{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 24px 24px;margin-top:26px}
+#kp-intervals .ivg-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#kp-intervals .ivg .el-tally{display:block;margin:0;padding:0;text-align:right;flex:none}
+#kp-intervals .ivg .el-score{display:block;white-space:nowrap}
+#kp-intervals .ivg .el-score b{font:600 24px/1.2 Outfit,sans-serif;color:var(--ivory);animation:none}
+#kp-intervals .ivg .el-score span{font-size:14px;color:var(--ivory2);margin-left:4px}
+#kp-intervals .ivg .el-tally.is-new .el-score b{color:var(--muted);font-weight:400}
+#kp-intervals .ivg .el-side{display:flex;justify-content:flex-end;gap:0;padding:0;border:0;margin-top:-3px}
+#kp-intervals .ivg .el-side div{display:block;font-size:13px;letter-spacing:0;text-transform:lowercase;color:var(--muted);line-height:1.5}
+#kp-intervals .ivg .el-side div+div::before{content:", "}
+#kp-intervals .ivg .el-side b{font-size:13px;font-weight:400;color:var(--muted)}
+#kp-intervals .ivg-tabs{display:flex;gap:24px;margin-top:6px;border-bottom:1px solid var(--line)}
+#kp-intervals .ivg-tabs button{padding:0;border-radius:0;font-size:15px;color:var(--muted)}
+#kp-intervals .ivg-tabs button.on{color:var(--ivory);box-shadow:inset 0 -2px 0 var(--gold)}
+#kp-intervals .ivg-opts{display:flex;gap:4px 22px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:14px;color:var(--ivory2)}
+#kp-intervals .ivg-opts .tick{margin:0;gap:8px;min-height:32px;font-size:14px;color:var(--ivory2);cursor:pointer}
+#kp-intervals .ivg-opts .ivg-lbl{color:var(--muted)}
+#kp-intervals .ivg-sel{padding:0 14px;font-size:14px;color:var(--ivory2);box-shadow:inset 0 0 0 1px var(--line)}
+#kp-intervals .ivg-sel.on{box-shadow:inset 0 0 0 1.5px var(--gold);color:var(--ivory)}
+#kp-intervals .ivg-sel.on::before{content:"✓ ";color:var(--goldhi)}
+#kp-intervals .ivg-note{flex:1 1 100%;font-size:13px;color:var(--muted)}
+#kp-intervals .ivg .gq{display:flex;gap:8px;margin:12px 0 0;flex-wrap:wrap}
+#kp-intervals .ivprimary{display:inline-flex;align-items:center;background:var(--gold);color:var(--ink);font-weight:600;font-size:15px;padding:0 18px 0 14px}
+#kp-intervals .ivprimary:hover{background:var(--goldhi)}
+#kp-intervals .ivg .gans{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:18px}
+#kp-intervals .ivg .gans .chip{padding:0;font-weight:600;font-size:15px;border:0;border-radius:999px;background:none;color:var(--ivory);box-shadow:inset 0 0 0 1px var(--line)}
+#kp-intervals .ivg .gans .chip:hover{box-shadow:inset 0 0 0 1px var(--line2);color:var(--ivory)}
+#kp-intervals .ivg .gans .chip.right{background:none;box-shadow:inset 0 0 0 1.5px var(--gold);color:var(--goldhi)}
+#kp-intervals .ivg .gans .chip.right::before{content:"✓ "}
+#kp-intervals .ivg .gans .chip.wrong{background:none;box-shadow:inset 0 0 0 1px var(--line2);color:var(--muted);text-decoration:line-through}
+#kp-intervals .ivg :is(.ok,.iss){margin-top:16px!important;padding:0;border:0;border-radius:0;background:none;font-size:15px;line-height:1.55;color:var(--ivory2)}
+#kp-intervals .ivg :is(.ok,.iss) b{font-weight:600;color:var(--ivory);margin:0}
+#kp-intervals .ivg :is(.ok,.iss) .note{color:var(--ivory2);font-size:15px}
+#kp-intervals .ivg .iss .ic{display:none}
+#kp-intervals .ivg .singtask{margin:16px 0 0;font-size:15px;line-height:1.55;color:var(--ivory2)}
+#kp-intervals .ivg .singtask b{font-weight:600;color:var(--ivory)}
+#kp-intervals .ivg .singtask .note{color:var(--muted);font-size:14px}
+#kp-intervals .ivg .meter{height:52px;margin:16px 0 0;border:0;border-bottom:1px solid var(--line2);border-radius:0;background:none;overflow:visible}
+#kp-intervals .ivg .meter .tgt{top:6px;bottom:22px;width:1px;background:var(--muted)}
+#kp-intervals .ivg .meter .needle{top:0;width:3px;height:30px;margin-left:-1.5px;border-radius:2px;background:var(--goldhi)}
+#kp-intervals .ivg .meter span{left:0;bottom:1px;font-size:13px;color:var(--muted)}
+#kp-intervals .ivg .meter span b{color:var(--ivory);font-weight:600}
+
+#kp-intervals .ivsongs{margin-top:44px}
+#kp-intervals .ivlede{margin-top:4px;font-size:14px;color:var(--muted)}
+#kp-intervals .ivsongs h4{margin-top:22px;font:400 13px/1.4 Outfit,sans-serif;color:var(--muted)}
+#kp-intervals .ivsl{display:grid;gap:16px;margin-top:8px}
+#kp-intervals .ivsl li{display:grid;font-size:15px;line-height:1.45}
+#kp-intervals .ivsl b{font-weight:600;font-size:16px;color:var(--ivory)}
+#kp-intervals .ivsl .by{color:var(--ivory2);font-size:14px}
+#kp-intervals .ivsl .wh{color:var(--muted);font-size:14px;margin-top:2px}
+#kp-intervals .ivsl .cw{color:var(--ivory2);font-size:13px;margin-top:2px}
+#kp-intervals .ivsl a{font-size:14px;justify-self:start;margin-top:3px;min-height:24px}
+#kp-intervals .ivempty{margin-top:8px;font-size:14px;color:var(--ivory2)}
+
+@media (max-width:1000px){
+ #kp-intervals .ivcols{grid-template-columns:minmax(0,1fr);gap:20px}
+ #kp-intervals .ivfacts{grid-template-columns:1fr 1fr;gap:18px 24px}
+ #kp-intervals .ivfacts .wide{grid-column:1/-1}
+ #kp-intervals .ivp-row{grid-template-columns:minmax(0,1fr)}
+ #kp-intervals .ivp-lbl{line-height:1.4;margin-bottom:6px}
+ #kp-intervals .ivl{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #kp-intervals .ivc{min-height:64px}
+ #kp-intervals .ivname{font-size:52px}
+ #kp-intervals .ivg{max-width:520px}
+}
+@media (max-width:760px){
+ #kp-intervals::before{background-size:470px 470px}
+ #kp-intervals .ivp{padding-top:0}
+ #kp-intervals .roots{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #kp-intervals .rk{display:contents}
+ #kp-intervals .rk button{min-height:44px;border-radius:12px;font-size:14px}
+ #kp-intervals .ivl{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #kp-intervals .ivdirs{width:100%}
+ #kp-intervals .ivd{flex:1;padding:0 8px}
+ #kp-intervals .ivname{font-size:40px;line-height:1.05}
+ #kp-intervals .ivname .alt{font-size:26px}
+ #kp-intervals .ivpill{min-height:44px;padding:10px 18px;text-align:left;line-height:1.35}
+ #kp-intervals .ivsub{font-size:18px}
+ #kp-intervals .ivkb.kbw{display:none}
+ #kp-intervals .ivkb.kbp{display:block}
+ #kp-intervals .ivseerow{flex-direction:column;align-items:flex-start;gap:8px}
+ #kp-intervals .ivsames{grid-template-columns:minmax(0,1fr);gap:20px}
+ #kp-intervals .ivs2{flex-direction:column;gap:14px}
+ #kp-intervals .ivs2 p{margin-top:0}
+ #kp-intervals .ivsteps>li{grid-template-columns:32px minmax(0,1fr)}
+ #kp-intervals .ivletters,#kp-intervals .ivletters tbody{display:block}
+ #kp-intervals .ivletters tr{display:grid;grid-template-columns:auto minmax(0,1fr);margin-bottom:8px}
+ #kp-intervals .ivletters th,#kp-intervals .ivletters td{padding-right:14px}
+ #kp-intervals .ivletters td:last-child{grid-column:1/-1;padding-top:0}
+ #kp-intervals .ivtrail a,#kp-intervals .ivsl a{display:flex;align-items:center;min-height:44px}
+ #kp-intervals .ivg{padding:18px 16px 20px;max-width:none}
+ #kp-intervals .ivg .gans{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #kp-intervals .ivg-opts .tick{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){#kp-intervals *,#kp-intervals *::before{transition:none!important;animation:none!important}}
+@media print{#kp-intervals::before{display:none}}
 </style></head>
 <body>
 
@@ -2049,37 +2245,31 @@ details:not([open])>summary.lvch{margin-bottom:0}
  </div>
 
  <div class="kpane" id="kp-intervals" hidden>
-  <section class="card picker">
-   <div class="prow"><span class="plbl">Start note</span><div class="roots" id="ivRoot"></div></div>
-   <div class="prow"><span class="plbl">Interval</span><div class="qgroups" id="ivType"></div></div>
-   <div class="prow"><span class="plbl">Direction</span><div class="invs" id="ivDir"></div></div>
-   <div class="prow"><span class="plbl"></span><p class="note" id="ivDefs" style="margin:0">Melodic: one note after the other, going up or down. Harmonic: both notes together.</p></div>
+  <section class="ivp" aria-label="Choose an interval">
+   <div class="ivp-row"><span class="ivp-lbl" id="ivL1">Start on</span><div class="roots" id="ivRoot" role="group" aria-labelledby="ivL1"></div></div>
+   <div class="ivp-row"><span class="ivp-lbl" id="ivL2">Interval</span><div><div id="ivType"></div><p class="ivhint" id="ivHint"></p></div></div>
+   <div class="ivp-row"><span class="ivp-lbl" id="ivL3">Play it</span><div class="ivdirwrap"><div class="ivdirs" id="ivDir" role="group" aria-labelledby="ivL3"></div>
+    <p class="ivdefs" id="ivDefs"><span><b>Melodic</b> means one note after the other, going up or going down.</span><span><b>Harmonic</b> means both notes together.</span></p></div></div>
   </section>
-  <div class="grid seedgrid">
-   <div>
-    <section class="card">
-     <h3>The interval</h3>
-     <div class="sym disp" id="ivName" style="font-size:42px;line-height:1.05"></div>
-     <div class="name" id="ivSub"></div>
-     <dl id="ivFacts"></dl>
-     <p class="desc" id="ivCons"></p>
-    </section>
-   </div>
-   <div>
-    <section class="card">
-     <h3>See it, hear it</h3>
+  <section class="ivx" aria-label="The interval">
+   <div class="ivhero"><h2 class="ivname"><span id="ivName"></span> <span id="ivCode"></span><span class="alt" id="ivAlso"></span></h2><span id="ivPill"></span></div>
+   <p class="ivsub" id="ivSub"></p>
+   <dl class="ivfacts" id="ivFacts"></dl>
+  </section>
+  <div class="ivcols">
+   <div class="ivleft">
+    <section class="ivsee"><h3>See it, hear it</h3>
      <div id="ivKb"></div>
-     <div class="staff" id="ivStaff"></div>
+     <div class="ivseerow"><div class="ivzoom"><div class="staff bare" id="ivStaff"></div></div><button class="ivquiet" data-ivagain><svg class="ivpl" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor"/></svg>Play it again</button></div>
     </section>
-    <section class="card">
-     <h3>Aural gym</h3>
-     <div id="ivGym"></div>
-    </section>
+    <section class="ivsame" aria-labelledby="ivSameH"><h3 id="ivSameH">Same sound, other spelling</h3><div id="ivSame"></div></section>
+    <details class="ivwhy" id="ivWhy"><summary>Why the same interval is called different things</summary><div id="ivWhyBody"></div></details>
+    <details class="ivleads" id="ivLeads"><summary>Where this leads</summary><ol class="ivtrail" id="ivTrail"></ol></details>
    </div>
-   <div class="songcol">
-    <section class="card">
-     <h3>Song starters</h3>
-     <p class="note" style="margin:0 0 6px">Songs whose melody opens with this interval. Sing the first two notes.</p>
+   <div class="ivright">
+    <section class="ivg" id="ivGym" aria-label="Aural gym"></section>
+    <section class="ivsongs"><h3>Song starters</h3>
+     <p class="ivlede">Songs whose melody opens with this interval. Sing the first two notes.</p>
      <div id="ivSongs"></div>
     </section>
    </div>
@@ -4154,6 +4344,11 @@ const IVALT={
 /* IVEXPL: the explainer's own text (pill, the three steps, the nickname). Steps 1-3 use note names and the keyboard only (L143). */
 const IVEXPL={
  pill:'Learn why the same interval is called different things',
+ other:'Other names for this sound',
+ thisPage:'The name this page uses.',
+ veryRare:'Very rare',
+ rareQ:n=>`Why is the ${n} so rare?`,
+ only:'So from this note the sound is written one way only.',
  alsoA4:'also written d5',
  nick:{A4:'Musicians also call this sound the tritone, because it spans three whole tones.'},
  steps:[{id:'number',title:'The number counts letter names'},{id:'quality',title:'The quality counts semitones'},{id:'spelling',title:'Same keys, different spelling'}],
@@ -4199,22 +4394,70 @@ function ivSpellInfo(iv,start,dir){start=start||KS.iv.start;dir=dir||KS.iv.dir;c
  const t3=ok.length?`${ok.map(x=>`${A} to ${pretty(x.notes[1].name)} presses the same two keys as ${A} to ${B}, but the letters make it a${/^[aeiou]/.test(x.n)?'n':''} ${x.n}`).join('; ')}. Same keys, same sound: only the written letters change the name.${iv.tt?' '+IVEXPL.a4move:''}`
   :`From ${A}, the other spelling${alts.length>1?'s':''} of this sound would need three or more sharps or flats, so ${alts.length>1?'they are':'it is'} not written.`;
  return{a,b,dir,letters:L,num:iv.num,ord,semis:iv.s,keys,alts,nick:IVEXPL.nick[iv.k]||null,steps:IVEXPL.steps.map((s,i)=>({...s,text:[t1,t2,t3][i]}))}}
-function renderIntervals(){const iv=ivCur(),dir=KS.iv.dir,dW=dir==='down'?'down':'up';
+/* ---- 0.57 step 2 (Fable UI: IV4 full form, IV5, IV6, IV11, L143 trail, L144 layout). Presentation only: every name, spelling and
+   explanation comes from IVS / ivNotes / ivAlt / ivSpellInfo / IVEXPL / IVTRAIL above. IVUI holds what the reader has opened. ---- */
+const IVUI={why:null,leads:null,k:null,timers:[]};
+const IVPLAY='<svg class="ivpl" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor"/></svg>';
+/* a note name for running text: double signs in words (the glyphs are for the stave) */
+const ivSay=n=>n.name[0]+({'-2':' double flat','-1':'♭','0':'','1':'♯','2':' double sharp'})[n.acc];
+const ivOrd=n=>n===1?'unison':n===8?'octave':n+(n===2?'nd':n===3?'rd':'th');
+/* keep keyboard focus on the same control across a re-render of root */
+function ivKeep(root,fn){const f=document.activeElement,ks=['kis','kiv','kivd','kgm','kgq','kga','kgv','kgd'];let sel=null;
+ if(f&&root&&root.contains(f)&&f.dataset){const k=ks.find(x=>f.dataset[x]!==undefined);if(k)sel=`[data-${k}="${f.dataset[k]}"]`}
+ fn();if(sel){const t=root.querySelector(sel);if(t&&t!==document.activeElement)t.focus({preventScroll:true})}}
+/* a flat keyboard drawn from data. lit: [{midi,lab}] labelled dots; nums: [{midi,t}] small counting numbers; o: {cls,label,w,h,foot,keys} */
+function ivKbSVG(lit,lo,hi,o){o=o||{};const W=o.w||44,H=o.h||118,bw=W*.6,bh=Math.round(H*.62),wh=[],big=H>100;for(let m=lo;m<=hi;m++)if(NAT.includes(mod(m,12)))wh.push(m);
+ const isW=m=>NAT.includes(mod(m,12)),cx=m=>isW(m)?wh.indexOf(m)*W+W/2:(wh.indexOf(m-1)+1)*W,L=m=>lit.find(x=>x.midi===m),at=m=>o.keys?` data-m="${m}"`:'';
+ let s=`<svg class="ivkb ${o.cls||''}" viewBox="0 0 ${wh.length*W} ${H+(o.foot?22:0)}" role="img" aria-label="${esc(o.label||'Keyboard')}">`;
+ wh.forEach((m,i)=>{s+=`<rect${L(m)?' class="lit"':''}${at(m)} x="${i*W+.75}" y="0" width="${W-1.5}" height="${H}" rx="3" fill="#ece2c8"/>`});
+ for(let m=lo;m<=hi;m++)if(!isW(m)&&wh.includes(m-1)&&wh.includes(m+1))s+=`<rect${L(m)?' class="lit"':''}${at(m)} x="${cx(m)-bw/2}" y="0" width="${bw}" height="${bh}" rx="2" fill="#0b0906"/>`;
+ (o.nums||[]).forEach(n=>{if(L(n.midi))return;const w=isW(n.midi);s+=`<text x="${cx(n.midi)}" y="${w?H-12:bh-12}" text-anchor="middle" font-size="12" fill="${w?'#0b0906':'#ece2c8'}">${n.t}</text>`});
+ lit.forEach(n=>{const w=isW(n.midi),r=big?(w?13.2:12):9,y=w?H-(big?20:13):bh-(big?18:12),fs=n.lab.length>2?(big?10.5:9):(big?13:11);
+  s+=`<circle cx="${cx(n.midi)}" cy="${y}" r="${r}" fill="${w?'#0b0906':'#f0d48a'}"/><text x="${cx(n.midi)}" y="${y+fs*.36}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="${w?'#f0d48a':'#0b0906'}">${n.lab}</text>`});
+ if(o.foot)wh.forEach((m,i)=>{if(mod(m,12)===0)s+=`<text x="${i===wh.length-1?wh.length*W-2:i*W+(i?W/2:0)}" y="${H+16}" text-anchor="${i===wh.length-1?'end':i?'middle':'start'}" font-size="12" fill="#9c927c">${m===60?'Middle C':'C'+(m/12-1)}</text>`});
+ return s+'</svg>'}
+function renderIntervals(){const pane=$('kp-intervals');ivKeep(pane,()=>{const iv=ivCur(),dir=KS.iv.dir,dW=dir==='down'?'down':'up',L=S.level;
+ IVUI.timers.forEach(clearTimeout);IVUI.timers=[];if(IVUI.k!==iv.k){IVUI.k=iv.k;IVUI.why=null}
  $('ivRoot').innerHTML=ksPads('data-kis',KS.iv.start);
- $('ivType').innerHTML=lvBands('ivList',IVS,{noun:'intervals',label:'Interval',later:true,on:x=>x.k===iv.k,row:x=>{const on=x.k===iv.k;return`<button class="lvrow${on?' on':''}" role="option" aria-selected="${on}" data-kiv="${x.k}"><b>${x.k}</b><span>${x.n}</span></button>`}});lvReveal($('ivType'))
- $('ivDir').innerHTML=['up','down','harm'].map(d=>`<button class="ip ${dir===d?'on':''}" data-kivd="${d}">${d==='up'?'Going up ↑':d==='down'?'Going down ↓':'Together'}</button>`).join('');   /* 0.57 IV6: Together (harm) plays both notes at once; the two definitions sit in #ivDefs */
- const [a,b]=ivNotes(KS.iv.start,iv,dir),inv=ivInv(iv);
- const bad=Math.abs(b.acc)>2;
- $('ivName').textContent=iv.n;$('ivSub').textContent=dir==='harm'?`${pretty(a.name)} and ${pretty(b.name)} together`:`${pretty(a.name)} ${dW} to ${pretty(b.name)}`;
- $('ivFacts').innerHTML=`<dt>Number</dt><dd>${iv.num===8?'8 (octave)':iv.num}: count the letter names ${dW} from ${a.name[0]} to ${b.name[0]}, counting both</dd><dt>Semitones</dt><dd>${iv.s}</dd><dt>Quality</dt><dd>${iv.n.split(' ')[0]}${iv.k==='A4'?` · ${IVEXPL.alsoA4.replace('d5','<b>d5</b>')}`:''}</dd><dt>In solfa</dt><dd>${iv.so}</dd><dt>Inverts to</dt><dd>${inv.n} (${inv.k}): ${iv.num}+${9-iv.num}=9, and the quality flips</dd>`;
- $('ivCons').textContent=CONS[iv.c];
- const lo=Math.min(a.midi,b.midi),hi=Math.max(a.midi,b.midi),kl=Math.min(48,lo-(lo%12)),kh=Math.max(kl+36,hi+2);
- $('ivKb').innerHTML=kbHTML([{midi:a.midi,col:'#f0d48a',top:'1',lab:pretty(a.name)},{midi:b.midi,col:'#a493d8',top:'2',lab:pretty(b.name)}],kl,kh);
+ /* L144: one row of the 12 sounds, smallest to largest; a small numeral marks an interval from a later level (every one can be opened) */
+ $('ivType').innerHTML=`<div class="ivl" id="ivList" role="listbox" aria-label="Interval" aria-orientation="horizontal">${IVS.map(x=>{const on=x.k===iv.k,ah=(x.l||1)>L,[q,...r]=x.n.split(' ');
+  return`<button class="ivc${on?' on':''}${ah?' ahead':''}" role="option" aria-selected="${on}" data-kiv="${x.k}" aria-label="${x.n} (${x.k})${ah?', Level '+x.l:''}"><b>${x.k}</b><span>${q}<br>${r.join(' ')}</span>${ah?`<sup aria-hidden="true">${x.l}</sup>`:''}</button>`}).join('')}</div>`;
+ $('ivHint').textContent='Smallest to largest.'+(IVS.some(x=>(x.l||1)>L)?' A small number marks an interval from a later level; you can open any of them now.':'');
+ $('ivDir').innerHTML=[['up','Up'],['down','Down'],['harm','Together']].map(([d,t])=>`<button class="ivd${dir===d?' on':''}" aria-pressed="${dir===d}" data-kivd="${d}">${t}</button>`).join('');   /* IV6: Together (harm) plays both notes at once; the two definitions sit in #ivDefs */
+ const [a,b]=ivNotes(KS.iv.start,iv,dir),inv=ivInv(iv),A=ivAlt(iv,KS.iv.start,dir),ok=A.filter(x=>!x.unavailable),un=A.filter(x=>x.unavailable);
+ /* IV4: the name is the loud thing. Only the six-semitone sound shows its other code beside the name, with the pill; the rest get a quiet pill when another spelling can be written */
+ $('ivName').textContent=iv.n;$('ivCode').textContent=`(${iv.k})`;$('ivAlso').textContent=iv.tt?` (${IVALT[iv.k][0].k})`:'';
+ $('ivPill').innerHTML=iv.tt?`<button class="ivpill" data-ivwhy aria-controls="ivWhy">${IVEXPL.pill}</button>`:ok.length?`<button class="ivpill quiet" data-ivwhy aria-controls="ivWhy">${IVEXPL.other}</button>`:'';
+ $('ivSub').textContent=dir==='harm'?`${pretty(a.name)} and ${pretty(b.name)} together`:`${pretty(a.name)} ${dW} to ${pretty(b.name)}`;
+ $('ivFacts').innerHTML=`<div><dt>Semitones</dt><dd data-f="semis">${iv.s}</dd></div><div><dt>In solfa</dt><dd data-f="solfa">${iv.so}</dd></div><div><dt>Inverts to</dt><dd data-f="inv">${inv.n} (${inv.k})</dd></div><div class="wide"><dt>How it sounds</dt><dd data-f="cons" id="ivCons">${CONS[iv.c]}</dd></div>`;
+ /* see it: two octaves from the C below the lower note (desktop), the notes' own octave (phone); both notes carry a labelled dot */
+ const lo=Math.min(a.midi,b.midi),hi=Math.max(a.midi,b.midi),kl=lo-mod(lo,12),lit=[{midi:a.midi,lab:pretty(a.name)},{midi:b.midi,lab:pretty(b.name)}],lab=`Keyboard: ${ivSay(a)} and ${ivSay(b)} marked`;
+ let pl=NAT.includes(mod(lo,12))?lo:lo-1,ph=NAT.includes(mod(hi,12))?hi:hi+1;const nW=()=>{let n=0;for(let m=pl;m<=ph;m++)if(NAT.includes(mod(m,12)))n++;return n};
+ while(nW()<8){ph++;while(!NAT.includes(mod(ph,12)))ph++}
+ $('ivKb').innerHTML=ivKbSVG(lit,kl,kl+24,{cls:'kbw',label:lab,foot:1,keys:1})+ivKbSVG(lit,pl,ph,{cls:'kbp',label:lab,foot:1,keys:1});
  const cl=hi<57?'bass':'treble';drawLine($('ivStaff'),[{...a,under:'start'},{...b,under:iv.k},{chord:[a,b].sort((x,y)=>x.midi-y.midi),under:'together'}],cl,null,'h');
- renderIvSongs(iv);renderGymUI()}
+ /* IV5 B: the strip. This page's spelling first, then every other spelling from the same start note (ivAlt). The 'why so rare' reason
+    shows only when a double sign is needed from THIS start note and the spelling is rated rare (14 Dec ruling: never for the common ones) */
+ const figs=[{n:iv.n,notes:[a,b],when:IVEXPL.thisPage},...ok],rare=ok.filter(x=>x.dbl&&x.how==='rare'),cap=s=>s[0].toUpperCase()+s.slice(1);
+ $('ivSame').innerHTML=`<div class="ivsames n${Math.min(3,figs.length)}">${figs.map((x,i)=>`<figure><div class="ivzoom sm"><div class="staff bare ivmini" data-ivfig="${i}" role="img" aria-label="${esc(ivSay(x.notes[0])+' to '+ivSay(x.notes[1])+' on the stave')}"></div></div><figcaption><b>${x.n}</b><span class="sp">${ivSay(x.notes[0])} to ${ivSay(x.notes[1])}</span>${x.dbl&&x.how==='rare'?`<span class="tag">${IVEXPL.veryRare}</span>`:''}<span class="when">${x.when}</span></figcaption></figure>`).join('')}</div>`
+  +rare.map(x=>`<p class="ivnote"><b>${IVEXPL.rareQ(x.n)}</b> ${x.alt.reason}</p>`).join('')
+  +(ok.length?un.map(x=>`<p class="ivnote"><b>${cap(x.n)}:</b> ${x.reason}.</p>`).join(''):`<p class="ivnote" id="ivOnly"><b>${cap(un.map(x=>x.n).join(' and '))}:</b> ${un[0].reason}. ${IVEXPL.only}</p>`)
+  +(ok.length?`<button class="ivquiet" data-ivhear>${IVPLAY}Hear ${({2:'both',3:'all three',4:'all four'})[figs.length]||'them all'}: they sound the same</button>`:'');
+ figs.forEach((x,i)=>drawLine($('ivSame').querySelector(`[data-ivfig="${i}"]`),[x.notes[0],x.notes[1]],cl,null,'h'));
+ /* IV5 C: the fold-out, three steps from ivSpellInfo. Note names and the keyboard only (L143). Open by default only for the six-semitone sound */
+ const I=ivSpellInfo(iv,KS.iv.start,dir),row=(n,x,y)=>{const R=ivSpellInfo(n,KS.iv.start,dir).letters;return`<tr><th scope="row">${ivSay(x)} to ${ivSay(y)}</th><td>${R.map(l=>`<i>${l}</i>`).join('')}</td><td>${R.length} letter${R.length>1?'s':''}: a${n.num===8?'n':''} ${ivOrd(n.num)}</td></tr>`};
+ const mk=I.keys.slice(),m0=mk[0]-(NAT.includes(mod(mk[0],12))?0:1),m1=mk[mk.length-1]+(NAT.includes(mod(mk[mk.length-1],12))?0:1);
+ const kb2=ivKbSVG([{midi:a.midi,lab:pretty(a.name)},{midi:b.midi,lab:String(I.semis)}],m0,m1,{cls:'kbs',w:34,h:74,label:`${I.semis} semitones counted from ${ivSay(a)} to ${ivSay(b)}`,nums:mk.map(m=>({midi:m,t:Math.abs(m-a.midi)}))});
+ $('ivWhyBody').innerHTML=`<ol class="ivsteps"><li><h4>${I.steps[0].title}</h4><p>${I.steps[0].text}</p><table class="ivletters">${row(iv,a,b)}${ok.map(x=>row(x,x.notes[0],x.notes[1])).join('')}</table></li>`
+  +`<li><h4>${I.steps[1].title}</h4><div class="ivs2">${kb2}<p>${I.steps[1].text}${I.nick?' '+I.nick:''}</p></div></li><li><h4>${I.steps[2].title}</h4><p>${I.steps[2].text}</p></li></ol>`;
+ $('ivWhy').open=IVUI.why===null?!!iv.tt:IVUI.why;
+ /* L143: the trail, closed by default. A step with a target is a real link; a step without one is plain text */
+ $('ivTrail').innerHTML=IVTRAIL.map(t=>`<li>${t.target?`<a href="#${t.target.room}" data-ivgo="${t.target.room}|${t.target.tab||''}">${t.label}</a>`:`<b>${t.label}</b>`}<span>${t.plain}</span></li>`).join('');
+ $('ivLeads').open=!!IVUI.leads;
+ renderIvSongs(iv);renderGymUI()})}
 function renderIvSongs(iv){const el=$('ivSongs'),L=(typeof IVSONGS!=='undefined'&&IVSONGS[iv.tt?'TT':iv.k])||{};
- el.innerHTML=['up','down'].map(d=>{const S3=(L[d]||[]).slice(0,3);return`<div class="lbl">${d==='up'?'Going up ↑':'Going down ↓'}</div>`+(S3.length?S3.map(x=>{const qy=encodeURIComponent(x.song+' '+(x.artist_or_origin||''));
-  return`<div class="istart"><b>${esc(x.song)}</b> <span class="a">${esc(x.artist_or_origin||'')}${x.year?' · '+esc(x.year):''}</span>${x.content&&x.content.language?' <span class="lw">⚠ Language</span>':''}${x.content&&x.content.themes?' <span class="lw th">⚠ Themes</span>':''}<div class="lf">${esc(x.where)}${x.notes?' <span class="note">('+esc(x.notes)+')</span>':''}</div><div class="sb"><a href="https://www.youtube.com/results?search_query=${qy}" target="_blank" rel="noopener">▶ YouTube</a></div></div>`}).join(''):`<div class="songcount">Being checked. Know one? Add it in your journal.</div>`)}).join('')}
+ el.innerHTML=['up','down'].map(d=>{const S3=(L[d]||[]).slice(0,3);return`<h4>${d==='up'?'Going up':'Going down'}</h4>`+(S3.length?`<ul class="ivsl">${S3.map(x=>{const qy=encodeURIComponent(x.song+' '+(x.artist_or_origin||'')),cw=[x.content&&x.content.language?'strong language':'',x.content&&x.content.themes?'mature themes':''].filter(Boolean);
+  return`<li><b>${esc(x.song)}</b><span class="by">${esc(x.artist_or_origin||'')}${x.year?', '+esc(x.year):''}</span><span class="wh">${esc(x.where)}</span>${cw.length?`<span class="cw">Check first: ${cw.join(' and ')}.</span>`:''}<a href="https://www.youtube.com/results?search_query=${qy}" target="_blank" rel="noopener">Find it on YouTube</a></li>`}).join('')}</ul>`:`<p class="ivempty">Being checked. Know one? Add it in your journal.</p>`)}).join('')}
 /* ---------- aural gym ---------- */
 function gymSet(){return IVS.filter(x=>x.l<=S.level)}   /* 0.57 IV3: the 12 sounds, by level only; chips are the 12 codes, unique */
 function gymLabel(x){return x.k}
@@ -4225,17 +4468,18 @@ function newQ(){const G=KS.gym,set=gymSet(),dirs=Object.keys(G.dirs).filter(k=>G
 function gymRec(ok){const G=KS.gym,t=G.st[G.mode];t.n++;if(ok){t.ok++;t.streak++;t.best=Math.max(t.best,t.streak)}else t.streak=0;G.right=t.ok;G.n=t.n;try{localStorage.setItem('cjg_kgym',JSON.stringify(G.st))}catch(e){}}
 function gymTallyRefresh(){const e=$('ivGym')&&$('ivGym').querySelector('.el-tally');if(e)e.outerHTML=earTallyHTML(KS.gym.st[KS.gym.mode],'kt')}
 function playQ(){const q=KS.gym.q;if(!q)return;if(q.dir==='harm')play([q.m0,q.m1],0,'piano');else play([q.m0,q.m1],.7,'piano')}
-function renderGymUI(){const G=KS.gym,el=$('ivGym');if(!el)return;const q=G.q;
- let s=`<div class="kqhead"><div class="gtabs"><button class="mini ${G.mode==='name'?'gold':''}" data-kgm="name">Hear it · name it</button><button class="mini ${G.mode==='sing'?'gold':''}" data-kgm="sing">Sing it back</button></div>${earTallyHTML(G.st[G.mode],'kt')}</div>`;
- if(G.mode==='name'){s+=`<div class="ctrl" style="margin-top:10px">${['up','down','harm'].map(d=>`<label class="tick"><input type="checkbox" data-kgd="${d}" ${G.dirs[d]?'checked':''}> ${d==='up'?'up':d==='down'?'down':'together'}</label>`).join('')}<span class="note">Uses the intervals for your stage.</span></div>`;
-  s+=`<div class="gq">${q?`<button class="mini gold" data-kgq="again">↻ Hear it again</button>`:''}<button class="mini ${q?'':'gold'}" data-kgq="new">${q?'Next interval →':'▶ Start'}</button></div>`;
-  if(q){s+=`<div class="gans">${gymSet().map(x=>`<button class="chip ${q.ans?(gymLabel(x)===gymLabel(q.iv)?'right':gymLabel(x)===q.ans?'wrong':''):''}" data-kga="${gymLabel(x)}">${gymLabel(x)}</button>`).filter((v,i,a)=>a.indexOf(v)===i).join('')}</div>`;
-   if(q.ans){const ok=q.ans===gymLabel(q.iv),a=spell(LET.indexOf(KS.iv.start[0]),q.m0);s+=`<div class="${ok?'ok':'iss warn'}" style="margin-top:10px">${ok?'✓ Yes: ':'Not quite. It was '}<b>${q.iv.n}</b>${q.iv.k==='A4'?` <span class="note">(${IVEXPL.alsoA4})</span>`:''} ${q.dir==='harm'?'played together':q.dir==='up'?'going up':'going down'}. In solfa: ${q.iv.so}.</div>`}}}
- else{s+=`<div class="ctrl" style="margin-top:10px"><span class="note" style="margin-left:0">Voice:</span>${['high','low'].map(v=>`<button class="mini ${G.voice===v?'gold':''}" data-kgv="${v}">${v==='high'?'Higher voice':'Lower voice'}</button>`).join('')}<span class="note">Sung in tune, within 40 cents.</span></div>`;
+function renderGymUI(){const G=KS.gym,el=$('ivGym');if(!el)return;ivKeep(el,()=>{const q=G.q;
+ /* 0.57 step 2: the tally sits once, quietly, at the top of the card (the Ear Lab's own tally component, restyled only inside this tab) */
+ let s=`<div class="ivg-head"><h3>Aural gym</h3>${earTallyHTML(G.st[G.mode],'kt')}</div><div class="ivg-tabs" role="tablist" aria-label="Aural gym activity">${[['name','Hear it, name it'],['sing','Sing it back']].map(([m,t])=>`<button role="tab" aria-selected="${G.mode===m}" class="${G.mode===m?'on':''}" data-kgm="${m}">${t}</button>`).join('')}</div>`;
+ if(G.mode==='name'){s+=`<div class="ivg-opts" role="group" aria-label="Question types">${['up','down','harm'].map(d=>`<label class="tick"><input type="checkbox" data-kgd="${d}" ${G.dirs[d]?'checked':''}> ${d==='up'?'Up':d==='down'?'Down':'Together'}</label>`).join('')}<span class="ivg-note">Uses the intervals for your level.</span></div>`;
+  s+=`<div class="gq"><button class="ivprimary" data-kgq="new">${IVPLAY}${q?'Next interval':'Start'}</button>${q?`<button class="ivquiet" data-kgq="again">Hear it again</button>`:''}</div>`;
+  if(q){s+=`<div class="gans" role="group" aria-label="Your answer">${gymSet().map(x=>{const st=q.ans?(gymLabel(x)===gymLabel(q.iv)?'right':gymLabel(x)===q.ans?'wrong':''):'';return`<button class="chip ${st}" data-kga="${gymLabel(x)}"${st?` aria-label="${gymLabel(x)}, ${st==='right'?'the answer':'your answer, not this one'}"`:''}>${gymLabel(x)}</button>`}).filter((v,i,a)=>a.indexOf(v)===i).join('')}</div>`;
+   if(q.ans){const ok=q.ans===gymLabel(q.iv);s+=`<div class="${ok?'ok':'iss warn'}" role="status">${ok?'Yes: ':'Not quite. It was '}<b>${q.iv.n}</b>${q.iv.k==='A4'?` <span class="note">(${IVEXPL.alsoA4})</span>`:''}, ${q.dir==='harm'?'played together':q.dir==='up'?'going up':'going down'}. In solfa: ${q.iv.so}.</div>`}}}
+ else{s+=`<div class="ivg-opts" role="group" aria-label="Your voice"><span class="ivg-lbl">Voice</span>${['high','low'].map(v=>`<button class="ivg-sel${G.voice===v?' on':''}" aria-pressed="${G.voice===v}" data-kgv="${v}">${v==='high'?'Higher voice':'Lower voice'}</button>`).join('')}<span class="ivg-note">Sung in tune means within 40 cents of the note.</span></div>`;
   if(q&&q.dir==='harm')q.dir='up';
-  s+=`<div class="gq"><button class="mini gold" data-kgq="snew">${q?'Next interval →':'▶ Start'}</button>${q?'<button class="mini" data-kgq="sref">↻ Starting note</button><button class="mini" data-kgq="shint">Hear the answer</button>':''}</div>`;
-  if(q){const a=spell(0,q.m0);s+=`<div class="singtask">Sing <b>${q.iv.n}</b> ${q.dir==='down'?'down':'up'} from the note you hear. <span class="note">(${q.iv.so})</span></div><div class="meter" id="ksMeter"><div class="tgt"></div><div class="needle" id="ksNeedle"></div><span id="ksHeard">Listening…</span></div>`}}
- el.innerHTML=s}
+  s+=`<div class="gq"><button class="ivprimary" data-kgq="snew">${IVPLAY}${q?'Next interval':'Start'}</button>${q?'<button class="ivquiet" data-kgq="sref">Starting note</button><button class="ivquiet" data-kgq="shint">Hear the answer</button>':''}</div>`;
+  if(q){s+=`<div class="singtask">Sing <b>${q.iv.n}</b> ${q.dir==='down'?'down':'up'} from the note you hear. <span class="note">(${q.iv.so})</span></div><div class="meter" id="ksMeter"><div class="tgt"></div><div class="needle" id="ksNeedle"></div><span id="ksHeard">Listening…</span></div>`}}
+ el.innerHTML=s})}
 /* ---------- microphone pitch ---------- */
 const MIC={on:false,stream:null,an:null,buf:null,timer:0,cb:null,hold:0};
 async function micStart(cb){MIC.cb=cb;if(MIC.on)return true;
@@ -4295,6 +4539,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-ktab],[dat
  if(d.kgq==='sref'&&G.q){play([G.q.m0],0,'piano');return}
  if(d.kgq==='shint'&&G.q){play([G.q.m0,G.q.m1],.7,'piano');if(!G.q.counted){G.q.counted=1;gymRec(false);gymTallyRefresh()}return}
 });
+/* 0.57 step 2: the Intervals tab's own controls (play again, hear the spellings, the pill, the trail) and the keys of the picker */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ivagain],[data-ivhear],[data-ivwhy],[data-ivgo]');if(!t||!t.closest('#kp-intervals'))return;const d=t.dataset,iv=ivCur(),dir=KS.iv.dir;
+ if(d.ivagain!==undefined){const[a,b]=ivNotes(KS.iv.start,iv,dir);ivPlay(a,b,dir);return}
+ if(d.ivhear!==undefined){IVUI.timers.forEach(clearTimeout);IVUI.timers=[];const[a,b]=ivNotes(KS.iv.start,iv,dir),all=[[a,b],...ivAlt(iv,KS.iv.start,dir).filter(x=>!x.unavailable).map(x=>x.notes)],gap=dir==='harm'?1500:2100;
+  all.forEach((n,i)=>{if(!i)ivPlay(n[0],n[1],dir);else IVUI.timers.push(setTimeout(()=>ivPlay(n[0],n[1],dir),i*gap))});return}
+ if(d.ivwhy!==undefined){const w=$('ivWhy');IVUI.why=true;w.open=true;w.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});w.querySelector('summary').focus({preventScroll:true});return}
+ if(d.ivgo){e.preventDefault();const[r,tab]=d.ivgo.split('|');location.hash=r;room(r);if(tab){KS.tab=tab;renderKeysRoom()}window.scrollTo(0,0)}});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.id==='ivWhy')IVUI.why=d.open;else if(d.id==='ivLeads')IVUI.leads=d.open},true);
+document.addEventListener('keydown',e=>{const t=e.target;if(!t.matches||!t.matches('#ivList .ivc'))return;const c=[...t.parentNode.children],i=c.indexOf(t),k=e.key;
+ const j=k==='ArrowRight'||k==='ArrowDown'?(i+1)%c.length:k==='ArrowLeft'||k==='ArrowUp'?(i+c.length-1)%c.length:k==='Home'?0:k==='End'?c.length-1:-1;if(j<0)return;e.preventDefault();c[j].focus()});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.kgd){KS.gym.dirs[t.dataset.kgd]=t.checked;if(!Object.values(KS.gym.dirs).some(Boolean)){KS.gym.dirs.up=true}renderGymUI()}});
 $('ksMySongForm').onsubmit=e=>{e.preventDefault();const v=$('ksMySong').value.trim();if(!v)return;const A=LS.get('cjg_myscsongs')||{};(A[KS.sc]=A[KS.sc]||[]).push(v);LS.set('cjg_myscsongs',A);$('ksMySong').value='';renderScales();logIt(`heard the ${scaleName(KS.tonic,KS.sc)} in "${v}"`);toast('Saved to your journal log')};
 
