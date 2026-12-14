@@ -3,7 +3,7 @@
 Register row: **P10** in the Master Project Register (Ear Lab: P11). Lead: Claude.
 This file is the app's status record (Decision D008). Update it at the end of every working session.
 
-Last updated: 2026-12-14 (0.55: chord-type level tabs)
+Last updated: 2026-12-15 (0.57: one name per interval, fix pass after the independent check IC_057)
 
 ## Where it is
 
@@ -25,10 +25,13 @@ Last updated: 2026-12-14 (0.55: chord-type level tabs)
 2. **Batch 1:** Levels 1–2 content (correction register 0.50).
 3. **Batches 2–4:** Levels 3–4, 5–6, 7.
 
-## 0.57 (14 Dec 2026, in progress): one name per interval (branch `057-interval-names`, not on `main`)
+## 0.57 (15 Dec 2026): one name per interval, Intervals & Aural Gym (branch `057-interval-names`, not on `main`)
 
-- Spec approved 14 Dec: `tests/reports/spec0.57/INTERVAL_NAMES_SPEC.md` (decision L141). Next: explainer presentation choice from Justin, then correction register, build, independent check.
-- Open, return at ladders and climbs: OQ-IV1 (ladder rung 5 and climb 13 still use the old names).
+- What changed: the picker has 12 sounds, one name each (P8 = perfect octave); A4 shows "(d5)" and the pill "Learn why the same interval is called different things"; a "Same sound, other spelling" strip; a three-step fold-out (letters, semitones, spelling); a closed "Where this leads" trail (L143); Up / Down / Together; the lean design pilot (L144). Footer now reads 0.57.
+- Independent check IC_057 (`tests/reports/spec0.57/IC_057_INDEPENDENT_CHECK.md`): CHANGES NEEDED, 1 Must / 6 Should / 14 Could. Fix pass done 15 Dec (`tests/reports/spec0.57/FIX_REPORT.md`): M1, S1-S6 and C1-C8, C10, C12-C14 fixed. Step 2 now says why each quality is what it is (normal size for the number; one more is stretched, augmented; one fewer is squeezed, diminished). The explainer wording is now pinned by a hash in `interval_names_test` (C13).
+- Tests run on the fix commit (one at a time, not `run_all`): interval_names_test, interval_ui_test, content_lint, unit_test, ordering_test, layout_test, level_mark_test, spelling_test. Counts are in FIX_REPORT.md.
+- Open, for Justin: C9 (on the phone the Aural gym sits after the explainer and the trail: move it up?); C11 (the Gym offers 7 chips at Level 1, 10 at Level 2, 12 from Level 3, per IV3 "by level only": confirm this is intended); OQ-IV1 (ladder rung 5 and climb 13 still use the old names, for when we reach ladders and climbs); the Shmungfroi design skill still names the app "The Composition Lab" (L144 item 4, to fix when the L143 principle is folded in).
+- Next: re-check of the fixes only, then Justin sees the working page, then merge to `main` and publish.
 
 ## 0.56 (14 Dec 2026): the song row, lower panel order, tab labels (branch `056-songs-and-order`, not on `main`)
 

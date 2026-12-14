@@ -583,7 +583,10 @@ def check_keys(D):
         iv = m21int.Interval(r['k'])
         b = a.transpose(iv if r['dir'] == 'up' else iv.reverse())
         where = f"{prettyname(r['start'])} {r['k']} {r['dir']}"
-        want_sub = f"{pretty(a.name)} {r['dir']} to {pretty(b.name)}"
+        # 0.57 fix C6: an octave (same letter, 12 semitones) reads 'C up to the C above' / 'C down to the C below'
+        octv = iv.generic.undirected == 8
+        bto = (f"the {pretty(b.name)} {'above' if r['dir'] == 'up' else 'below'}") if octv else pretty(b.name)
+        want_sub = f"{pretty(a.name)} {r['dir']} to {bto}"
         if r['err']:
             fail('I', f"{where}: the Intervals tab throws while drawing: {r['err']}")
         elif not r['svg']:
@@ -603,7 +606,9 @@ def check_keys(D):
             ok('I', 'semitone counts')
         gnum = iv.generic.undirected
         # 0.57 step 2: the number is taught in step 1 of the fold-out ("Count the letter names up from C to F♯ ... That is 4 letters")
-        if f"That is {gnum} letters" not in num or f"from {pretty(a.name)} to {pretty(b.name)}" not in num:
+        # 0.57 fix C14: the count is written as a word ('That is four letters, so it is a 4th')
+        words = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight']
+        if f"That is {words[gnum]} letters" not in num or f"from {pretty(a.name)} to {bto}" not in num:
             fail('I', f"{where}: number text '{num}'")
         if not qual.startswith(IVQ[r['k'][0]]):   # 0.57: P8 reads 'perfect'
             fail('I', f"{where}: quality text '{qual}'")
