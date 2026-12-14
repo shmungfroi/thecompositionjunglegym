@@ -168,3 +168,72 @@ Judgement: the tests guard the engine, the names and the rare rule well. They do
 - **Missed by the builder's self-check:** the stray `}` from retiring C5-5 (S3). Their "no other room changed" check was pixel-only, and the dropped rule has no visible effect today, so pixels alone could not show it.
 - **Fixed since the builder's report:** the d7 "no double accidental is needed" wording that STEP2 flagged is gone at 31c83d4. The d7 line now reads "such as G♯ up to F (in A minor)".
 - **Chord Library height flicker** (STEP2): not seen in this check. With `Math.random` fixed, both builds measured 2647 px.
+
+## Re-check at b079d58 (independent check, fixes only)
+
+- **Scope:** only the fixes to this report's findings. Fix commits e5b8836, f774659 and d696f4f; FIX_REPORT b079d58. Diffed against ab65ea4. I read FIX_REPORT.md but verified every claim myself. I edited no code.
+- **Verdict: PASS. 0 Musts remain.** Every fix asked about passes. The fixes introduced **1 new Should (N1)**. I recommend fixing it before merge, but it does not block. There are also 3 new Coulds.
+
+### Item by item (independent check)
+
+| ID | Result | Evidence |
+|---|---|---|
+| M1 | **PASS** | I read step 2 for all 12 sounds from C and F♯ in full, and machine-checked it in all 612 views (17 starts × 12 × 3 directions). Every sentence of the form "X is normally N semitones (perfect)" and "a major X has N, a minor X has N-1" was checked against the reference sizes, and every verdict (major, minor, perfect, augmented, diminished, doubly augmented) was checked against music21's quality for the drawn notes. That is **2,472 claims and verdicts, 0 errors.** Teacher's view: the references are right (unison 0, 4th 5, 5th 7, octave 12 perfect; 2nd 2/1, 3rd 4/3, 6th 9/8, 7th 11/10). Augmented is measured from major, diminished from minor, and AA4 is "two more ... doubly augmented". P8 reads "An octave is normally 12 semitones, and that normal size is called perfect." The A4 stretched/squeezed pair matches the approved mock-up. Beginner's view: plain and sequential. "there is 1 / there are 2" agrees. "four letters" is in words. Each sound gets one rule and one comparison. It is dense for A4 and P5 (about 8 lines), but nothing assumes key signatures. |
+| S1 | **PASS** | In all 63 "Very rare" views the reason reads "From {drawn start}, this spelling needs {the doubled note drawn}". Each named accidental matches the stave note. For example, F, M2: "From F, this spelling needs A double flat". "Written from C" appears nowhere. |
+| S2 | **PASS** | The neutral line ("A double flat lowers a note by two semitones." / "A double sharp raises ...") appears in exactly the views where a shown spelling that is not "Very rare" uses that sign, the page's own spelling included. It appears in 231 views, with 0 mismatches and no "rare" wording. The d7 `reason` has been deleted. |
+| S3 | **PASS** | The orphan `}` is gone. CSSOM, walking media rules too: main and branch each list the same 6 `.search` rules, `.search { min-width: 0px; }` included. |
+| S4 | **PASS** | The d5 lead line now reads "The name follows the letters: composers choose the spelling that shows where the notes go next." Its context line is "F♯ rises to G and G♭ falls to F". Correct. |
+| S5 | **PASS** | Each lead line is short and plain. The scale and chord context sits in a quieter `ctx` line, and "key signature" is gone from the rare reason. The A4 caption is now 2 lines plus 1 line at 1280 px. See N1 for a wording slip in the new reason. |
+| S6 | **PASS** | "exotic" is gone. The line reads "tense, stretched sound". |
+| C1 | **PASS** | "(US: half steps)" appears once in step 2. On the whole A4 tab it appears 3 times: facts, step 2 and step 3 ("semitone (US: half step)"). That is the app's L63 rule and acceptable. |
+| C2 | **PASS** | The page renders "three whole tones (US: whole steps; six semitones)". |
+| C3 | **PASS** | The resolution sentence was checked with music21 from all 17 starts × 3 directions (204 moves). Every move is a minor 2nd to the next letter. The A4 opens to a minor 6th (8 semitones) and the five-letter spelling closes to a major 3rd (4 semitones). The text names exactly the notes shown. Example, A♯ up: "A♯ to G𝄪 and D𝄪 to E♯". This is correct, if hard for a beginner. |
+| C4 | **PASS** | The text now reads "would need three sharps or flats on one note". The music21 sweep confirms all 39 unwritable cases genuinely need a triple sign. |
+| C5 | **PASS** | d3 context: "Most often met when the notes of an augmented 6th chord are turned upside down." d6 context: "Met only in very chromatic writing." |
+| C6 | **PASS** | The sub-line, strip, step-1 table and steps now say "C up to the C above", "C down to the C below" and "C and the C above together". d8 reads "C to the C♭ above". A1 (C to C♯) correctly gets no cue. |
+| C7 | **PASS** | The computed trace position is `24px 115px`. In the 1280 px screenshot no cut numerals show at the left edge. |
+| C8 | **PASS** | There is one tab stop in the listbox: Tab goes from the start pads to the selected cell, then straight to Up. After two arrow presses the new cell is the only `tabIndex 0`, and the next Tab reaches Up. Clicking a cell keeps one tab stop. The split black-key pads are 44 px tall at 761, 768, 1000 and 1024 px. |
+| C10 | **PASS** | Gym feedback now reads "Not quite. It was an augmented 4th ...", and Sing it back says "Sing a minor 2nd up ...". Both seen in the code and the tests. |
+| C12 | **PASS** | I planted the gym label back to "Tritone" on a copy. `interval_ui_test` now reports 1 named failure ("j: the Gym could not be driven: ...") and no traceback. |
+| C13 | **PASS** | On a copy I changed one word in the IVALT text ("stretched" to "strained"). `interval_names_test` exits 1 with: "p: the explainer wording changed (now 5484…, pinned cf67…). Review it, then update IVALT_HASH in this file". |
+| C14 | **PASS** | Step 1 reads "four letters, so it is a 4th". At 390 px the trail numbers line up with their 44 px rows: no control under 44 px apart from the native checkbox squares inside 44 px labels. |
+| IV13 build step | **PASS (partial by design)** | The footer reads "Composition Jungle Gym · 0.57". The STATUS.md 0.57 entry is rewritten: what changed, IC_057, the fix pass and open questions. The decision log is left to the main session, as the fixer says. |
+
+### Collateral and layout (independent check)
+- **Pixels against `main` at 1280 px, 10 views** (Chords, Voices, Ear Lab, Gym, Analysis, Forms, Keys > Scales, Keys > Circle, Climbs, Oracle): every difference sits in one 12 px band from x 252 to 924. That band is the footer's version number, 0.56 to 0.57, and the difference is expected. Nothing else changed. A first Oracle run also showed a few pixels at its top-right ornament; a repeat run and a main-against-main control showed that is a transient, not a change.
+- No sideways scroll at 390, 768, 1100, 1280 or 1440 px in 5 states. Nothing is clipped. There are no console or page errors.
+
+### Suites at b079d58 (independent run, one at a time)
+
+| Suite | Result |
+|---|---|
+| content_lint | passed |
+| interval_names_test | 12,752 checks, 0 failures |
+| interval_ui_test | 10,509 checks, 0 failures |
+| unit_test | 1,237, 0 failures |
+| ordering_test | 140, 0 failures |
+| layout_test | 332 views, 0 findings |
+| level_mark_test | 1,269, 0 failed |
+| spelling_test | 169,303 checks and, on a second run, 169,231; 0 failures both times |
+
+**Spelling_test count (169,309 against my earlier 169,337): no coverage was lost.**
+- The fixer's test edits (C6 octave cue, C14 count in words) change only expected strings, not how many checks run.
+- The total also varies between runs of the same commit. I got 169,303 and 169,231 on b079d58, against the fixer's 169,309.
+- The variation comes from **"climb progressions captured"** (9,293, 9,291, 9,281). That figure drives the two R-section SATB and classical counts (36,248, 36,223, 36,184).
+- The interval section is complete in every run: "I: interval spellings", "I: semitone counts" and "I: inversions" are each **408**, which is 17 × 12 × 2.
+- The run-to-run drift belongs to the Climbs capture. It is not part of 0.57.
+
+### New findings from the fix diff (independent check)
+
+| ID | Pri | Finding (evidence) | Where | Proposed fix |
+|---|---|---|---|---|
+| N1 | Should | **Overclaim in the new rare reason:** "A double sharp or double flat moves a note two semitones, and music almost never needs one." Sharp minor keys need them all the time: the leading note of G♯ minor is F𝄪, and of D♯ minor C𝄪. A theory teacher would object. This wording came from **my own S5 proposal**, so the error is the checker's, not the fixer's. Shown in the 63 "Very rare" views. | `IVRARE` | "... two semitones; you meet them mainly in keys with many sharps or flats, and in very chromatic music." |
+| N2 | Could | The `ctx` example lines are fixed text, not built from the drawn notes. For example, at C, m7 the figure is C to A♯, but the context says the notes "pull apart ... to land on G and the G an octave above", which is true only of its own A♭–F♯ example. | `IVALT.m7[0].ctx` | "... such as A♭ to G and F♯ to G, landing on an octave." |
+| N3 | Could | Steps 2 and 3 use the glyphs 𝄪 and 𝄫 in running text ("A♯ to D𝄪", "G𝄪"). The step-1 table and the strip use words ("D double sharp"). The project's own note (`ivSay`) says to use words in running text. | `ivSpellInfo` (uses `pretty`) | Use `ivSay` in the step text. |
+| N4 | Could | For the A4 and P5 views, step 2 is now one 8-line paragraph. | step 2 | Give each spelling its own line, as in the mock-up. |
+
+### Not checked in this re-check
+- The whole build again: only the fixes and their diff (by instruction).
+- `tests/run_all`; real audio; screen readers; Firefox and Safari; widths other than 1280 px for the other rooms.
+- C9 and C11, which were not fixed and are open questions for Justin.
+- The decision-log entry, which is left to the main session.
