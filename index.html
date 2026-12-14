@@ -4322,7 +4322,7 @@ const IVS=[
    [W-D4] "Diminished fourth"; [W-A3] "Augmented third"; [W-D3] "Diminished third"; [W-D6] "Diminished sixth"; [W-AT] "Augmented triad";
    [W-D7] "Diminished seventh chord"; [W-A6] "Augmented sixth chord"; [W-D8] "Diminished octave"; [W-A7] "Augmented seventh";
    [W-TK] "Theoretical key"; [MMT] mymusictheory.com "Double sharps, flats and enharmonics"; [W-MC] "Major chord"; [W-KS] "Key signature". */
-const IVRARE=(acc,where)=>`From C it needs ${acc}, a sign that moves a note two semitones. A key signature almost never contains one, so ${where}`;
+const IVRARE=(acc,where)=>`A double sharp or double flat moves a note two semitones, and a key signature almost never contains one. Written from C, this spelling needs ${acc}, so ${where}`;
 const IVALT={
  m2:[{k:'A1',n:'augmented unison',num:1,s:1,how:'common',when:'Used when a note moves to the same letter with a sharp or flat added, such as C to C♯ in a melody that creeps up one semitone at a time.'}],
  M2:[{k:'d3',n:'diminished 3rd',num:3,s:2,how:'rare',when:'Turns up mainly inside augmented 6th chords, such as C♯ up to E♭, where the letters are a 3rd apart but the keys are only two semitones apart.',
@@ -4336,7 +4336,7 @@ const IVALT={
   {k:'AA4',n:'doubly augmented 4th',num:4,s:7,how:'rare',when:'A 4th stretched by two extra semitones, such as C up to F double sharp: a spelling you will almost never see.',
   reason:IVRARE('a double sharp (F double sharp)','doubly augmented intervals turn up only in very chromatic music.')}],
  m6:[{k:'A5',n:'augmented 5th',num:5,s:8,how:'common',when:'The outer notes of an augmented chord, such as C up to G♯ in C–E–G♯, where the top note of a major chord has been raised a semitone.'}],
- M6:[{k:'d7',n:'diminished 7th',num:7,s:9,how:'common',when:'The outer notes of a diminished 7th chord, such as G♯ up to F (in A minor); from a sharp note like G♯ no double accidental is needed.',
+ M6:[{k:'d7',n:'diminished 7th',num:7,s:9,how:'common',when:'The outer notes of a diminished 7th chord, such as G♯ up to F (in A minor).',
   reason:IVRARE('a double flat (B double flat)','from C this spelling turns up only in very chromatic passages; from a sharp note such as G♯ (G♯ up to F) it is the everyday sound of the diminished 7th chord.')}],
  m7:[{k:'A6',n:'augmented 6th',num:6,s:10,how:'common',when:'The two outer notes of an augmented 6th chord, such as A♭ up to F♯, which pull apart by a semitone each to land on an octave.'}],
  M7:[{k:'d8',n:'diminished octave',num:8,s:11,how:'uncommon',when:'Written when the same letter comes back with a different sharp or flat, such as C♯ up to the C above.'}],

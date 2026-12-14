@@ -98,7 +98,9 @@ async def main():
                 ck(f['when'] == x['when'] or x['when'][:30] in f['when'], f"b: {w}: {x['k']} lacks its 'when' sentence")
                 rare = x['dbl'] and x['how'] == 'rare'
                 ck((f['tag'] == 'Very rare') == rare, f"b: {w}: {x['k']} tag '{f['tag']}' but dbl={x['dbl']} how={x['how']}")
-                ck(any(x['rr'][:40] in n for n in r['notes']) == bool(rare), f"b: {w}: {x['k']} 'why so rare' shown={any(x['rr'][:40] in n for n in r['notes'])}, expected {rare}")
+                key = x['rr'].split('needs ')[1][:40] if 'needs ' in (x['rr'] or '') else None  # the accidental named in the reason (unique per alternative)
+                shown = bool(key) and any(key in n for n in r['notes'])
+                ck(shown == bool(rare), f"b: {w}: {x['k']} 'why so rare' shown={shown}, expected {rare}")
                 if x['k'] == 'd7':
                     ck(f['tag'] == '' and 'rare' not in ' '.join(r['notes']).lower(), f"b: {w}: d7 is labelled rare")
                 ck(f['sp'].startswith(r['start'].replace('𝄪', ' double sharp').replace('𝄫', ' double flat') + ' to '), f"b: {w}: label '{f['sp']}' does not start from {r['start']}")
