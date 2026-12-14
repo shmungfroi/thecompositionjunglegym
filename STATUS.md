@@ -3,12 +3,12 @@
 Register row: **P10** in the Master Project Register (Ear Lab: P11). Lead: Claude.
 This file is the app's status record (Decision D008). Update it at the end of every working session.
 
-Last updated: 2026-12-13 (0.53: dominant chord types)
+Last updated: 2026-12-14 (0.54: Chord Library desktop layout)
 
 ## Where it is
 
-- **Live:** 0.51 on GitHub Pages (published 2026-12-07, L140; was 0.50), https://shmungfroi.github.io/thecompositionjunglegym/ (footer "0.50"). Justin viewed the app on 2026-12-06 and used the Gym loop.
-- **`main`:** `9a1892a` (0.50 release, published 2026-11-26). `050-levels` = `main`.
+- **Live:** 0.54 on GitHub Pages (published 2026-12-14 from `main`), https://shmungfroi.github.io/thecompositionjunglegym/ (footer "0.54"). Before it: 0.53 (13 Dec).
+- **`main`:** 0.54 (14 Dec 2026). Branch `052-text` (0.52 wording batch A5) is pushed but NOT merged: it was cut before 0.53, needs `main` merged in, a version bump (next free number) and test reruns, and the independent check R014 first (deferred to Justin's relay).
 - **Other branches:** many 048/049 working branches remain from earlier builds; all their work is merged into `main` or superseded. None is waiting to merge.
 - **Tests:** `tests/run_all`, 22 suites. Last full gate: 21/22 on `6746617`, the one layout failure fixed in `7d5431c` and re-run clean.
 
@@ -24,6 +24,14 @@ Last updated: 2026-12-13 (0.53: dominant chord types)
 1. ~~**Full detail audit**~~ (done) (decided L127): one Play/Stop toggle everywhere; Ear Lab depth per rung; Analysis deepened and added to; content accuracy; design and first use. Framework: `CJG_Full_Audit_and_Guide_Framework.md`. Ends with the user guide (in-app walkthrough + Word; student and teacher layers).
 2. **Batch 1:** Levels 1–2 content (correction register 0.50).
 3. **Batches 2–4:** Levels 3–4, 5–6, 7.
+
+## 0.54 (14 Dec 2026): Chord Library desktop layout
+
+- Desktop (1100 px and wider): row 1 is the picker and The Seed at equal width and height; row 2 is On your instrument, full width. Phones and tablets are unchanged.
+- The chord-type list runs in two columns, Level 1 at the top down to the newest (`lvBands` option `asc`); Earlier levels starts shut (`metClosed`, so the picker is about as tall as the seed) and opens itself when the selected chord is in it. Other `lvBands` lists keep their order.
+- The separate Notes line is hidden on desktop (the tiles and the keys show the notes).
+- `tests/level_mark_test.py` M2 now checks this layout (equal widths, full-width instrument, two columns, no scrolling list, no sideways scroll).
+- Next with Justin, one section at a time: the rest of the chord section (song panel and the six types with no confirmed song, order of the lower panels). Song research: project doc `claude/cjg/CJG_Chord_Songs_Research_14Dec.md`.
 
 ## 0.53 (13 Dec 2026): the dominant chord types
 
