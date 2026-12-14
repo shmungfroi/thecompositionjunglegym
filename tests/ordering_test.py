@@ -149,6 +149,9 @@ async def main():
             fails.append('forced-open Ahead band was saved as the learner\'s choice')
         # fold memory: close Earlier, re-render, still closed
         await pg.evaluate("lvlSet(3);localStorage.removeItem('cjg_fold_qualList');render()")
+        # 0.54: the chord-type list starts with Earlier levels shut, so open it first and then close it (a toggle is what gets remembered)
+        await pg.evaluate("document.querySelector('#qualList details.lvband.met').open=true")
+        await pg.wait_for_timeout(150)
         await pg.evaluate("document.querySelector('#qualList details.lvband.met').open=false")
         await pg.wait_for_timeout(200)
         await pg.evaluate("render()")

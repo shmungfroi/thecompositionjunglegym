@@ -3,12 +3,12 @@
 Register row: **P10** in the Master Project Register (Ear Lab: P11). Lead: Claude.
 This file is the app's status record (Decision D008). Update it at the end of every working session.
 
-Last updated: 2026-12-14 (0.54: Chord Library desktop layout)
+Last updated: 2026-12-14 (0.55: chord-type level tabs)
 
 ## Where it is
 
-- **Live:** 0.54 on GitHub Pages (published 2026-12-14 from `main`), https://shmungfroi.github.io/thecompositionjunglegym/ (footer "0.54"). Before it: 0.53 (13 Dec).
-- **`main`:** 0.54 (14 Dec 2026). Branch `052-text` (0.52 wording batch A5) is pushed but NOT merged: it was cut before 0.53, needs `main` merged in, a version bump (next free number) and test reruns, and the independent check R014 first (deferred to Justin's relay).
+- **Live:** 0.55 on GitHub Pages (published 2026-12-14 from `main`), https://shmungfroi.github.io/thecompositionjunglegym/ (footer "0.55"). Before it: 0.54 and 0.53.
+- **`main`:** 0.55 (14 Dec 2026). Branch `052-text` (0.52 wording batch A5) is pushed but NOT merged: it was cut before 0.53, needs `main` merged in, a version bump (next free number) and test reruns, and the independent check R014 first (deferred to Justin's relay).
 - **Other branches:** many 048/049 working branches remain from earlier builds; all their work is merged into `main` or superseded. None is waiting to merge.
 - **Tests:** `tests/run_all`, 22 suites. Last full gate: 21/22 on `6746617`, the one layout failure fixed in `7d5431c` and re-run clean.
 
@@ -24,6 +24,12 @@ Last updated: 2026-12-14 (0.54: Chord Library desktop layout)
 1. ~~**Full detail audit**~~ (done) (decided L127): one Play/Stop toggle everywhere; Ear Lab depth per rung; Analysis deepened and added to; content accuracy; design and first use. Framework: `CJG_Full_Audit_and_Guide_Framework.md`. Ends with the user guide (in-app walkthrough + Word; student and teacher layers).
 2. **Batch 1:** Levels 1–2 content (correction register 0.50).
 3. **Batches 2–4:** Levels 3–4, 5–6, 7.
+
+## 0.55 (14 Dec 2026): chord-type level tabs; The Seed keeps one size
+
+- Desktop (1100 px and wider): the chord-type picker is a row of seven level tabs (1 to 7, your level marked, later levels dashed but open: nothing is locked) and, under it, that level's chords in two columns. It opens on the selected chord's level and follows the chord when it changes (search, climbs, links). The banded list (`qualList`, with Earlier levels / Ahead of you) is unchanged and still used by phones, tablets and the sheet; on desktop it stays in the page but hidden. (`qualTabs()`, S.qtab / S.qtabQ.)
+- The picker and The Seed no longer change size. The tab list reserves the tallest level (four rows); `seedFix()` reserves the longest teaching paragraph at the current width; the seed's note tiles stay on one row. Checked for all 34 chord types, two inversions, at 1100, 1280, 1440 and 1920 px: one height each.
+- `tests/level_mark_test.py` M2 checks: seven open tabs, every tab shows chords, heights never change, no sideways scroll.
 
 ## 0.54 (14 Dec 2026): Chord Library desktop layout
 

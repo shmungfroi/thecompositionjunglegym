@@ -27,8 +27,8 @@ def check(c, m):
 MARKS = """()=>{const c=s=>{const e=document.querySelector(s);return e?e.classList.contains('now'):null};
  return{btn:c('#lvBtn .lvm'),pop:c('#lvPop .lvopt[aria-checked="true"] .lvm'),sheet:c('#msLvl .lvopt[aria-checked="true"] .lvm'),
   popOther:document.querySelectorAll('#lvPop .lvopt:not([aria-checked="true"]) .lvm.now').length,level:S.level,btnText:document.querySelector('#lvBtn .lvm').textContent.trim()}}"""
-M2NEW = """()=>{const d=document.documentElement,R=e=>e.getBoundingClientRect(),P=R(document.querySelector('#room-seed>#picker')),S=R(document.querySelector('#room-seed .seedtop>div:nth-child(1)>.card')),I=R(document.querySelector('#room-seed .seedtop>div:nth-child(2)>.card')),L=document.querySelector('#qualList'),sel=L.querySelector('.lvrow.on'),inv=document.querySelector('#invPads'),xs=new Set([...L.querySelectorAll('.lvrow')].filter(e=>R(e).width>0).map(e=>Math.round(R(e).left)));
- return{over:d.scrollWidth-d.clientWidth,pw:P.width,sw:S.width,iw:I.width,pb:P.bottom,sb:S.bottom,pt:P.top,it:I.top,listScroll:L.scrollHeight-L.clientHeight>2&&getComputedStyle(L).overflowY!=='visible'?1:0,cols:xs.size,sel:sel?[R(sel).top,R(sel).bottom]:null,inv:[R(inv).top,R(inv).bottom]}}"""
+M2NEW = """()=>{const d=document.documentElement,R=e=>e.getBoundingClientRect(),P=R(document.querySelector('#room-seed>#picker')),S=R(document.querySelector('#room-seed .seedtop>div:nth-child(1)>.card')),I=R(document.querySelector('#room-seed .seedtop>div:nth-child(2)>.card')),L=document.querySelector('#qualTabs .lvtablist'),sel=L.querySelector('.lvrow.on'),inv=document.querySelector('#invPads'),xs=new Set([...L.querySelectorAll('.lvrow')].filter(e=>R(e).width>0).map(e=>Math.round(R(e).left)));
+ return{over:d.scrollWidth-d.clientWidth,pw:P.width,sw:S.width,iw:I.width,pb:P.bottom,sb:S.bottom,pt:P.top,it:I.top,listScroll:L.scrollHeight-L.clientHeight>2&&getComputedStyle(L).overflowY!=='visible'?1:0,ph:Math.round(P.height),sh:Math.round(S.height),tabs:document.querySelectorAll('#qualTabs .lvtab').length,dis:document.querySelectorAll('#qualTabs .lvtab[disabled],#qualTabs .lvtab[aria-disabled="true"]').length,listShown:document.querySelector('#qualList').getBoundingClientRect().height,cols:xs.size,sel:sel?[R(sel).top,R(sel).bottom]:null,inv:[R(inv).top,R(inv).bottom]}}"""
 PANEL = """()=>{const r=e=>{const b=e.getBoundingClientRect();return[Math.round(b.top),Math.round(b.bottom)]},pk=document.getElementById('picker'),l=document.getElementById('qualList');
  return{win:innerHeight,panel:r(pk),panelScroll:pk.scrollTop,panelOver:pk.scrollHeight-pk.clientHeight,rootLbl:r(pk.querySelector('.plbl')),root:r(document.getElementById('rootPads')),
   sel:r(l.querySelector('.lvrow.on')),list:r(l),listScrolls:l.scrollHeight>l.clientHeight,listOv:getComputedStyle(l).overflowY,inv:r(document.getElementById('invPads')),
@@ -111,6 +111,7 @@ async def run():
         # ---- M2 ----
         for w, h in ((1100, 700), (1280, 800), (1366, 768), (1440, 900)):
             pg = await page(b, w, h, errs); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(900)
+            hts = set()
             for lv in (None, 1, 4, 7):
                 if lv: await pg.evaluate("(l)=>{lvlSet(l);render()}", lv); await pg.wait_for_timeout(150)
                 types = await pg.evaluate("()=>[...document.querySelectorAll('#qualList [data-pq]')].map(e=>e.dataset.pq)")
@@ -126,6 +127,19 @@ async def run():
                     check(g['cols'] >= 2, f'{t}: chord-type list is not in two columns ({g["cols"]})')
                     check(g['sel'] is not None and g['sel'][0] >= g['pt'] and g['sel'][1] <= g['pb'], f'{t}: selected row {g["sel"]} outside the picker')
                     check(g['inv'][1] <= g['pb'], f'{t}: Inversion {g["inv"]} outside the picker')
+                    check(g['tabs'] == 7 and g['dis'] == 0, f'{t}: expected 7 open level tabs, got {g["tabs"]} ({g["dis"]} locked)')
+                    check(g['listShown'] == 0, f'{t}: the banded list is showing beside the level tabs')
+                    hts.add((g['ph'], g['sh']))
+                    # every level tab opens, none is locked, and nothing changes size
+                    for tl in range(1, 8):
+                        await pg.click(f'#qualTabs .lvtab[data-qtab="{tl}"]'); await pg.wait_for_timeout(40)
+                        g2 = await pg.evaluate(M2NEW)
+                        n = await pg.evaluate("()=>document.querySelectorAll('#qualTabs .lvtablist .lvrow').length")
+                        check(n >= 3, f'{t}: Level {tl} tab shows {n} chord types')
+                        hts.add((g2['ph'], g2['sh']))
+                        check(g2['over'] <= 0, f'{t}: Level {tl} tab: sideways scroll')
+                    await pg.evaluate("()=>{S.qtabQ=null;render()}")   # back to the chosen chord's own level tab
+            check(len(hts) == 1, f'M2 {w}x{h}: picker and seed heights change ({sorted(hts)})')
             await pg.close()
         # ---- S2 (rung tabs, 900 px and under) ----
         for w, h in ((820, 1180), (390, 844)):

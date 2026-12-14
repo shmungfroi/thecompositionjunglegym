@@ -1675,6 +1675,22 @@ details:not([open])>summary.lvch{margin-bottom:0}
  #picker .qgroups{display:block}
  #picker .invs{display:flex;flex-wrap:wrap}
 }
+/* 0.55: level tabs for the chord type (desktop); the banded list stays for the sheet and small screens */
+#qualTabs{display:none}
+@media (min-width:1100px){
+ #room-seed #picker #qualList{display:none}
+ #room-seed #picker #qualTabs{display:block;--qrow:34px}
+ .lvtabs{display:flex;gap:6px;margin:2px 0 10px}
+ .lvtab{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 2px 6px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--muted);cursor:pointer;font:400 10.5px/1.15 Outfit,sans-serif;letter-spacing:.02em}
+ .lvtab .lvt{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .lvtab:hover{border-color:var(--gold);color:var(--ivory)}
+ .lvtab.on{border-color:var(--gold);background:rgba(201,162,74,.12);color:var(--goldhi)}
+ .lvtabcap{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 8px;font-size:13px;color:var(--ivory)}
+ .lvtabcap span{font-size:12px;color:var(--muted)}
+ #room-seed .tiles{flex-wrap:nowrap;gap:8px}#room-seed .tiles .tile{flex:0 1 64px;min-width:0}   /* the seed keeps one height: 7-note chords stay on one row */
+ .lvtablist{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:var(--qrow);gap:4px 10px;align-content:start}
+ .lvtablist .lvrow{min-height:var(--qrow);height:var(--qrow);padding:0 10px;align-items:center}
+}
 @media (min-width:1100px) and (max-width:1279px){#room-seed>.seedtop,#room-seed>.seedlow{grid-template-columns:minmax(0,1fr)}}
 /* 0.50 Fable M2: in the side panel only the chord-type list scrolls; Root stays pinned above it, Inversion below it */
 @media (min-width:1100px){
@@ -2224,7 +2240,7 @@ details:not([open])>summary.lvch{margin-bottom:0}
  </section>
 </section>
 </main>
-<footer>Composition Jungle Gym · 0.54 · no accounts, no tracking · a sister to <i>The Garden of Earthly Sounds</i> · suggestions and corrections: shmungfroi@gmail.com
+<footer>Composition Jungle Gym · 0.55 · no accounts, no tracking · a sister to <i>The Garden of Earthly Sounds</i> · suggestions and corrections: shmungfroi@gmail.com
  <details class="sylpanel" id="credits"><summary>Credits</summary>
   <p class="note"><b>Scores (Analysis room).</b><br>
   Bach chorales: Copyright (C) 2009 Craig Stuart Sapp, <a href="https://github.com/craigsapp/bach-370-chorales" target="_blank" rel="noopener">github.com/craigsapp/bach-370-chorales</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.<br>
@@ -2781,7 +2797,7 @@ function render(){
  $('notes').textContent=c.tones.map(t=>pretty(t.name)).join(' · ');
  $('invTxt').textContent=S.inv?`${ORD[S.inv]} inversion: the ${degPretty(c.bass.d)} is in the bass`:'Root position: the root is in the bass';
  $('bassTxt').textContent=pretty(c.bass.name);
- $('desc').textContent=c.q.t;
+ $('desc').textContent=c.q.t;seedFix();
  renderPads(c);if(typeof renderSongs==='function'&&typeof SONGS!=='undefined')renderSongs();renderKeys(c);renderInst(c);renderStaff(c);renderClimb(c);
 }
 /* where it lives */
@@ -3094,6 +3110,22 @@ const PADS=[['C'],['C#','Db'],['D'],['D#','Eb'],['E'],['F'],['F#','Gb'],['G'],['
 const QGROUPS=[['Power & triads',['5','','m','dim','aug','sus2','sus4']],['Sixths & sevenths',['7','maj7','m7','m7b5','dim7','6','m6','7sus4']],['Added & extended',['add9','madd9','9','maj9','m9']]];
 const qualItems=()=>Q.filter(q=>q.l<=7&&QSHORT[q.k]!==undefined);
 function qualList(id,fold){return lvBands(id,qualItems(),{fold,later:true,noun:'chord types',label:'Chord type',cls:'pad',asc:true,metClosed:true,on:x=>x.k===S.q,row:x=>{const on=x.k===S.q;return`<button class="lvrow${on?' on':''}" role="option" aria-selected="${on}" data-pq="${x.k}"><b>${pretty(S.root+x.k)}</b><span>${QSHORT[x.k]}</span></button>`}})}
+/* 0.55 (Justin, 14 Dec): desktop chord-type picker = level tabs, one level's chords at a time, any level open (no locking). The list keeps one fixed height so The Seed never resizes. The banded qualList stays for phones, tablets and the sheet. */
+/* 0.55: The Seed keeps one height. On desktop the teaching paragraph reserves room for the longest one at the current width (measured once per width), so choosing another chord never resizes the card or moves anything below. */
+let SEEDW=0;
+function seedFix(){const d=$('desc');if(!d)return;if(innerWidth<1100){d.style.minHeight='';SEEDW=0;return}
+ const w=Math.round(d.getBoundingClientRect().width);if(!w){return}if(w===SEEDW)return;SEEDW=w;
+ const keep=d.textContent;d.style.minHeight='0';let m=0;for(const q of Q){if(q.t===undefined)continue;d.textContent=q.t;m=Math.max(m,d.getBoundingClientRect().height)}
+ d.textContent=keep;d.style.minHeight=Math.ceil(m)+'px'}
+addEventListener('resize',()=>{SEEDW=0;clearTimeout(seedFix.t);seedFix.t=setTimeout(seedFix,120)});
+function qualTabs(){
+ const A=qualItems(),cq=A.find(x=>x.k===S.q)||{l:1},L=S.level;
+ if(S.qtabQ!==S.q){S.qtab=cq.l;S.qtabQ=S.q}
+ const T=Math.min(7,Math.max(1,S.qtab||cq.l)),rows=Math.max(...[1,2,3,4,5,6,7].map(l=>Math.ceil(A.filter(x=>(x.l||1)===l).length/2)));
+ const items=lvSort(A).filter(x=>(x.l||1)===T);
+ return`<div class="lvtabs" role="tablist" aria-label="Chord type: choose a level">${[1,2,3,4,5,6,7].map(l=>`<button class="lvtab${l===T?' on':''}" role="tab" aria-selected="${l===T}" data-qtab="${l}" title="Level ${l} · ${LVN[l]}${l===L?' (your level)':''}"><span class="lvm ${l===L?'now':l>L?'ahead':''}" aria-hidden="true">${l}</span><span class="lvt">${LVN[l]}</span></button>`).join('')}</div>`+
+ `<div class="lvtabcap"><b>Level ${T} · ${LVN[T]}</b><span>${items.length} chord type${items.length===1?'':'s'}${T===L?' · your level':T>L?' · ahead of you':''}</span></div>`+
+ `<div class="lvtablist" role="listbox" aria-label="Chord type, Level ${T}" style="min-height:calc(${rows} * var(--qrow) + ${rows-1} * 4px)">${items.map(x=>{const on=x.k===S.q;return`<button class="lvrow${on?' on':''}" role="option" aria-selected="${on}" data-pq="${x.k}"><b>${pretty(S.root+x.k)}</b><span>${QSHORT[x.k]}</span></button>`}).join('')}</div>`}
 const QSHORT={'5':'power chord','':'major','m':'minor','dim':'diminished','aug':'augmented','sus2':'sus 2nd','sus4':'sus 4th','7':'dominant 7th','maj7':'major 7th','m7':'minor 7th','m7b5':'half-dim 7th','dim7':'dim 7th','6':'major 6th','m6':'minor 6th','7sus4':'7th sus 4th','add9':'added 9th','madd9':'minor add 9','9':'dominant 9th','maj9':'major 9th','m9':'minor 9th','7b9':'7th ♭9','7#9':'7th ♯9','7#5':'7th ♯5','7b5':'7th ♭5','13':'13th','9sus4':'9th sus 4th','9#11':'9th ♯11','7alt':'altered 7th','13b9':'13th ♭9','13#11':'13th ♯11','7#11':'7th ♯11','7b13':'7th ♭13','7b9b13':'7th ♭9 ♭13','7#9#5':'7th ♯9 ♯5'};
 function renderPads(c){
  const rpc=pcOf(S.root);
@@ -3101,7 +3133,7 @@ function renderPads(c){
   `<div class="rk">${p.map(n=>`<button class="${S.root===n?'on':''}" data-pr="${n}">${pretty(n)}</button>`).join('')}</div>`).join('')+
   (PADS.flat().includes(S.root)?'':`<button class="rp on" data-pr="${S.root}">${pretty(S.root)}</button>`);
  const qi=qualItems(),cq=qi.find(x=>x.k===S.q)||{l:1};
- $('qualPads').innerHTML=`<button class="qbtn" id="qualBtn" aria-haspopup="dialog" aria-label="Chord type: ${pretty(S.root+S.q)}, ${QSHORT[S.q]||''}, Level ${cq.l}. Change"><b>${pretty(S.root+S.q)}</b><span class="qn">${QSHORT[S.q]||''}</span><span class="lvm ${LVCH(cq.l)}" aria-hidden="true">${cq.l}</span><svg class="car" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>`+qualList('qualList');
+ $('qualPads').innerHTML=`<button class="qbtn" id="qualBtn" aria-haspopup="dialog" aria-label="Chord type: ${pretty(S.root+S.q)}, ${QSHORT[S.q]||''}, Level ${cq.l}. Change"><b>${pretty(S.root+S.q)}</b><span class="qn">${QSHORT[S.q]||''}</span><span class="lvm ${LVCH(cq.l)}" aria-hidden="true">${cq.l}</span><svg class="car" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>`+qualList('qualList')+`<div id="qualTabs">${qualTabs()}</div>`;
  if(!$('qsheet').hidden)$('qsBody').innerHTML=qualList('qualListS','qualList');
  lvReveal($('qualList'))
  $('invPads').innerHTML=c.tones.slice(0,c.ni).map((t,i)=>`<button class="ip ${i===S.inv?'on':''}" data-pinv="${i}">${i?ORD[i]+' inversion':'Root position'} <span style="opacity:.7">· ${pretty(t.name)} in the bass</span></button>`).join('');
@@ -3114,7 +3146,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('#qualBtn');if(b)
  if(e.target.closest('#qsheet [data-pq]'))$('qsheet').hidden=true});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('qsheet').hidden){$('qsheet').hidden=true;const q=$('qualBtn');if(q)q.focus()}});
 document.addEventListener('click',e=>{const pm=e.target.closest('[data-pm]');if(pm){S.pmode=pm.dataset.pm;LS.set('cjg_pmode',S.pmode);renderInst(chord());const x=instMidis(chord());play(x.m,x.gap,x.k);return}});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-pr],[data-pq],[data-pinv]');if(!t)return;
+document.addEventListener('click',e=>{const tb=e.target.closest('[data-qtab]');if(tb){S.qtab=+tb.dataset.qtab;const q=$('qualTabs');if(q){q.innerHTML=qualTabs();const n=q.querySelector('.lvtab.on');if(n)n.focus({preventScroll:true})}return}
+ const t=e.target.closest('[data-pr],[data-pq],[data-pinv]');if(!t)return;
  if(t.dataset.pr)S.root=t.dataset.pr;if(t.dataset.pq!==undefined){S.q=t.dataset.pq;S.inv=0}if(t.dataset.pinv!==undefined)S.inv=+t.dataset.pinv;
  S.vi=0;const fq=t.dataset.pq!==undefined&&!!t.closest('#qsheet');render();if(fq){const q=$('qualBtn');if(q)q.focus()}play(voicing(chord()).map(x=>x.midi));logIt('looked at '+pretty(chord().sym))});
 /* journal + process log */
