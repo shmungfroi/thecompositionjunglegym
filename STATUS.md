@@ -25,6 +25,14 @@ Last updated: 2026-12-14 (0.55: chord-type level tabs)
 2. **Batch 1:** Levels 1–2 content (correction register 0.50).
 3. **Batches 2–4:** Levels 3–4, 5–6, 7.
 
+## 0.56 (14 Dec 2026): the song row, lower panel order, tab labels (branch `056-songs-and-order`, not on `main`)
+
+- Hear it in a song now runs full width under On your instrument, its examples side by side (no more tall empty column). Below it: On the stave | Where it lives, then Climb further. Phones and tablets keep the stacked order.
+- Empty state: "No confirmed example of the ... yet", no gap.
+- Five new SONGS entries from `claude/cjg/CJG_Chord_Songs_Research_14Dec.md`: 7#9 Purple Haze (E7#9, three sources); 7b9 Stella by Starlight (A7b9, bar 2); 7#5 Stella by Starlight (G7#5, start of the bridge); 7b5 and 7#11 Take the A Train (D7b5 / D7#11, bars 3-4). Not added (weak or single source, left as "no confirmed example"): 7alt, 9#11, 13b9; not found: 13, 9sus4, 13#11, 7b13, 7b9b13, 7#9#5. The new entries have NOT had the independent check (R015 is deferred to Justin's relay).
+- Level tab labels fit at 1100 px ("Intermediate" no longer cut off).
+- Fixed a 0.53 wording slip: the 13b9 description said "half-whole diminished scale" with no UK name beside it (terms_test caught it); now "semitone-tone diminished scale".
+
 ## 0.55 (14 Dec 2026): chord-type level tabs; The Seed keeps one size
 
 - Desktop (1100 px and wider): the chord-type picker is a row of seven level tabs (1 to 7, your level marked, later levels dashed but open: nothing is locked) and, under it, that level's chords in two columns. It opens on the selected chord's level and follows the chord when it changes (search, climbs, links). The banded list (`qualList`, with Earlier levels / Ahead of you) is unchanged and still used by phones, tablets and the sheet; on desktop it stays in the page but hidden. (`qualTabs()`, S.qtab / S.qtabQ.)
