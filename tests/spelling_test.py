@@ -288,7 +288,7 @@ KEYS_JS = r"""()=>{S.level=6;ROOM='keys';KS.tab='scales';renderKeysRoom();
  window.drawLine=dl;
  KS.tab='intervals';renderKeysRoom();const iv=[];
  for(const start of PADS.flat())for(const x of IVS)for(const dir of ['up','down']){KS.iv={start,k:x.k,dir};let err=null;try{renderIntervals();__scan(document.body,`intervals ${start} ${x.k} ${dir}`)}catch(e){err=String(e).slice(0,160)}
-  iv.push({err,start,k:x.k,dir,name:$('ivName').textContent,sub:$('ivSub').textContent,dd:[...document.querySelectorAll('#ivFacts dd')].map(e=>e.textContent),
+  iv.push({err,start,k:x.k,dir,name:$('ivName').textContent,sub:$('ivSub').textContent,dd:(F=>[document.querySelector('#ivWhyBody .ivsteps li p').textContent,F('semis'),$('ivName').textContent,F('solfa'),F('inv')])(k=>document.querySelector('#ivFacts [data-f="'+k+'"]').textContent),
    kb:[...document.querySelectorAll('#ivKb .lit')].map(e=>+e.dataset.m),resp:$('ivStaff').dataset.resp||'',svg:!!$('ivStaff').querySelector('svg')})}
  return{tonics:T,scales:out,circle,iv,levels:SCALES.map(s=>[s.k,s.l]),ivlev:IVS.map(x=>[x.k,x.l])}}"""
 
@@ -602,7 +602,8 @@ def check_keys(D):
         else:
             ok('I', 'semitone counts')
         gnum = iv.generic.undirected
-        if not num.startswith(str(gnum)) or f"from {a.step} to {b.step}" not in num:
+        # 0.57 step 2: the number is taught in step 1 of the fold-out ("Count the letter names up from C to F♯ ... That is 4 letters")
+        if f"That is {gnum} letters" not in num or f"from {pretty(a.name)} to {pretty(b.name)}" not in num:
             fail('I', f"{where}: number text '{num}'")
         if not qual.startswith(IVQ[r['k'][0]]):   # 0.57: P8 reads 'perfect'
             fail('I', f"{where}: quality text '{qual}'")

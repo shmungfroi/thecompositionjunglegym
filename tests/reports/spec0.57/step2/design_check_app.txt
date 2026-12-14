@@ -1,0 +1,36 @@
+Shmungfroi design check · index.html · composition
+| Result | Check | Detail |
+|---|---|---|
+| WARN | Shared layer version marker | no "shmungfroi-design x.y" marker: shared layer not copied in yet |
+| PASS | Poiret One (display) + Outfit (text) | both present |
+| PASS | No monospace type | none |
+| PASS | Only family fonts | only family fonts (+ notation fonts if any) |
+| WARN | Notation fonts used | eb garamond, georgia: allowed for scores only (see tokens.md); confirm they are not used for UI text |
+| FAIL | No retired colours | #d15e5d ×16: off-family dominant (use #d0574b / #a8352b); #9dc995 ×13: off-family tonic (use #8fbf6a / #4a7434); #c8473b ×1: old dominant (retired 27 Nov; use #d0574b / #a8352b) |
+| WARN | Colours outside the family | 45 distinct (top: #0e0c08×45, #c9b98f×24, #e0604f×16, #7fb3c8×11, #3a3226×8, #0d0b07×7, #14110c×5, #b1729d×4, #1a160f×3, #2a241a×3, #4a4130×3, #14110b×3). Illustration colours are fine if marked sf-allow; UI colours should be tokens. |
+| WARN | Gradients kept rare | 31 gradient(s) |
+| PASS | No browser pop-ups (alert/confirm/prompt) | none |
+| PASS | Number-diamond trace | present |
+| WARN | Light and dark via light-dark() tokens | no light-dark() pairs found (dark-only or another method) |
+| WARN | Light / Dark / Auto override (data-theme) | no data-theme override found |
+| WARN | Token names differ from the family | :root: --ink is #0b0906 on card #12100b, so "ink" means something else here; map tokens in the audit |
+| PASS | Contrast muted on card · :root | #9c927c on #12100b = 6.17:1 (needs 4.5) |
+| PASS | Contrast goldhi on card · :root | #f0d48a on #12100b = 13.12:1 (needs 3.0) |
+| WARN | Buttons at least 44 px tall | min-height 32px |
+| WARN | Text 12 px or larger | sizes below 12 px: 9.5, 10, 10.5, 11 |
+| PASS | Reduced-motion rule | present |
+| PASS | Print rules | present |
+| PASS | Visible keyboard focus | present |
+| WARN | Brand line "a Shmungfroi instrument" | missing |
+| FAIL | Page title uses the approved name | "Composition Jungle Gym · Seed Bank" |
+| WARN | Old names in visible text or code | jungle gym (storage keys may keep old names on purpose) |
+| PASS | No localStorage.clear() | none |
+| WARN | Function colours kept for harmony | function colour on interface state: #climbDetail .bar em.d5; meldesk.done .el-sysmap button i span.ok; eldesk.done .el-sysmap button i span.bad; ull;return`<div class="bar" style="--c:$; nv);return`<div class="bar" style="--c:$ |
+| PASS | Button text colour set | yes |
+| PASS | Viewport meta tag | present |
+| PASS | Page language set (lang) | present |
+| PASS | Approved names in headings | ok |
+| WARN | No shouting capitals typed into text | e.g. COMPOSITION; JUNGLE GYM; for Chopin. Verovio (LGPL) is  |
+| WARN | AI-look tells | all-caps letter-spaced labels; glassy blur panels |
+
+15 PASS · 2 FAIL · 14 WARN

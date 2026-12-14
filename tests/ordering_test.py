@@ -20,7 +20,8 @@ from playwright.async_api import async_playwright
 LISTS = [
     ('qualList', "location.hash='seed';room('seed')", "qualItems().map(x=>({id:x.k,l:x.l||1,stp:x.stp||0}))"),
     ('ksList', "KS.tab='scales';location.hash='keys';room('keys');renderKeysRoom()", "SCALES.map(x=>({id:x.k,l:x.l||1,stp:x.stp||0}))"),
-    ('ivList', "KS.tab='intervals';location.hash='keys';room('keys');renderKeysRoom()", "IVS.map(x=>({id:x.k,l:x.l||1,stp:x.stp||0}))"),
+    # 0.57 (L144): the interval picker is no longer banded. It is one row in size order with a small numeral for later levels;
+    # tests/interval_ui_test.py checks that order and the numerals.
     ('vlList', "location.hash='voice';room('voice')", "Object.entries(VTYPES).map(([k,v])=>({id:k,l:v.l||1,stp:v.stp||0}))"),
     ('c3List', "location.hash='climbs/3'", "CADS.filter(c=>c[CL.key.mode]).map(x=>({id:x.k,l:x.l||1,stp:x.stp||0}))"),
     ('c4List', "location.hash='climbs/4'", "C4EX.map(x=>({id:x.k,l:x.l||1,stp:x.stp||0}))"),
