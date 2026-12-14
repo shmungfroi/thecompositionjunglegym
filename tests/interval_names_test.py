@@ -88,7 +88,9 @@ async def main():
                     ck(isinstance(a.get('reason'), str) and len(a['reason']) > 20, f"e: rare {k}/{a['k']} has no reason")
                 c = m21p.Pitch('C4').transpose(m21q(a['k']))
                 dbl = abs(c.alter) >= 2
-                ck(dbl == (a['how'] == 'rare'), f"e: {k}/{a['k']} from C gives {c.name}: 'rare' must mean a double accidental from C (L142)")
+                ck((not dbl) <= (a['how'] != 'rare'), f"e: {k}/{a['k']} from C gives {c.name}: 'rare' needs a double accidental from C")
+                if a['k'] == 'd7':
+                    ck(a['how'] == 'common', 'e: d7 is everyday (G sharp up to F in the diminished 7th chord), so common, not rare (14 Dec ruling)')
                 ck(a['k'] not in CODES, f"e: alternative {a['k']} is also a row")
 
         # d: every alternative from every pad, up and down, against music21

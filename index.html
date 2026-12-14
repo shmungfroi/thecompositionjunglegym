@@ -4125,7 +4125,7 @@ const IVS=[
    IVALT: the ONE source for the other spellings of each of the 12 sounds (L142, IV7). Used by the Intervals tab and the Gym feedback now,
    by ladders and climbs later (OQ-IV1). Each alternative: k, n (name), num (letter distance), s (semitones, same as its sound),
    how: 'common' (you meet it in everyday pieces and chords) | 'uncommon' (needs one sharp or flat from a natural note; specific spots) |
-   'rare' (from a natural note such as C it needs a double sharp or double flat; L142's list: d3, d6, AA4, d7), when (one plain sentence),
+   'rare' (needs a double sharp or double flat from a natural note such as C, AND is seldom met in music: d3, d6, AA4; d7 needs a double flat from C but is everyday from G♯ in the diminished 7th chord, so it is 'common'; the UI shows a double-accidental caution only when ivAlt().dbl is true for the chosen start note), when (one plain sentence),
    reason (rare ones only: why rare and which accidental it needs). Every pair verified with music21 (tests/interval_names_test.py).
    Wording paraphrased, not copied, from (read 14 Dec 2026; full list and line-by-line mapping in tests/reports/spec0.57/IVALT_SOURCES.md):
    [W-IV] Wikipedia "Interval (music)"; [W-EH] "Enharmonic equivalence"; [W-A2] "Augmented second"; [W-TT] "Tritone"; [W-ST] "Semitone";
@@ -4146,7 +4146,7 @@ const IVALT={
   {k:'AA4',n:'doubly augmented 4th',num:4,s:7,how:'rare',when:'A 4th stretched by two extra semitones, such as C up to F double sharp: a spelling you will almost never see.',
   reason:IVRARE('a double sharp (F double sharp)','doubly augmented intervals turn up only in very chromatic music.')}],
  m6:[{k:'A5',n:'augmented 5th',num:5,s:8,how:'common',when:'The outer notes of an augmented chord, such as C up to G♯ in C–E–G♯, where the top note of a major chord has been raised a semitone.'}],
- M6:[{k:'d7',n:'diminished 7th',num:7,s:9,how:'rare',when:'The outer notes of a diminished 7th chord, such as G♯ up to F (in A minor); from a sharp note like G♯ no double accidental is needed.',
+ M6:[{k:'d7',n:'diminished 7th',num:7,s:9,how:'common',when:'The outer notes of a diminished 7th chord, such as G♯ up to F (in A minor); from a sharp note like G♯ no double accidental is needed.',
   reason:IVRARE('a double flat (B double flat)','from C this spelling turns up only in very chromatic passages; from a sharp note such as G♯ (G♯ up to F) it is the everyday sound of the diminished 7th chord.')}],
  m7:[{k:'A6',n:'augmented 6th',num:6,s:10,how:'common',when:'The two outer notes of an augmented 6th chord, such as A♭ up to F♯, which pull apart by a semitone each to land on an octave.'}],
  M7:[{k:'d8',n:'diminished octave',num:8,s:11,how:'uncommon',when:'Written when the same letter comes back with a different sharp or flat, such as C♯ up to the C above.'}],
