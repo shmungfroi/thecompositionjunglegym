@@ -1,5 +1,5 @@
 # Correction register 0.57: one name per interval (draft for approval, 14 Dec 2026)
-Evidence is from `index.html` on `main` (0.55). Line numbers are for that file. Status: Drafted.
+Evidence is from `index.html` on `main` (0.55). Line numbers are for that file. Status: **APPROVED by Justin 14 Dec 2026 21:52** ("approved", then "yes approve all"). Amendment (L143): item D of IV5 is an ordered trail, see below.
 
 | ID | Finding (evidence) | Rule or standard broken | Proposed change | Impact | Regression test | Pri | Status |
 |---|---|---|---|---|---|---|---|
@@ -23,3 +23,10 @@ Evidence is from `index.html` on `main` (0.55). Line numbers are for that file. 
 
 ## Order
 Register approved -> Fable mock-up approved -> build (Opus: `IVALT` engine and tests; Fable: explainer UI, copy, lean pass) -> merge -> one independent check -> suites -> publish only on Justin's say-so.
+
+## Amendment L143 (approved 14 Dec 21:52): theory is a path, not a prerequisite
+Students arrive through music they love and the instrument in their hands (e.g. learn a riff, find it relates to a chord, look up chords on a tab site, then become curious about intervals, enharmonic spelling, key signatures, the circle of fifths and notation). So:
+- The explainer assumes nothing: steps 1-3 use only note names and the keyboard, never "key" or "circle of fifths".
+- D is an ordered trail, closed by default, each step linking to the room that teaches it, each introduced in plain words only when it first matters: the interval inside a chord you know (Chord Lab) -> why one sound has two names (enharmonics) -> key signatures -> the circle of fifths -> reading it all in notation.
+- Standing principle for ladders, climbs and the other labs: start from music they know; theory is the next step on the path.
+- Any real song used as an in-app example needs two sources or one authoritative source (L05); check tuning (e.g. a recording tuned down a semitone) before stating keys or notes.
