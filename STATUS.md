@@ -25,6 +25,11 @@ Last updated: 2026-12-14 (0.55: chord-type level tabs)
 2. **Batch 1:** Levels 1–2 content (correction register 0.50).
 3. **Batches 2–4:** Levels 3–4, 5–6, 7.
 
+## 0.57 (14 Dec 2026, in progress): one name per interval (branch `057-interval-names`, not on `main`)
+
+- Spec approved 14 Dec: `tests/reports/spec0.57/INTERVAL_NAMES_SPEC.md` (decision L141). Next: explainer presentation choice from Justin, then correction register, build, independent check.
+- Open, return at ladders and climbs: OQ-IV1 (ladder rung 5 and climb 13 still use the old names).
+
 ## 0.56 (14 Dec 2026): the song row, lower panel order, tab labels (branch `056-songs-and-order`, not on `main`)
 
 - Hear it in a song now runs full width under On your instrument, its examples side by side (no more tall empty column). Below it: On the stave | Where it lives, then Climb further. Phones and tablets keep the stacked order.
