@@ -4424,9 +4424,9 @@ function ivQualWhy(x){const o=ivOrd(x.num),s=x.s;
  if(x.num in IVPREF){const p=IVPREF[x.num],ref=IVEXPL.refP(o,p);return s===p?IVEXPL.isP(o,p):s>p?IVEXPL.more(ref,o,s,s-p):IVEXPL.fewer(ref,o,s)}
  const M=IVMAJ[x.num];if(s===M||s===M-1)return IVEXPL.isMm(o,M,s);
  return s>M?IVEXPL.more(`A major ${o} has ${M} semitones`,o,s,s-M):IVEXPL.fewer(`A minor ${o} has ${M-1} semitones`,o,s)}
-/* ivResolve(a,b,c): where the six-semitone sound usually goes next (fix C3). a = start, b = the augmented 4th's other note, c = the diminished
-   5th's other note. Augmented 4th: the lower note falls a semitone and the upper rises one (opens out to a 6th). Diminished 5th: the lower
-   rises a semitone and the upper falls one (closes in to a 3rd). Each move is to the next letter. -> {a1,b1 (A4 pair), a2,c1 (d5 pair)} */
+/* ivResolve(a,b,c): where the six-semitone sound usually goes next (fix C3). a = start, b = the A4 spelling's other note, c = the other
+   note of the five-letter spelling. A4: the lower note falls a semitone and the upper rises one (opens out to a 6th). The five-letter
+   spelling: the lower rises a semitone and the upper falls one (closes in to a 3rd). Each move is to the next letter. -> {a1,b1, a2,c1} */
 function ivResolve(a,b,c){const mv=(n,d)=>spell(n.li+d,n.midi+d),up=b.midi>a.midi;
  return{a1:mv(a,up?-1:1),b1:mv(b,up?1:-1),a2:mv(a,c.midi>a.midi?1:-1),c1:mv(c,c.midi>a.midi?-1:1)}}
 /* ivSpellInfo(iv,start,dir): the data for the explainer's three steps, from the chosen start note (note names and keyboard only).

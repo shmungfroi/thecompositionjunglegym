@@ -63,3 +63,23 @@ L142 lists d7 among the rare spellings, and the build follows it (`how:'rare'`, 
 diminished 7th is not rare in music: G♯ up to F in A minor (the diminished 7th chord) needs no double accidental (W-D7). The `when` and
 `reason` lines say this plainly, and `ivAlt()` returns `dbl:false` from G♯, so the UI can show the rare reason only when a double
 accidental is really needed. Recommendation: rate d7 'common' (or show the rare label only when `dbl` is true). Justin's call.
+
+## Fix pass after IC_057 (15 Dec 2026, self-check)
+No new sources were fetched. Every changed line was re-worded from the sources above and checked with music21 and my own knowledge
+(tests/interval_names_test.py checks m, n, o). The table above describes the 14 Dec wording; where it differs, this table wins.
+
+| Entry | New wording (paraphrase) | Sources | Status |
+|---|---|---|---|
+| IVRARE | double sign moves a note two semitones; "music almost never needs one" (was "a key signature almost never contains one"); names the start note and the doubled note actually drawn (S1) | W-TK, MMT | sourced |
+| every IVALT `when` (S5) | one plain lead line: "a 3rd squeezed down to two semitones, such as C♯ up to E♭" etc. | W-IV (number from letters, quality from semitones) + each entry's own source | sourced; sizes checked with music21 |
+| every IVALT `ctx` (S5) | the scale or chord context moved here from the old `when`, unchanged in substance | as the old `when` rows above | sourced |
+| M2 / d3 `ctx` (C5) | "most often met when the notes of an augmented 6th chord are turned upside down" (was "mainly inside augmented 6th chords") | W-D3, W-A6 (d3 is the inversion of A6) | sourced |
+| m3 / A2 `ctx` (S6) | "tense, stretched sound" (was "strained, exotic") | W-A2 | wording is my own; "exotic" removed |
+| A4 / d5 `when` (S4) | the name follows the letters; composers choose the spelling that shows where the notes go next; F♯ rises to G, G♭ falls to F | W-TT, W-EH | sourced |
+| P5 / d6 `ctx` (C5) | "met only in very chromatic writing" (was "forced apart") | W-D6, W-IV | sourced |
+| M6 / d7 | the rare `reason` was deleted (d7 is 'common'; the neutral double-sign line covers its double flat, S2) | n/a | removed |
+| IVEXPL dblFlat / dblSharp (S2) | a double flat lowers a note two semitones; a double sharp raises it two | MMT | sourced |
+| IVEXPL step 2 (M1) | reference sizes: unison 0, 4th 5, 5th 7, octave 12 (perfect); 2nd 2/1, 3rd 4/3, 6th 9/8, 7th 11/10 (major/minor); one more = augmented ("stretched"), one fewer = diminished ("squeezed"), two more = doubly augmented | W-IV | sourced; every count from music21 |
+| IVEXPL a4move (C3) | from the notes shown: the A4 spelling's notes move apart a semitone each to a 6th; the d5 spelling's notes move together to a 3rd | W-TT | sourced; each move and result checked with music21 for every start pad |
+| IVEXPL nick (C2) | "three whole tones (six semitones)" | W-TT | sourced |
+| IVEXPL unavailable (C4) | "would need three sharps or flats on one note" | n/a (engine fact) | checked with music21 |

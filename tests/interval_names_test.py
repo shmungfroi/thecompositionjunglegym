@@ -15,8 +15,19 @@ One name per interval in the Keys room's Intervals & Aural Gym tab (L141-L144):
  i. the Intervals tab loads with no page or console errors at every level 1-7; the picker renders; an empty New band carries its note
  j. ivInv and ivSpellInfo: A4 inverts to d5 (a name object); the three explainer steps never say key, key signature or circle,
     and never say tritone (the nickname lives in IVEXPL.nick only)
+ m. (fix M1) step 2 says WHY the quality is what it is, for every start pad x sound x direction, for this page's spelling and each
+    written alternative: it gives the reference size for that number (unison 0, 4th 5, 5th 7, octave 12; 2nd/3rd/6th/7th major and
+    minor sizes, all taken from music21), says one more (stretched, augmented) / one fewer (squeezed, diminished) / two more (doubly
+    augmented) correctly, and the quality word matches music21's name of that spelling
+ n. (fix C3) step 3 for the six-semitone sound names where the notes usually go, built from the notes shown: music21 checks that each
+    note moves one semitone to the next letter, the augmented 4th opens out to a 6th and the five-letter spelling closes in to a 3rd
+ o. (fix S5) every IVALT lead line ('when') is one short sentence with no scale, chord or key words; 'ctx' (optional) is one sentence;
+    no 'exotic'; no 'key signature' anywhere in IVALT; d7 has no rare reason (fix S2)
+ p. (fix C13) the wording of the explainer data (IVALT-BEGIN ... IVALT-END: IVRARE, IVALT, IVEXPL, IVTRAIL) is pinned by a SHA-256 hash.
+    Any change to that text fails here until it has been reviewed (theory checked, register or decision log updated). To update after a
+    reviewed change: run this suite, copy the 'now' hash from the failure message into IVALT_HASH below, and say so in the commit message.
 """
-import sys, asyncio, json, re, pathlib
+import sys, asyncio, json, re, pathlib, hashlib
 REPO = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '.').resolve()
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'harness'))
 import cjg
@@ -27,6 +38,8 @@ CODES = ['m2', 'M2', 'm3', 'M3', 'P4', 'A4', 'P5', 'm6', 'M6', 'm7', 'M7', 'P8']
 NAME_RE = re.compile(r'^(perfect|major|minor|augmented|diminished) (2nd|3rd|4th|5th|6th|7th|octave)$')
 TRAIL_IDS = ['chord', 'enharmonic', 'keysig', 'circle', 'notation']
 FAILS, N = [], [0]
+# p (fix C13): the reviewed wording of the explainer data block. Update ONLY after the new wording has been reviewed (see p above).
+IVALT_HASH = 'cf67e81261fb6846ef7bd6a434e353e11224f9c5930c81ce699008ce3df46a25'
 
 
 def ck(c, m):
@@ -84,6 +97,10 @@ async def main():
             for a in A:
                 ck(a['how'] in ('common', 'uncommon', 'rare'), f"e: {k}/{a['k']} how '{a['how']}'")
                 ck(isinstance(a.get('when'), str) and len(a['when']) > 20 and a['when'].count('. ') == 0, f"e: {k}/{a['k']} when must be one sentence")
+                # o (fix S5): a plain lead line; the scale/chord context goes in the quieter ctx sentence
+                ck(len(a['when']) <= 110 and not re.search(r'scale|chord|key|circle|\bin [A-G][♯♭]? (?:major|minor)', a['when'], re.I), f"o: {k}/{a['k']} lead line is long or uses scale/chord/key words: {a['when']}")
+                ck(a.get('ctx') is None or (isinstance(a['ctx'], str) and a['ctx'].count('. ') == 0 and a['ctx'].endswith('.')), f"o: {k}/{a['k']} ctx must be one sentence")
+                ck(not re.search(r'exotic|key signature', json.dumps(a, ensure_ascii=False), re.I), f"o: {k}/{a['k']} says exotic or key signature")
                 if a['how'] == 'rare':
                     ck(isinstance(a.get('reason'), str) and len(a['reason']) > 20, f"e: rare {k}/{a['k']} has no reason")
                 c = m21p.Pitch('C4').transpose(m21q(a['k']))
@@ -91,6 +108,7 @@ async def main():
                 ck((not dbl) <= (a['how'] != 'rare'), f"e: {k}/{a['k']} from C gives {c.name}: 'rare' needs a double accidental from C")
                 if a['k'] == 'd7':
                     ck(a['how'] == 'common', 'e: d7 is everyday (G sharp up to F in the diminished 7th chord), so common, not rare (14 Dec ruling)')
+                    ck('reason' not in a, 'o: d7 keeps a dead rare reason (fix S2: deleted, the neutral double-sign line covers it)')
                 ck(a['k'] not in CODES, f"e: alternative {a['k']} is also a row")
 
         # d: every alternative from every pad, up and down, against music21
@@ -107,7 +125,7 @@ async def main():
             triple = abs(want.alter) >= 3
             if triple:
                 nun += 1
-                ck(r['un'] is True and r['notes'] is None and r['reason'] and 'three or more sharps or flats' in r['reason'] and r['reason'].startswith('from '),
+                ck(r['un'] is True and r['notes'] is None and r['reason'] and 'three sharps or flats on one note' in r['reason'] and r['reason'].startswith('from '),
                    f"d: {where}: needs {want.name}, must be unavailable with the reason; got {r}")
                 continue
             ck(r['un'] is False and r['notes'], f"d: {where}: marked unavailable but music21 spells {want.name}")
@@ -131,6 +149,74 @@ async def main():
             ck(len(r['letters']) == m21int.Interval(r['k']).generic.undirected, f"j: {where}: letters {r['letters']}")
             ck(r['keys'] == r['semis'] + 1, f"j: {where}: {r['keys']} keys for {r['semis']} semitones")
             ck((r['nick'] is not None) == (r['k'] == 'A4'), f"j: {where}: nickname only on A4")
+
+        # m (fix M1): step 2 explains the quality for the page's spelling and every written alternative
+        PREF = {n: m21int.Interval('P' + str(n)).semitones for n in (1, 4, 5, 8)}
+        MAJ = {n: m21int.Interval('M' + str(n)).semitones for n in (2, 3, 6, 7)}
+        ORD = {1: 'unison', 2: '2nd', 3: '3rd', 4: '4th', 5: '5th', 6: '6th', 7: '7th', 8: 'octave'}
+        Q = await pg.evaluate("""()=>{const o=[];for(const st of PADS.flat())for(const iv of IVS)for(const dir of ['up','down','harm']){const I=ivSpellInfo(iv,st,dir);
+           o.push({st,k:iv.k,dir,t2:I.steps[1].text,sp:[{k:iv.k,num:iv.num,s:iv.s},...I.alts.filter(x=>!x.unavailable).map(x=>({k:x.k,num:x.num,s:x.s}))]})}return o}""")
+        nq = 0
+        for r in Q:
+            where = f"{r['st']} {r['k']} {r['dir']}"
+            segs = r['t2'].split(' Written ')
+            ck(len(segs) == len(r['sp']), f"m: {where}: step 2 has {len(segs)} parts for {len(r['sp'])} spellings: {r['t2'][:200]}")
+            for seg, x in zip(segs, r['sp']):
+                iv = m21int.Interval(x['k']); n, s, o = x['num'], x['s'], ORD[x['num']]
+                ck(iv.semitones == s and iv.generic.undirected == n, f"m: {where}: {x['k']} data vs music21")
+                q = x['k'].rstrip('0123456789')
+                if n in PREF:
+                    p = PREF[n]
+                    ck(f"normally {p} semitones" in seg or (n == 1 and 'normally the same note, 0 semitones' in seg), f"m: {where}: {x['k']} step 2 lacks the reference size {p}: {seg}")
+                    want = {0: 'called perfect', 1: 'one more: a stretched ' + o + ', called augmented', 2: 'two more: a ' + o + ' stretched twice, called doubly augmented',
+                            -1: 'one fewer: a squeezed ' + o + ', called diminished'}[s - p]
+                else:
+                    M = MAJ[n]
+                    if q in ('M', 'm'):
+                        ck(f"major {o} has {M} semitones" in seg and f"minor {o} has {M - 1}" in seg, f"m: {where}: {x['k']} step 2 lacks the major/minor sizes {M}/{M - 1}: {seg}")
+                        want = f"so {s} makes it {'major' if q == 'M' else 'minor'}"
+                    elif q == 'A':
+                        ck(f"major {o} has {M} semitones" in seg, f"m: {where}: {x['k']} step 2 lacks the major size {M}: {seg}")
+                        want = f"so {s} is one more: a stretched {o}, called augmented"
+                    else:
+                        ck(f"minor {o} has {M - 1} semitones" in seg, f"m: {where}: {x['k']} step 2 lacks the minor size {M - 1}: {seg}")
+                        want = f"so {s} is one fewer: a squeezed {o}, called diminished"
+                ck(want in seg, f"m: {where}: {x['k']} step 2 should say '{want}': {seg}")
+                qual = iv.niceName.rsplit(' ', 1)[0].lower().replace('-', ' ')
+                ck(qual in seg.lower(), f"m: {where}: {x['k']} quality word '{qual}' (music21) missing: {seg}")
+                if n in PREF and s != PREF[n] or n not in PREF and q in ('A', 'd', 'AA'):
+                    ck(not ('augmented' in seg and 'diminished' in seg), f"m: {where}: {x['k']} says both augmented and diminished: {seg}")
+                nq += 1
+        ck(nq > 17 * 12 * 3, f"m: only {nq} spellings checked")
+        # also a fixed sample, worded exactly (the step-2 text from C for A4, as approved in the mock-up)
+        A4 = [r for r in Q if r['st'] == 'C' and r['k'] == 'A4' and r['dir'] == 'up'][0]['t2']
+        ck('A 4th is normally 5 semitones (perfect), so 6 is one more' in A4 and 'A 5th is normally 7 semitones (perfect), so 6 is one fewer' in A4, f"m: C A4 step 2: {A4}")
+
+        # n (fix C3): step 3's resolution of the six-semitone sound, from the notes shown
+        RS = await pg.evaluate("""()=>{const iv=IVS.find(x=>x.k==='A4'),o=[];const nn=n=>[n.name,n.oct,n.midi];for(const st of PADS.flat())for(const dir of ['up','down','harm']){const I=ivSpellInfo(iv,st,dir),c=I.alts.find(x=>!x.unavailable);
+           if(!c){o.push({st,dir,none:true,t3:I.steps[2].text});continue}const r=ivResolve(I.a,I.b,c.notes[1]);o.push({st,dir,t3:I.steps[2].text,a:nn(I.a),b:nn(I.b),c:nn(c.notes[1]),a1:nn(r.a1),b1:nn(r.b1),a2:nn(r.a2),c1:nn(r.c1),pr:[r.a1,r.b1,r.a2,r.c1].map(n=>pretty(n.name))})}return o}""")
+        def P(x):
+            pp = m21p.Pitch(m21name(x[0])); pp.octave = x[1]
+            return pp
+        for r in RS:
+            where = f"{r['st']} A4 {r['dir']}"
+            ck(not r.get('none'), f"n: {where}: no written five-letter spelling")
+            if r.get('none'):
+                continue
+            for x0, x1 in ((r['a'], r['a1']), (r['b'], r['b1']), (r['a'], r['a2']), (r['c'], r['c1'])):
+                ck(P(x0).midi == x0[2] and P(x1).midi == x1[2], f"n: {where}: octave bookkeeping {x0} {x1}")
+                mv = m21int.Interval(P(x0), P(x1))
+                ck(mv.name == 'm2' and mv.generic.undirected == 2, f"n: {where}: {x0[0]} to {x1[0]} is {mv.name}, not a semitone to the next letter")
+            o6, i3 = m21int.Interval(P(r['a1']), P(r['b1'])), m21int.Interval(P(r['a2']), P(r['c1']))
+            ck(o6.generic.undirected == 6 and abs(o6.semitones) == 8 and abs(r['b1'][2] - r['a1'][2]) > 6, f"n: {where}: A4 resolves to {o6.name}, expected a 6th, opening out")
+            ck(i3.generic.undirected == 3 and abs(i3.semitones) == 4 and abs(r['c1'][2] - r['a2'][2]) < 6, f"n: {where}: d5 resolves to {i3.name}, expected a 3rd, closing in")
+            ck(all(x in r['t3'] for x in r['pr']) and 'opening out to a 6th' in r['t3'] and 'closing in to a 3rd' in r['t3'], f"n: {where}: step 3 text {r['t3']}")
+
+        # p (fix C13): the explainer wording is pinned
+        src = (REPO / 'index.html').read_text()
+        blk = src[src.index('/* IVALT-BEGIN'):src.index('/* IVALT-END */')]
+        now = hashlib.sha256(blk.encode('utf-8')).hexdigest()
+        ck(now == IVALT_HASH, f"p: the explainer wording changed (now {now}, pinned {IVALT_HASH}). Review it, then update IVALT_HASH in this file (see p in the docstring).")
 
         # f
         ck([t['id'] for t in D['trail']] == TRAIL_IDS, f"f: IVTRAIL order {[t['id'] for t in D['trail']]}")
@@ -190,6 +276,8 @@ async def main():
             ck(len(I['chips']) == len(set(I['chips'])), f"c: L{lv} duplicate chips {I['chips']}")
             ck(not any('ritone' in c for c in I['chips']), f"c: L{lv} a chip says Tritone")
             ck(set(I['seen']) <= set(want), f"c: L{lv} the Gym asked {I['seen']}, outside {want}")
+            if I['fb2']:
+                ck(re.search(r'It was an? ', I['fb2']) and not re.search(r'It was a [aeiou]|It was an [^aeiou]', I['fb2']), f"c: L{lv} wrong-answer feedback grammar (fix C10): '{I['fb2']}'")
             for fb in (I['fb'], I['fb2']):
                 names = [x['n'] for x in D['ivs'] if x['n'] in fb]
                 ck(len(names) == 1 or (names == [] and False), f"c: L{lv} feedback should name one interval: '{fb}'")

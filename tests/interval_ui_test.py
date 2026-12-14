@@ -17,6 +17,19 @@ Run: python3 tests/interval_ui_test.py <repo dir>
   j  Gym: 12 unique chips at Level 7, none says Tritone, A4 chip reads A4; one tally in the card head; the Ear Lab's tally keeps its size
   k  no sideways scroll at 390, 768, 1100, 1280, 1440 px
   l  every CSS rule of the 0.57 block starts with #kp-intervals (nothing can leak into another room)
+  Fix pass after IC_057 (each check names its finding):
+  s1 the 'why so rare' line names the start note and the doubled note actually drawn ('From F, this spelling needs A double flat')
+  s2 one quiet neutral line ('A double flat lowers ...' / 'A double sharp raises ...') exactly when a shown spelling that is not
+     'Very rare' uses a double sign, once per strip, with no 'rare' wording; never a dead d7 reason
+  s3 the CSSOM holds the same .search rules as main 0.56 (6, three of them top level, including '.search { min-width: 0px; }')
+  s5 each strip caption shows the IVALT lead line and, when there is one, its quieter ctx line; the A4 caption fits in 4 lines at 1280 px
+  c1 '(US: half steps)' shows once in step 2 (its heading is data-notm)
+  c6 P8: the sub-line says 'C up to the C above' and the strip 'C to the C above'
+  c7 the trace sits at x 24 px, so no numeral is cut at the pane's left edge
+  c8 the picker is ONE tab stop (roving tabindex); split black-key start pads are 44 px tall at 768 and 1024 px
+  c10 Gym feedback: 'It was an augmented 4th', 'Sing a minor 2nd up'
+  c12 the Gym driver is wrapped, so a fault there is a named failure, not a crash
+  c14 phone: the trail numbers sit level with their 44 px link text
 """
 import sys, asyncio, json, re, pathlib
 REPO = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '.').resolve()
@@ -78,13 +91,13 @@ async def main():
         # ---- b
         B = await pg.evaluate("""()=>{const o=[];const orig=window.play;window.play=()=>{};for(const st of PADS.flat())for(const iv of IVS)for(const dir of ['up','down','harm']){let err=null;KS.iv={start:st,k:iv.k,dir};try{renderIntervals()}catch(e){err=String(e)}
           const A=ivAlt(iv,st,dir),box=document.getElementById('ivSame'),figs=[...box.querySelectorAll('figure')];
-          o.push({st,k:iv.k,dir,err,alts:A.map(x=>({k:x.k,n:x.n,un:x.unavailable,dbl:x.dbl,how:x.how,reason:x.reason||'',rr:(x.alt&&x.alt.reason)||'',when:x.when})),
-            figs:figs.map(f=>({n:f.querySelector('b').textContent,sp:f.querySelector('.sp').textContent,tag:(f.querySelector('.tag')||{}).textContent||'',when:f.querySelector('.when').textContent,svg:!!f.querySelector('svg')})),
+          o.push({st,k:iv.k,dir,err,alts:A.map(x=>({k:x.k,n:x.n,un:x.unavailable,dbl:x.dbl,how:x.how,reason:x.reason||'',rr:(x.alt&&x.alt.reason)||'',when:x.when,ctx:(x.alt&&x.alt.ctx)||'',say:x.notes?x.notes.map(ivSay):null,need:x.notes&&x.notes.find(n=>Math.abs(n.acc)===2)?ivSay(x.notes.find(n=>Math.abs(n.acc)===2)):null})),dblLine:(box.querySelector('[data-ivdbl]')||{}).textContent||'',
+            figs:figs.map(f=>({n:f.querySelector('b').textContent,sp:f.querySelector('.sp').textContent,tag:(f.querySelector('.tag')||{}).textContent||'',when:f.querySelector('.when').textContent,ctx:(f.querySelector('.ctx')||{}).textContent||'',svg:!!f.querySelector('svg')})),
             notes:[...box.querySelectorAll('.ivnote')].map(e=>e.textContent),only:!!document.getElementById('ivOnly'),hear:(box.querySelector('[data-ivhear]')||{}).textContent||'',
             scroll:[...document.querySelectorAll('#kp-intervals .staff')].filter(e=>e.scrollWidth>e.clientWidth+1||/scroll/.test(e.textContent)).length,
             start:pretty(st),stave:!!document.querySelector('#ivStaff svg'),lit:document.querySelectorAll('#ivKb .kbw .lit').length})}window.play=orig;return o}""")
         ck(len(B) == 17 * 12 * 3, f'b: {len(B)} states, expected {17 * 12 * 3}')
-        n_un = n_rare = n_only = 0
+        n_un = n_rare = n_only = n_dbl = 0
         for r in B:
             w = f"{r['st']} {r['k']} {r['dir']}"
             ck(r['err'] is None, f"b: {w}: render threw {r['err']}")
@@ -95,12 +108,12 @@ async def main():
             ck(r['lit'] == 2, f"b: {w}: {r['lit']} keys marked on the keyboard")
             ck([f['n'] for f in r['figs'][1:]] == [x['n'] for x in ok], f"b: {w}: strip names {[f['n'] for f in r['figs']]}")
             for f, x in zip(r['figs'][1:], ok):
-                ck(f['when'] == x['when'] or x['when'][:30] in f['when'], f"b: {w}: {x['k']} lacks its 'when' sentence")
+                ck(f['when'] == x['when'] and f['ctx'] == x['ctx'], f"s5: {w}: {x['k']} caption '{f['when']}' / '{f['ctx']}'")
                 rare = x['dbl'] and x['how'] == 'rare'
                 ck((f['tag'] == 'Very rare') == rare, f"b: {w}: {x['k']} tag '{f['tag']}' but dbl={x['dbl']} how={x['how']}")
-                key = x['rr'].split('needs ')[1][:40] if 'needs ' in (x['rr'] or '') else None  # the accidental named in the reason (unique per alternative)
-                shown = bool(key) and any(key in n for n in r['notes'])
-                ck(shown == bool(rare), f"b: {w}: {x['k']} 'why so rare' shown={shown}, expected {rare}")
+                want = f"From {x['say'][0]}, this spelling needs {x['need']}, so {x['rr']}" if x['need'] else None
+                shown = bool(want) and any(want in n for n in r['notes'])
+                ck(shown == bool(rare), f"s1: {w}: {x['k']} 'why so rare' with the drawn notes shown={shown}, expected {rare}: {r['notes']}")
                 if x['k'] == 'd7':
                     ck(f['tag'] == '' and 'rare' not in ' '.join(r['notes']).lower(), f"b: {w}: d7 is labelled rare")
                 ck(f['sp'].startswith(r['start'].replace('𝄪', ' double sharp').replace('𝄫', ' double flat') + ' to '), f"b: {w}: label '{f['sp']}' does not start from {r['start']}")
@@ -108,14 +121,20 @@ async def main():
             for x in un:
                 n_un += 1
                 ck(any(x['reason'] in n for n in r['notes']), f"b: {w}: unavailable {x['k']} lacks the plain line: {r['notes']}")
-                ck('three or more sharps or flats' in x['reason'], f"b: {w}: engine reason '{x['reason']}'")
+                ck('three sharps or flats on one note' in x['reason'], f"b: {w}: engine reason '{x['reason']}' (fix C4)")
             if not ok:
                 n_only += 1
                 ck(r['only'] and r['hear'] == '' and len(r['notes']) == 1, f"b: {w}: no available alternative should give one plain line and no Hear button: {r['notes']}")
             else:
                 ck(not r['only'] and 'they sound the same' in r['hear'], f"b: {w}: Hear button '{r['hear']}'")
                 ck(r['hear'].startswith({1: 'Hear both', 2: 'Hear all three', 3: 'Hear all four'}[len(ok)]), f"b: {w}: Hear button '{r['hear']}' for {len(ok)} alternatives")
-        ck(n_un > 0 and n_rare > 0 and n_only > 0, f'b: branches not exercised: unavailable {n_un}, rare {n_rare}, no alternative {n_only}')
+            # s2: the neutral double-sign line
+            plain = ' '.join(f['sp'] for f in r['figs'] if f['tag'] != 'Very rare')
+            wl = ' '.join(x for x in ('A double flat lowers a note by two semitones.' if 'double flat' in plain else '', 'A double sharp raises a note by two semitones.' if 'double sharp' in plain else '') if x)
+            ck(r['dblLine'] == wl and 'rare' not in r['dblLine'].lower(), f"s2: {w}: double-sign line '{r['dblLine']}', expected '{wl}'")
+            n_dbl += bool(wl)
+            ck(not any('Written from C' in n for n in r['notes']), f"s1: {w}: a reason still says 'Written from C'")
+        ck(n_un > 0 and n_rare > 0 and n_only > 0 and n_dbl > 0, f'b: branches not exercised: unavailable {n_un}, rare {n_rare}, no alternative {n_only}, double line {n_dbl}')
 
         # ---- c
         C = await pg.evaluate("""async()=>{KS.iv={start:'D',k:'P5',dir:'up'};renderIntervals();const calls=[],orig=window.play;window.play=function(m,g){calls.push([m.slice(),g])};
@@ -182,10 +201,11 @@ async def main():
             H[lv] = await pg.evaluate("""(lv)=>{lvlSet(lv);KS.iv={start:'C',k:'M3',dir:'up'};""" + OPEN + """;const c=[...document.querySelectorAll('#ivList .ivc')];
               return{box:document.getElementById('ivList').getAttribute('role'),ks:c.map(e=>e.dataset.kiv),roles:c.map(e=>e.getAttribute('role')),sel:c.filter(e=>e.getAttribute('aria-selected')==='true').map(e=>e.dataset.kiv),
                sup:c.filter(e=>e.querySelector('sup')).map(e=>e.dataset.kiv+':'+e.querySelector('sup').textContent),want:IVS.filter(x=>x.l>lv).map(x=>x.k+':'+x.l),order:IVS.slice().sort((a,b)=>a.s-b.s).map(x=>x.k),
-               hint:document.getElementById('ivHint').textContent,tops:new Set(c.map(e=>Math.round(e.getBoundingClientRect().top))).size,bands:document.querySelectorAll('#kp-intervals .lvband').length}}""", lv)
+               hint:document.getElementById('ivHint').textContent,tab0:c.filter(e=>e.tabIndex===0).map(e=>e.dataset.kiv),tops:new Set(c.map(e=>Math.round(e.getBoundingClientRect().top))).size,bands:document.querySelectorAll('#kp-intervals .lvband').length}}""", lv)
             r = H[lv]
             ck(r['box'] == 'listbox' and r['ks'] == r['order'] and len(r['ks']) == 12, f"h: L{lv} picker order {r['ks']}")
             ck(set(r['roles']) == {'option'} and r['sel'] == ['M3'], f"h: L{lv} roles/selected {r['sel']}")
+            ck(r['tab0'] == ['M3'], f"c8: L{lv} the listbox should be one tab stop on the selected cell: tabindex 0 on {r['tab0']}")
             ck(r['sup'] == r['want'], f"h: L{lv} numerals {r['sup']}, expected {r['want']}")
             ck(('later level' in r['hint']) == bool(r['want']) and r['hint'].startswith('Smallest to largest.'), f"h: L{lv} hint '{r['hint']}'")
             ck(r['tops'] == 1 and r['bands'] == 0, f"h: L{lv} the 12 cells should sit on one row with no level bands (rows {r['tops']}, bands {r['bands']})")
@@ -194,13 +214,17 @@ async def main():
         for key in ('ArrowRight', 'ArrowRight', 'ArrowLeft', 'End', 'Home', 'ArrowLeft', 'ArrowDown'):
             await pg.keyboard.press(key); seq.append(await pg.evaluate("()=>document.activeElement.dataset.kiv||null"))
         ck(seq == ['P4', 'A4', 'P4', 'P8', 'm2', 'P8', 'm2'], f'h: arrow keys moved focus {seq}')
+        t0 = await pg.evaluate("()=>[...document.querySelectorAll('#ivList .ivc')].filter(e=>e.tabIndex===0).map(e=>e.dataset.kiv)")
+        ck(t0 == ['m2'], f'c8: after the arrows only the focused cell is a tab stop: {t0}')
         fr = await pg.evaluate("()=>{const c=getComputedStyle(document.activeElement);return[c.outlineStyle,c.outlineWidth,c.outlineColor]}")
         ck(fr[0] == 'solid' and fr[1] == '2px' and fr[2] == 'rgb(240, 212, 138)', f'g: focus ring on a picker cell {fr}')
         await pg.keyboard.press('ArrowRight'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(80)
         k = await pg.evaluate("()=>({k:KS.iv.k,f:document.activeElement.dataset.kiv||null,sel:document.activeElement.getAttribute('aria-selected')})")
         ck(k == {'k': 'M2', 'f': 'M2', 'sel': 'true'}, f'h: Enter should select M2 and keep focus on it: {k}')
-        # Tab from the picker reaches the Play it buttons; Space presses one
-        for _ in range(11): await pg.keyboard.press('Tab')
+        # Tab from the picker (one tab stop, fix C8) reaches Up at once, then Down; Space presses it
+        await pg.keyboard.press('Tab')
+        up = await pg.evaluate("()=>document.activeElement.dataset.kivd||null")
+        ck(up == 'up', f'c8: one Tab from the picker should reach Up, reached {up}')
         await pg.keyboard.press('Tab'); await pg.keyboard.press('Space'); await pg.wait_for_timeout(80)
         k = await pg.evaluate("()=>({dir:KS.iv.dir,f:document.activeElement.dataset.kivd||null})")
         ck(k['dir'] == 'down' and k['f'] == 'down', f'h: Tab then Space should press Down and keep focus there: {k}')
@@ -211,26 +235,54 @@ async def main():
             ck(fr[0] == 'solid' and fr[1] == '2px' and fr[2] == 'rgb(240, 212, 138)' and fr[3], f'g: focus ring on {sel}: {fr}')
         await pg.evaluate("()=>{window.play=window.__p}")
 
-        # ---- j
-        J = await pg.evaluate("""()=>{lvlSet(7);""" + OPEN + """;const G=KS.gym;G.mode='name';const orig=window.play;window.play=()=>{};document.querySelector('#ivGym [data-kgq="new"]').click();
-          const chips=[...document.querySelectorAll('#ivGym [data-kga]')].map(b=>b.textContent.trim());G.q={iv:IVS.find(x=>x.k==='A4'),dir:'up',m0:60,m1:66,ans:null};renderGymUI();
-          document.querySelector('#ivGym [data-kga="A4"]').focus();document.querySelector('#ivGym [data-kga="A4"]').click();const fb=document.querySelector('#ivGym .ok').textContent,foc=document.activeElement.dataset.kga||null;
-          const st=JSON.parse(localStorage.getItem('cjg_kgym')||'{}');
-          const o={chips,fb,foc,tally:document.querySelectorAll('#ivGym .el-tally').length,inHead:!!document.querySelector('#ivGym .ivg-head .el-tally'),tl:document.querySelector('#ivGym .el-tally').getAttribute('aria-label'),
-           fs:parseFloat(getComputedStyle(document.querySelector('#ivGym .el-score b')).fontSize),tabs:[...document.querySelectorAll('#ivGym [data-kgm]')].map(b=>b.textContent+'|'+b.getAttribute('aria-selected')),saved:st.name&&st.name.n,
-           right:document.querySelector('#ivGym .chip.right').dataset.kga,cards:[...document.querySelectorAll('#kp-intervals *')].filter(e=>{const c=getComputedStyle(e);return c.borderTopWidth==='1px'&&c.borderRadius==='12px'&&c.backgroundColor!=='rgba(0, 0, 0, 0)'}).map(e=>e.id||e.className)};
-          document.querySelector('#ivGym [data-kgm="sing"]').click();o.sing=[...document.querySelectorAll('#ivGym [data-kgv],#ivGym [data-kgq]')].map(b=>b.textContent.trim());o.mode=G.mode;
-          document.querySelector('#ivGym [data-kgm="name"]').click();window.play=orig;G.q=null;renderGymUI();return o}""")
-        ck(J['chips'] == ['m2', 'M2', 'm3', 'M3', 'P4', 'A4', 'P5', 'm6', 'M6', 'm7', 'M7', 'P8'], f"j: chips {J['chips']}")
-        ck(not any('ritone' in c for c in J['chips']) and J['right'] == 'A4', f"j: chips {J['chips']} right {J['right']}")
-        ck(J['fb'].count('augmented 4th') == 1 and J['fb'].count('also written d5') == 1 and 'fa' in J['fb'] and 'ritone' not in J['fb'], f"j: A4 feedback '{J['fb']}'")
-        ck(J['foc'] == 'A4', f"j: focus after answering is on {J['foc']}")
-        ck(J['tally'] == 1 and J['inHead'] and J['tl'].startswith('Score 1 of 1'), f"j: tally {J['tally']} {J['inHead']} {J['tl']}")
-        ck(J['saved'] == 1, f"j: the score was not saved to localStorage (cjg_kgym): {J['saved']}")
-        ck(J['fs'] == 24, f"j: Gym tally numeral {J['fs']} px, expected 24")
-        ck(J['tabs'] == ['Hear it, name it|true', 'Sing it back|false'], f"j: Gym tabs {J['tabs']}")
-        ck(J['cards'] == ['ivGym'], f"j: only the Aural gym should be a card: {J['cards']}")
-        ck(J['mode'] == 'sing' and J['sing'] == ['Higher voice', 'Lower voice', 'Start'], f"j: Sing it back controls {J['sing']}")
+        # ---- j (fix C12: the Gym driver is wrapped, so a fault gives a named failure)
+        try:
+            J = await pg.evaluate("""()=>{lvlSet(7);""" + OPEN + """;const G=KS.gym;G.mode='name';const orig=window.play;window.play=()=>{};document.querySelector('#ivGym [data-kgq="new"]').click();
+              const chips=[...document.querySelectorAll('#ivGym [data-kga]')].map(b=>b.textContent.trim());G.q={iv:IVS.find(x=>x.k==='A4'),dir:'up',m0:60,m1:66,ans:null};renderGymUI();
+              document.querySelector('#ivGym [data-kga="A4"]').focus();document.querySelector('#ivGym [data-kga="A4"]').click();const fb=document.querySelector('#ivGym .ok').textContent,foc=document.activeElement.dataset.kga||null;
+              const st=JSON.parse(localStorage.getItem('cjg_kgym')||'{}');
+              const o={chips,fb,foc,tally:document.querySelectorAll('#ivGym .el-tally').length,inHead:!!document.querySelector('#ivGym .ivg-head .el-tally'),tl:document.querySelector('#ivGym .el-tally').getAttribute('aria-label'),
+               fs:parseFloat(getComputedStyle(document.querySelector('#ivGym .el-score b')).fontSize),tabs:[...document.querySelectorAll('#ivGym [data-kgm]')].map(b=>b.textContent+'|'+b.getAttribute('aria-selected')),saved:st.name&&st.name.n,
+               right:document.querySelector('#ivGym .chip.right').dataset.kga,cards:[...document.querySelectorAll('#kp-intervals *')].filter(e=>{const c=getComputedStyle(e);return c.borderTopWidth==='1px'&&c.borderRadius==='12px'&&c.backgroundColor!=='rgba(0, 0, 0, 0)'}).map(e=>e.id||e.className)};
+              document.querySelector('#ivGym [data-kgm="sing"]').click();o.sing=[...document.querySelectorAll('#ivGym [data-kgv],#ivGym [data-kgq]')].map(b=>b.textContent.trim());o.mode=G.mode;
+              document.querySelector('#ivGym [data-kgm="name"]').click();window.play=orig;G.q=null;renderGymUI();return o}""")
+            ck(J['chips'] == ['m2', 'M2', 'm3', 'M3', 'P4', 'A4', 'P5', 'm6', 'M6', 'm7', 'M7', 'P8'], f"j: chips {J['chips']}")
+            ck(not any('ritone' in c for c in J['chips']) and J['right'] == 'A4', f"j: chips {J['chips']} right {J['right']}")
+            ck(J['fb'].count('augmented 4th') == 1 and J['fb'].count('also written d5') == 1 and 'fa' in J['fb'] and 'ritone' not in J['fb'], f"j: A4 feedback '{J['fb']}'")
+            ck(J['foc'] == 'A4', f"j: focus after answering is on {J['foc']}")
+            ck(J['tally'] == 1 and J['inHead'] and J['tl'].startswith('Score 1 of 1'), f"j: tally {J['tally']} {J['inHead']} {J['tl']}")
+            ck(J['saved'] == 1, f"j: the score was not saved to localStorage (cjg_kgym): {J['saved']}")
+            ck(J['fs'] == 24, f"j: Gym tally numeral {J['fs']} px, expected 24")
+            ck(J['tabs'] == ['Hear it, name it|true', 'Sing it back|false'], f"j: Gym tabs {J['tabs']}")
+            ck(J['cards'] == ['ivGym'], f"j: only the Aural gym should be a card: {J['cards']}")
+            ck(J['mode'] == 'sing' and J['sing'] == ['Higher voice', 'Lower voice', 'Start'], f"j: Sing it back controls {J['sing']}")
+        except Exception as e:
+            ck(False, f"j: the Gym could not be driven: {str(e)[:240]}")
+        # c10: feedback grammar in both Gym modes
+        try:
+            G10 = await pg.evaluate("""()=>{lvlSet(7);const G=KS.gym,orig=window.play;window.play=()=>{};G.mode='name';G.q={iv:IVS.find(x=>x.k==='A4'),dir:'up',m0:60,m1:66,ans:null};renderGymUI();
+              document.querySelector('#ivGym [data-kga="M3"]').click();const wa=document.querySelector('#ivGym .iss').textContent;
+              G.q={iv:IVS.find(x=>x.k==='m2'),dir:'down',m0:60,m1:59,ans:null};renderGymUI();document.querySelector('#ivGym [data-kga="P5"]').click();const wm=document.querySelector('#ivGym .iss').textContent;
+              G.mode='sing';G.q={iv:IVS.find(x=>x.k==='m2'),dir:'up',m0:60,m1:61,ans:null};renderGymUI();const s1=document.querySelector('#ivGym .singtask').textContent;
+              G.q={iv:IVS.find(x=>x.k==='A4'),dir:'down',m0:60,m1:54,ans:null};renderGymUI();const s2=document.querySelector('#ivGym .singtask').textContent;
+              G.st.name={n:0,ok:0,streak:0,best:0};G.mode='name';G.q=null;renderGymUI();window.play=orig;try{localStorage.removeItem('cjg_kgym')}catch(e){}return{wa,wm,s1,s2}}""")
+            ck('It was an augmented 4th' in G10['wa'] and 'It was a minor 2nd' in G10['wm'], f"c10: wrong-answer feedback {G10['wa']} / {G10['wm']}")
+            ck(G10['s1'].startswith('Sing a minor 2nd up') and G10['s2'].startswith('Sing an augmented 4th down'), f"c10: sing task {G10['s1']} / {G10['s2']}")
+        except Exception as e:
+            ck(False, f"c10: the Gym could not be driven: {str(e)[:240]}")
+        # c1, c6, s5, s3, c7 at 1280
+        X = await pg.evaluate("""async()=>{lvlSet(1);""" + OPEN + """;KS.iv={start:'C',k:'A4',dir:'up'};IVUI.why=null;renderIntervals();await new Promise(r=>setTimeout(r,500));
+          const li=document.querySelectorAll('#ivWhyBody .ivsteps>li')[1],h4=li.querySelector('h4');const cap=[...document.querySelectorAll('#ivSame figcaption')].map(f=>{const lh=parseFloat(getComputedStyle(f.querySelector('.when')).lineHeight);
+            return Math.round(([...f.querySelectorAll('.when,.ctx')].reduce((t,e)=>t+e.getBoundingClientRect().height,0))/lh*10)/10});
+          KS.iv={start:'C',k:'P8',dir:'up'};renderIntervals();const sub=document.getElementById('ivSub').textContent,sp=[...document.querySelectorAll('#ivSame .sp')].map(e=>e.textContent);
+          KS.iv={start:'C',k:'P8',dir:'down'};renderIntervals();const subd=document.getElementById('ivSub').textContent;
+          const rules=[];const walk=(rs,top)=>{for(const r of rs){if(r.selectorText!==undefined&&/(^|,\\s*)\\.search(\\s*$|\\s*,)/.test(r.selectorText))rules.push((top?'':'@ ')+r.cssText);if(r.cssRules)walk(r.cssRules,false)}};for(const ss of document.styleSheets){try{walk(ss.cssRules,true)}catch(e){}}
+          return{n:(li.innerText.match(/half steps/g)||[]).length,notm:h4.hasAttribute('data-notm'),cap,sub,subd,sp,rules,bp:getComputedStyle(document.getElementById('kp-intervals'),'::before').backgroundPositionX}}""")
+        ck(X['n'] == 1 and X['notm'], f"c1: '(US: half steps)' appears {X['n']} times in step 2 (heading data-notm {X['notm']})")
+        ck(len(X['cap']) == 2 and X['cap'][1] <= 4.2, f"s5: the A4 strip captions take {X['cap']} lines at 1280 px (aim: under 4)")
+        ck(X['sub'] == 'C up to the C above' and X['subd'] == 'C down to the C below' and X['sp'][0] == 'C to the C above', f"c6: octave cue {X['sub']} / {X['subd']} / {X['sp']}")
+        ck(len(X['rules']) == 6 and '.search { min-width: 0px; }' in X['rules'], f"s3: .search rules in the CSSOM {X['rules']}")
+        ck(X['bp'] == '24px', f"c7: the trace sits at {X['bp']}")
         M = await pg.evaluate("""async()=>{const G=KS.gym;const orig=window.play;window.play=()=>{};const gum=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia;if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia=()=>Promise.reject(new Error('denied'));
           document.querySelector('#ivGym [data-kgm="sing"]').click();document.querySelector('#ivGym [data-kgq="snew"]').click();const task=(document.querySelector('#ivGym .singtask')||{}).textContent||'';await new Promise(r=>setTimeout(r,1300));
           const msg=(document.querySelector('#ivGym .iss')||{}).textContent||'';document.querySelector('#ivGym [data-kgq="shint"]').click();const n=G.st.sing.n;if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia=gum;
@@ -245,7 +297,7 @@ async def main():
         STATES = [("A4", "lvlSet(1);KS.iv={start:'C',k:'A4',dir:'up'}"), ("Db P5 open", "KS.iv={start:'Db',k:'P5',dir:'harm'};IVUI.why=true;IVUI.leads=true"),
                   ("C P5 answered", "lvlSet(7);KS.iv={start:'C',k:'P5',dir:'down'};IVUI.why=true;KS.gym.mode='name';KS.gym.q={iv:IVS[7],dir:'down',m0:60,m1:52,ans:'M6'}"),
                   ("F# M6 sing", "KS.iv={start:'F#',k:'M6',dir:'down'};IVUI.leads=true;KS.gym.mode='sing';KS.gym.q={iv:IVS[3],dir:'up',m0:60,m1:64,ans:null}")]
-        for w in (390, 768, 1100, 1280, 1440):
+        for w in (390, 768, 1024, 1100, 1280, 1440):
             pg = await page(b, w, errs)
             for name, js in STATES:
                 r = await pg.evaluate("(js)=>{IVUI.why=null;IVUI.leads=null;KS.gym.q=null;KS.gym.mode='name';eval(js);IVUI.k=KS.iv.k;" + OPEN + """;const d=document.documentElement,W=d.clientWidth;
@@ -256,7 +308,12 @@ async def main():
                 ck(r['over'] <= 0 and not r['out'], f"k: {w}px {name}: sideways scroll {r['over']} px, {r['out']}")
                 if w == 390:
                     ck(not r['small'] and r['n'] > 30, f"f: 390px {name}: controls under 44 px: {r['small'][:8]}")
+            if w in (768, 1024):
+                rk = await pg.evaluate("()=>[...document.querySelectorAll('#kp-intervals .rk button')].map(e=>Math.round(e.getBoundingClientRect().height))")
+                ck(rk and min(rk) >= 44, f"c8: {w}px split start pads {sorted(set(rk))} px tall")
             if w == 390:
+                tr = await pg.evaluate("()=>{document.getElementById('ivLeads').open=true;return[...document.querySelectorAll('#ivTrail>li')].map(li=>{const n=getComputedStyle(li,'::before'),f=li.firstElementChild.getBoundingClientRect(),t=li.getBoundingClientRect();return[n.lineHeight,Math.round(f.top-t.top),Math.round(f.height)]})}")
+                ck(all(x[0] == '44px' and x[1] == 0 and x[2] >= 44 for x in tr), f"c14: phone trail numbers vs their 44 px lines {tr}")
                 kb = await pg.evaluate("()=>({w:getComputedStyle(document.querySelector('#ivKb .kbw')).display,p:getComputedStyle(document.querySelector('#ivKb .kbp')).display,cols:new Set([...document.querySelectorAll('#ivList .ivc')].map(e=>Math.round(e.getBoundingClientRect().left))).size})")
                 ck(kb['w'] == 'none' and kb['p'] == 'block' and kb['cols'] == 4, f'f: phone keyboard and 4-across picker: {kb}')
             await pg.close()
