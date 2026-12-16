@@ -241,7 +241,7 @@ async def main():
         ck(G['on'] and G['dir'] == 'harm', 'g: Together button not selected after the click')
         ck('Melodic' in G['defs'] and 'Harmonic' in G['defs'], f"g: melodic/harmonic lines missing: '{G['defs']}'")
         ck('together' in G['sub'], f"g: subtitle '{G['sub']}'")
-        ck(G['cap'] and G['cap'][-1] == 3, f"g: stave should draw start, interval and the together chord: {G['cap']}")
+        ck(G['cap'] and G['cap'][-1] == 4, f"g: stave should draw start, interval, the together chord and the inverted chord: {G['cap']}")
 
         # h: retired keys fall back to M3
         for bad in ['A2', 'A5', 'd7', 'A6', 'd5', 'Tritone', 'zz']:
