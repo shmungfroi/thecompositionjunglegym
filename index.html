@@ -1893,12 +1893,18 @@ details:not([open])>summary.lvch{margin-bottom:0}
 #kp-intervals .ivfacts dd{margin-top:2px;font-size:17px;color:var(--ivory)}
 #kp-intervals .ivfacts .wide dd{font-size:16px;max-width:44ch}
 #kp-intervals .ivfacts .ivcons{grid-column:4;grid-row:1}
+#kp-intervals .ivvh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #kp-intervals .ivfacts .ivinvnote{grid-column:1/4;grid-row:2;margin-top:-16px}
 #kp-intervals .ivfacts .ivinvnote dd{font-size:14px;color:var(--ivory2);max-width:62ch;margin-top:0}
 
 /* two columns: reading on the left, the gym and the songs on the right */
-#kp-intervals .ivcols{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:64px;align-items:start}
-#kp-intervals .ivleft>section,#kp-intervals .ivleft>details{border-top:1px solid var(--line)}
+#kp-intervals .ivcols{display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:64px;row-gap:0;align-items:start}
+#kp-intervals .ivcols>section,#kp-intervals .ivcols>details{border-top:1px solid var(--line)}
+#kp-intervals .ivsee{grid-column:1;grid-row:1}
+#kp-intervals .ivright{grid-column:2;grid-row:1/span 4}
+#kp-intervals .ivsame{grid-column:1;grid-row:2}
+#kp-intervals .ivwhy{grid-column:1;grid-row:3}
+#kp-intervals .ivleads{grid-column:1;grid-row:4}
 #kp-intervals .ivsee{padding:26px 0 30px}
 #kp-intervals .ivkb{display:block;width:100%;max-width:660px;margin-top:16px}
 #kp-intervals .ivkb [data-m]{cursor:pointer}
@@ -2009,15 +2015,10 @@ details:not([open])>summary.lvch{margin-bottom:0}
 #kp-intervals .ivempty{margin-top:8px;font-size:14px;color:var(--ivory2)}
 
 @media (max-width:1000px){
- #kp-intervals .ivcols{grid-template-columns:minmax(0,1fr);gap:20px}
- /* L146 (Justin, 17 Dec): on a phone the Gym comes straight after 'See it, hear it', before the spelling explainer; the two columns dissolve into one ordered list */
- #kp-intervals .ivleft,#kp-intervals .ivright{display:contents}
- #kp-intervals .ivsee{order:1}
- #kp-intervals .ivg{order:2}
- #kp-intervals .ivsongs{order:3}
- #kp-intervals .ivsame{order:4}
- #kp-intervals .ivwhy{order:5}
- #kp-intervals .ivleads{order:6}
+ #kp-intervals .ivcols{grid-template-columns:minmax(0,1fr)}
+ /* L146 (Justin, 17 Dec): one column on a phone, in the page's own order: See it, Gym, Songs, spelling, why, trail (the source order is the reading and Tab order) */
+ #kp-intervals .ivsee,#kp-intervals .ivright,#kp-intervals .ivsame,#kp-intervals .ivwhy,#kp-intervals .ivleads{grid-column:1;grid-row:auto}
+ #kp-intervals .ivright{margin:20px 0}
  #kp-intervals .ivfacts{grid-template-columns:1fr 1fr;gap:18px 24px}
  #kp-intervals .ivfacts .wide{grid-column:1/-1}
  #kp-intervals .ivfacts .ivcons,#kp-intervals .ivfacts .ivinvnote{grid-column:1/-1;grid-row:auto;margin-top:0}
@@ -2274,15 +2275,10 @@ details:not([open])>summary.lvch{margin-bottom:0}
    <dl class="ivfacts" id="ivFacts"></dl>
   </section>
   <div class="ivcols">
-   <div class="ivleft">
     <section class="ivsee"><h3>See it, hear it</h3>
      <div id="ivKb"></div>
      <div class="ivseerow"><div class="ivzoom"><div class="staff bare" id="ivStaff"></div></div><button class="ivquiet" data-ivagain><svg class="ivpl" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor"/></svg>Play it again</button></div>
     </section>
-    <section class="ivsame" aria-labelledby="ivSameH"><h3 id="ivSameH">Same sound, other spelling</h3><div id="ivSame"></div></section>
-    <details class="ivwhy" id="ivWhy"><summary>Why the same interval is called different things</summary><div id="ivWhyBody"></div></details>
-    <details class="ivleads" id="ivLeads"><summary>Where this leads</summary><ol class="ivtrail" id="ivTrail"></ol></details>
-   </div>
    <div class="ivright">
     <section class="ivg" id="ivGym" aria-label="Aural gym"></section>
     <section class="ivsongs"><h3>Song starters</h3>
@@ -2290,6 +2286,9 @@ details:not([open])>summary.lvch{margin-bottom:0}
      <div id="ivSongs"></div>
     </section>
    </div>
+    <section class="ivsame" aria-labelledby="ivSameH"><h3 id="ivSameH">Same sound, other spelling</h3><div id="ivSame"></div></section>
+    <details class="ivwhy" id="ivWhy"><summary>Why the same interval is called different things</summary><div id="ivWhyBody"></div></details>
+    <details class="ivleads" id="ivLeads"><summary>Where this leads</summary><ol class="ivtrail" id="ivTrail"></ol></details>
   </div>
  </div>
 </section>
@@ -4340,7 +4339,7 @@ const IVS=[
    [W-D4] "Diminished fourth"; [W-A3] "Augmented third"; [W-D3] "Diminished third"; [W-D6] "Diminished sixth"; [W-AT] "Augmented triad";
    [W-D7] "Diminished seventh chord"; [W-A6] "Augmented sixth chord"; [W-D8] "Diminished octave"; [W-A7] "Augmented seventh";
    [W-TK] "Theoretical key"; [MMT] mymusictheory.com "Double sharps, flats and enharmonics"; [W-MC] "Major chord"; [W-KS] "Key signature". */
-const IVRARE=(from,need,why)=>`A double sharp or double flat moves a note two semitones, and a key signature never contains one. From ${from}, this spelling needs ${need}, so ${why}`;
+const IVRARE=(from,need,why)=>`A double sharp or double flat moves a note two semitones, and a normal key signature never contains one. From ${from}, this spelling needs ${need}, so ${why}`;
 const IVALT={
  m2:[{k:'A1',n:'augmented unison',num:1,s:1,how:'common',when:'Used when a note moves to the same letter with a sharp or flat added, such as C to C♯.',
   ctx:'You meet it in melodies that creep up or down one semitone at a time.'}],
@@ -4497,14 +4496,14 @@ function renderIntervals(){const pane=$('kp-intervals');ivKeep(pane,()=>{const i
  $('ivPill').innerHTML=iv.tt?`<button class="ivpill" data-ivwhy aria-controls="ivWhy">${IVEXPL.pill}</button>`:ok.length?`<button class="ivpill quiet" data-ivwhy aria-controls="ivWhy">${IVEXPL.other}</button>`:'';
  const oct=a.name[0]===b.name[0]&&Math.abs(b.midi-a.midi)>6;   /* fix C6: an octave cue, 'C up to the C above' */
  $('ivSub').textContent=dir==='harm'?(oct?`${pretty(a.name)} and the ${pretty(b.name)} above together`:`${pretty(a.name)} and ${pretty(b.name)} together`):oct?`${pretty(a.name)} ${dW} to the ${pretty(b.name)} ${dir==='down'?'below':'above'}`:`${pretty(a.name)} ${dW} to ${pretty(b.name)}`;
- $('ivFacts').innerHTML=`<div><dt>Semitones</dt><dd data-f="semis">${iv.s}</dd></div><div><dt>In solfa</dt><dd data-f="solfa">${iv.so}</dd></div><div><dt>Inverts to</dt><dd data-f="inv">${inv.n} (${inv.k})</dd></div><div class="ivinvnote"><dd data-f="invnote" id="ivInvNote">${ivInvNote(iv,inv,a,b)}</dd></div><div class="wide ivcons"><dt>How it sounds</dt><dd data-f="cons" id="ivCons">${CONS[iv.c]}</dd></div>`;
+ $('ivFacts').innerHTML=`<div><dt>Semitones</dt><dd data-f="semis">${iv.s}</dd></div><div><dt>In solfa</dt><dd data-f="solfa">${iv.so}</dd></div><div><dt>Inverts to</dt><dd data-f="inv">${inv.n} (${inv.k})</dd></div><div class="ivinvnote"><dt class="ivvh">What an inversion is</dt><dd data-f="invnote" id="ivInvNote">${ivInvNote(iv,inv,a,b)}</dd></div><div class="wide ivcons"><dt>How it sounds</dt><dd data-f="cons" id="ivCons">${CONS[iv.c]}</dd></div>`;
  /* see it: two octaves from the C below the lower note (desktop), the notes' own octave (phone); both notes carry a labelled dot */
  const lo=Math.min(a.midi,b.midi),hi=Math.max(a.midi,b.midi),kl=lo-mod(lo,12),lit=[{midi:a.midi,lab:pretty(a.name)},{midi:b.midi,lab:pretty(b.name)}],lab=`Keyboard: ${ivSay(a)} and ${ivSay(b)} marked`;
  let pl=NAT.includes(mod(lo,12))?lo:lo-1,ph=NAT.includes(mod(hi,12))?hi:hi+1;const nW=()=>{let n=0;for(let m=pl;m<=ph;m++)if(NAT.includes(mod(m,12)))n++;return n};
  while(nW()<8){ph++;while(!NAT.includes(mod(ph,12)))ph++}
  $('ivKb').innerHTML=ivKbSVG(lit,kl,kl+24,{cls:'kbw',label:lab,foot:1,keys:1})+ivKbSVG(lit,pl,ph,{cls:'kbp',label:lab,foot:1,keys:1});
  const loN=a.midi<b.midi?a:b,hiN=a.midi<b.midi?b:a,up8={...loN,midi:loN.midi+12,oct:loN.oct+1},invCh=[hiN,up8].sort((x,y)=>x.midi-y.midi);   /* the inversion: lower note up an octave */
- const cl=Math.max(hi,up8.midi)<57?'bass':'treble';drawLine($('ivStaff'),[{...a,under:'start'},{...b,under:iv.k},{chord:[a,b].sort((x,y)=>x.midi-y.midi),under:'together'},{chord:invCh,under:'inverted · '+inv.k}],cl,null,'h');
+ const cl=hi<57&&up8.midi<=64?'bass':'treble';drawLine($('ivStaff'),[{...a,under:'start'},{...b,under:iv.k},{chord:[a,b].sort((x,y)=>x.midi-y.midi),under:'together'},{chord:invCh,under:'inverted · '+inv.k}],cl,null,'h');
  /* IV5 B: the strip. This page's spelling first, then every other spelling from the same start note (ivAlt). The 'why so rare' reason
     shows only when a double sign is needed from THIS start note and the spelling is rated rare (14 Dec ruling: never for the common ones) */
  const d2=n=>Math.abs(n.acc)===2,figs=[{n:iv.n,notes:[a,b],when:IVEXPL.thisPage,dbl:d2(a)||d2(b)},...ok],isR=x=>x.dbl&&x.how==='rare',rare=ok.filter(isR),cap=s=>s[0].toUpperCase()+s.slice(1);

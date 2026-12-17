@@ -39,7 +39,7 @@ NAME_RE = re.compile(r'^(perfect|major|minor|augmented|diminished) (2nd|3rd|4th|
 TRAIL_IDS = ['chord', 'enharmonic', 'keysig', 'circle', 'notation']
 FAILS, N = [], [0]
 # p (fix C13): the reviewed wording of the explainer data block. Update ONLY after the new wording has been reviewed (see p above).
-IVALT_HASH = '71d8d2ec9af662ef250a4aee97ed884aefd741ae71dbfc9dba43bda3fdd57b31'
+IVALT_HASH = '9bde57561c68cb7adf6d1532c899955be83d22acd36ea9f386518b65d2b2689a'
 
 
 def ck(c, m):
