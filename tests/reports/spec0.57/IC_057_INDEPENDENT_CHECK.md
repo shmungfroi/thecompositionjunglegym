@@ -284,3 +284,51 @@ The spelling_test total varies between runs because the Climbs capture count var
 - `tests/run_all` (left to the coordinator); real audio; Firefox and Safari.
 - Other rooms at widths other than 1280 px.
 - The full Wikipedia "Theoretical key" page: the direct fetch was blocked, so I used a mirror copy (wikiwand).
+
+## Re-check at d76c1d2 (independent check, the fixes since dc2589d only)
+
+- **Scope:** `git diff dc2589d..d76c1d2` (R1, Q1, Q2, Q3, Q4). I edited no code.
+- **Verdict: CHANGES NEEDED.**
+  - **1 Must (D1):** the R1 fix opened gaps between the left-hand sections on desktop.
+  - **Q3 is not effective (Could, still open).**
+  - **R1, Q1, Q2 and Q4 pass.**
+
+### Item by item (independent check)
+
+| Item | Result | Evidence |
+|---|---|---|
+| R1, source and Tab order | **PASS** | The page source is now See it, then the right-hand block (Gym, Songs), then Same sound, Why, Leads. I pressed Tab from "Play it again" with both fold-outs open at **390, 768, 1000, 1001, 1100, 1280 and 1440 px**. Focus visits Gym, Songs, Same sound, Why, Leads in that order at every width. That matches the phone order on screen (one column up to 1000 px) and is the natural order on desktop (left section, right column, then the rest of the left). No sideways scroll and no console errors at any width. |
+| R1, desktop looks the same | **FAIL, see D1** | I compared the positions of the 6 sections against dc2589d at 1001, 1100, 1280 and 1440 px, in 5 states. They are identical when the left column is the taller one (A4 open, M3 open or closed). They change when the right column (Gym + Songs) is taller. The hairlines are still on See it, Same sound, Why and Leads (the `.ivcols>section/details` rule), and nothing appears on Songs. |
+| R1, phone and tablet spacing | **PASS** | At 390, 768 and 1000 px the order is See it, Gym, Songs, Same sound, Why, Leads. With `row-gap:0` and the right block's 20 px margins, sections sit 20-60 px closer than at dc2589d: the Gym-to-Songs gap is 20 px tighter, and Same sound, Why and Leads 20 px tighter each. The screenshots look even and uncramped. |
+| Other rooms | **PASS** | Pixels at 1280 px against `main`, 10 views: the only difference is the footer version band (0.56 to 0.57). |
+| Check m (Q4) | **PASS** | m now asserts that the source order is the reading order and that the Gym's controls come before the strip and the fold-out in Tab order, at every width. I planted a fault on a copy (Gym and Songs moved back after the trail in the source). m then failed 14 times, with clear messages at 390 and 768 px and the other widths. |
+| Q1 | **PASS** | The text now reads "... and a normal key signature never contains one." The hash re-pin is deliberate: d76c1d2 changes `IVRARE` and `IVALT_HASH` in the same commit, and `interval_names_test` p passes. |
+| Q2 | **PASS** | `#ivFacts` children: 5 × `DIV: DT, DD`, which is a valid `dl` grouping. The new `<dt class="ivvh">What an inversion is</dt>` is 1×1 px, absolutely positioned and clipped, so a screen reader announces a term while the reader sees nothing. No layout shift: the facts and See it positions are unchanged against dc2589d at every desktop width. |
+| Q3 | **NOT EFFECTIVE (Could, still open)** | The new rule `hi<57 && up8.midi<=64` can never be true. hi < 57 happens only going up from G, G♯ or A♭ (lower note 55 or 56), and then the raised note is at least 67. All **612 of 612** states still draw the treble clef. The lowest written notes are still C3 and D♭3 (C going down), on 4 ledger lines. The pitches and the inversions are still right: I re-ran the music21 sweep on 612 states and found 0 errors. | 
+
+### Findings (independent check)
+
+| ID | Pri | Finding (evidence) | Where | Proposed fix |
+|---|---|---|---|---|
+| D1 | **Must** | **Desktop rows stretch: gaps open between the left-hand sections.** `.ivright` spans grid rows 1-4. When it is taller than See it + Same sound + Why + Leads, the grid shares the extra height among those 4 auto rows, and each left section sits at the top of a taller row. Example at 1280 px, G♭ M2 with the fold-outs closed: Same sound moves down 62 px, Why 124 px and Leads 186 px against dc2589d, leaving three empty bands about 62 px tall in the left column. Screenshots before and after: `/tmp/icw/gb.png`, not committed. Across 3 starts × 12 intervals × fold-out closed or default, **12 of 72 states at 1280 px and 18 of 72 at 1100 px** have the stretch: M2, m3 and P4, plus others from F♯ and B♭. Worst case: 162 px of extra space spread over 3 gaps. The approved lean design (L144) had no such gaps. Neither layout_test nor check m catches it. | `.ivcols` desktop grid | Give the grid a last flexible row that takes the extra height: `grid-template-rows:repeat(4,auto) 1fr`, with `.ivright{grid-row:1/span 5}` (or `1/-1` with explicit rows). Then the left sections stay packed at the top. Add a check: at ≥1001 px, the gap between See it, Same sound, Why and Leads is 0 px, including for a tall right column such as G♭ M2. |
+| Q3 | Could (open) | The clef rule cannot choose the bass clef (see above). | `cl` in `renderIntervals` | Use `hi<57` (as before the inversion was added) and let the inverted chord sit on ledger lines above the bass stave. Or drop the condition and record that treble is always used. |
+
+### Suites at d76c1d2 (independent run, one at a time)
+
+| Suite | Result |
+|---|---|
+| content_lint | passed |
+| interval_names_test | 12,754 checks, 0 failures |
+| interval_ui_test (incl. new m) | 10,544, 0 failures |
+| unit_test | 1,237, 0 failures |
+| ordering_test | 140, 0 failures |
+| layout_test | 332 views, 0 findings |
+| level_mark_test | 1,269, 0 failed |
+| spelling_test | 169,255 checks, 0 failures |
+
+The spelling_test total moves between runs with the Climbs capture count (see the earlier re-check).
+
+### Not checked
+- A real screen reader. The order is reasoned from the source and checked with Tab presses.
+- `tests/run_all` (left to the coordinator); Firefox and Safari; real audio.
+- Other rooms at widths other than 1280 px.
