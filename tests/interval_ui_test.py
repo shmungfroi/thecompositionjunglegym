@@ -16,6 +16,7 @@ Run: python3 tests/interval_ui_test.py <repo dir>
   i  no page errors and no console errors
   j  Gym: 12 unique chips at Level 7, none says Tritone, A4 chip reads A4; one tally in the card head; the Ear Lab's tally keeps its size
   k  no sideways scroll at 390, 768, 1100, 1280, 1440 px
+  n  no sideways scroll at 390 and 768 px in any start x interval x direction with the 'Why' fold-out open (IC N5)
   m  order: phone and tablet (up to 1000 px) read See it, Gym, Songs, Spelling, Why; desktop keeps the Gym in the right column (L146)
   l  every CSS rule of the 0.57 block starts with #kp-intervals (nothing can leak into another room)
   Fix pass after IC_057 (each check names its finding):
@@ -321,6 +322,9 @@ async def main():
             dom = await pg.evaluate("()=>{const ids=['#kp-intervals .ivsee','#ivGym','#kp-intervals .ivsongs','#kp-intervals .ivsame','#ivWhy','#ivLeads'].map(q=>document.querySelector(q));const pos=(a,b)=>!!(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);const tabs=[...document.querySelectorAll('#kp-intervals .ivcols button,#kp-intervals .ivcols a,#kp-intervals .ivcols summary,#kp-intervals .ivcols input')].filter(e=>e.getClientRects().length);const k=q=>tabs.findIndex(e=>document.querySelector(q).contains(e));return{inOrder:ids.every((e,i)=>i==0||pos(ids[i-1],e)),gymTab:k('#ivGym'),sameTab:k('#kp-intervals .ivsame'),whyTab:k('#ivWhy')}}")
             ck(dom['inOrder'], f"m: {w}px the page source is not in reading order (See it, Gym, Songs, Spelling, Why, Leads): {dom}")   # R1: Tab and screen-reader order follow the source
             ck(0 <= dom['gymTab'] < dom['sameTab'] < dom['whyTab'], f"m: {w}px Tab order {dom}")
+            if w <= 768:   # IC N5: no sideways scroll in any state with the fold-out open, whatever the start note, interval or direction
+                wide = await pg.evaluate("() => { const o=[]; const orig=window.play; window.play=()=>{}; const d=document.documentElement; for(const st of PADS.flat()) for(const iv of IVS) for(const dir of ['up','down','harm']){ KS.iv={start:st,k:iv.k,dir}; IVUI.why=true; renderIntervals(); const ov=d.scrollWidth-d.clientWidth; if(ov>0) o.push(st+' '+iv.k+' '+dir+' +'+ov); } window.play=orig; IVUI.why=null; renderIntervals(); return o }")
+                ck(not wide, f"n: {w}px sideways scroll with the fold-out open in {len(wide)} states, e.g. {wide[:3]}")
             if w > 1000:   # IC re-check D1: a tall right-hand block must not open gaps between the left sections
                 gaps = await pg.evaluate("() => { const o=[]; const orig=window.play; window.play=()=>{}; for(const st of PADS.flat()) for(const iv of IVS){ KS.iv={start:st,k:iv.k,dir:'up'}; renderIntervals(); for(const op of [false,true]){ IVUI.why=op?true:null; renderIntervals(); const R=['#kp-intervals .ivsee','#kp-intervals .ivsame','#ivWhy','#ivLeads'].map(q=>document.querySelector(q).getBoundingClientRect()); let g=0; for(let i=1;i<4;i++) g=Math.max(g,Math.abs(R[i].top-R[i-1].bottom)); if(g>1) o.push(st+' '+iv.k+' '+op+' '+Math.round(g)); } } window.play=orig; IVUI.why=null; renderIntervals(); return o }")
                 ck(not gaps, f"m: {w}px gaps between the left sections in {len(gaps)} states, e.g. {gaps[:3]}")

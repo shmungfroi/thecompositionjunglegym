@@ -2022,6 +2022,8 @@ details:not([open])>summary.lvch{margin-bottom:0}
  #kp-intervals .ivfacts{grid-template-columns:1fr 1fr;gap:18px 24px}
  #kp-intervals .ivfacts .wide{grid-column:1/-1}
  #kp-intervals .ivfacts .ivcons,#kp-intervals .ivfacts .ivinvnote{grid-column:1/-1;grid-row:auto;margin-top:0}
+ #kp-intervals .ivletters{max-width:100%}
+ #kp-intervals .ivletters th,#kp-intervals .ivletters td{white-space:normal}   /* IC N5, tablet widths: wrap instead of overflowing */
  #kp-intervals .ivp-row{grid-template-columns:minmax(0,1fr)}
  #kp-intervals .ivp-lbl{line-height:1.4;margin-bottom:6px}
  #kp-intervals .ivl{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -2051,7 +2053,7 @@ details:not([open])>summary.lvch{margin-bottom:0}
  #kp-intervals .ivsteps>li{grid-template-columns:32px minmax(0,1fr)}
  #kp-intervals .ivletters,#kp-intervals .ivletters tbody{display:block}
  #kp-intervals .ivletters tr{display:grid;grid-template-columns:auto minmax(0,1fr);margin-bottom:8px}
- #kp-intervals .ivletters th,#kp-intervals .ivletters td{padding-right:14px}
+ #kp-intervals .ivletters th,#kp-intervals .ivletters td{padding-right:14px;white-space:normal}   /* IC N5: a long step-1 row such as 'C♯ to the C double sharp below' wraps instead of pushing the page sideways */
  #kp-intervals .ivletters td:last-child{grid-column:1/-1;padding-top:0}
  #kp-intervals .ivtrail a,#kp-intervals .ivsl a{display:flex;align-items:center;min-height:44px}
  #kp-intervals .ivtrail li::before{line-height:44px}
