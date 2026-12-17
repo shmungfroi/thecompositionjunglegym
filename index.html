@@ -1898,10 +1898,10 @@ details:not([open])>summary.lvch{margin-bottom:0}
 #kp-intervals .ivfacts .ivinvnote dd{font-size:14px;color:var(--ivory2);max-width:62ch;margin-top:0}
 
 /* two columns: reading on the left, the gym and the songs on the right */
-#kp-intervals .ivcols{display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:64px;row-gap:0;align-items:start}
+#kp-intervals .ivcols{display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:64px;row-gap:0;grid-template-rows:repeat(4,auto) 1fr;align-items:start}   /* the 5th row (1fr) takes any extra height of the right-hand block, so the left sections never open gaps (IC re-check D1) */
 #kp-intervals .ivcols>section,#kp-intervals .ivcols>details{border-top:1px solid var(--line)}
 #kp-intervals .ivsee{grid-column:1;grid-row:1}
-#kp-intervals .ivright{grid-column:2;grid-row:1/span 4}
+#kp-intervals .ivright{grid-column:2;grid-row:1/span 5}
 #kp-intervals .ivsame{grid-column:1;grid-row:2}
 #kp-intervals .ivwhy{grid-column:1;grid-row:3}
 #kp-intervals .ivleads{grid-column:1;grid-row:4}
@@ -2015,7 +2015,7 @@ details:not([open])>summary.lvch{margin-bottom:0}
 #kp-intervals .ivempty{margin-top:8px;font-size:14px;color:var(--ivory2)}
 
 @media (max-width:1000px){
- #kp-intervals .ivcols{grid-template-columns:minmax(0,1fr)}
+ #kp-intervals .ivcols{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
  /* L146 (Justin, 17 Dec): one column on a phone, in the page's own order: See it, Gym, Songs, spelling, why, trail (the source order is the reading and Tab order) */
  #kp-intervals .ivsee,#kp-intervals .ivright,#kp-intervals .ivsame,#kp-intervals .ivwhy,#kp-intervals .ivleads{grid-column:1;grid-row:auto}
  #kp-intervals .ivright{margin:20px 0}
@@ -4503,7 +4503,7 @@ function renderIntervals(){const pane=$('kp-intervals');ivKeep(pane,()=>{const i
  while(nW()<8){ph++;while(!NAT.includes(mod(ph,12)))ph++}
  $('ivKb').innerHTML=ivKbSVG(lit,kl,kl+24,{cls:'kbw',label:lab,foot:1,keys:1})+ivKbSVG(lit,pl,ph,{cls:'kbp',label:lab,foot:1,keys:1});
  const loN=a.midi<b.midi?a:b,hiN=a.midi<b.midi?b:a,up8={...loN,midi:loN.midi+12,oct:loN.oct+1},invCh=[hiN,up8].sort((x,y)=>x.midi-y.midi);   /* the inversion: lower note up an octave */
- const cl=hi<57&&up8.midi<=64?'bass':'treble';drawLine($('ivStaff'),[{...a,under:'start'},{...b,under:iv.k},{chord:[a,b].sort((x,y)=>x.midi-y.midi),under:'together'},{chord:invCh,under:'inverted · '+inv.k}],cl,null,'h');
+ const cl='treble';   /* the raised note of the inverted chord needs the treble clef in every state (a bass-clef state would put it on 3 ledger lines) */drawLine($('ivStaff'),[{...a,under:'start'},{...b,under:iv.k},{chord:[a,b].sort((x,y)=>x.midi-y.midi),under:'together'},{chord:invCh,under:'inverted · '+inv.k}],cl,null,'h');
  /* IV5 B: the strip. This page's spelling first, then every other spelling from the same start note (ivAlt). The 'why so rare' reason
     shows only when a double sign is needed from THIS start note and the spelling is rated rare (14 Dec ruling: never for the common ones) */
  const d2=n=>Math.abs(n.acc)===2,figs=[{n:iv.n,notes:[a,b],when:IVEXPL.thisPage,dbl:d2(a)||d2(b)},...ok],isR=x=>x.dbl&&x.how==='rare',rare=ok.filter(isR),cap=s=>s[0].toUpperCase()+s.slice(1);
