@@ -69,13 +69,15 @@ RHY = r"""()=>{const out=[];document.querySelectorAll('#earMain .el-rhy').forEac
 MEASURE = r"""(W)=>{const out=[];const desk=document.documentElement.clientWidth>=900;
  document.querySelectorAll('main .sframe').forEach(fr=>{const svg=fr.querySelector('svg.vfx');if(!svg||!fr.getClientRects().length)return;
   const task=svg.dataset.task,want=task==='glance'?6:desk?7:6.5,id=fr.id||fr.className,f=[];
-  const sp=[];svg.querySelectorAll('g.vf-stave').forEach(g=>{const ys=[...g.querySelectorAll(':scope>path')].map(p=>{const r=p.getBoundingClientRect();return r.top+r.height/2}).sort((a,b)=>a-b);for(let i=1;i<ys.length;i++)sp.push(ys[i]-ys[i-1])});
+  /* 0.57 (L144, the approved mock-up): the Intervals & Aural Gym stave is drawn at the engine's standard size and enlarged by CSS zoom (1.5 for See it, 1.2 for the spelling strip). Measure the engine's own size: divide by the zoom, and allow only those two factors. */
+  const zEl=fr.closest('#kp-intervals .ivzoom'),Z=zEl?(parseFloat(getComputedStyle(zEl).zoom)||1):1;if(zEl&&![1.5,1.2].some(v=>Math.abs(Z-v)<0.001))f.push('Z unapproved zoom '+Z);
+  const sp=[];svg.querySelectorAll('g.vf-stave').forEach(g=>{const ys=[...g.querySelectorAll(':scope>path')].map(p=>{const r=p.getBoundingClientRect();return r.top+r.height/2}).sort((a,b)=>a-b);for(let i=1;i<ys.length;i++)sp.push((ys[i]-ys[i-1])/Z)});
   const bad=sp.filter(d=>Math.abs(d-want)>0.15);if(!sp.length)f.push('S no staff lines');else if(bad.length)f.push(`S staff-space ${bad[0].toFixed(2)} px, want ${want}`);
   const k=svg.getScreenCTM().a,T=[];
   svg.querySelectorAll('text').forEach(t=>{if(!t.textContent.trim())return;const px=parseFloat(t.getAttribute('font-size'))*k,fig=t.classList.contains('fig');
-   if(fig?Math.abs(px-9)>0.3:px<10.95)f.push(`T "${t.textContent.slice(0,12)}" ${px.toFixed(1)} px`);const r=t.getBoundingClientRect();if(r.width>0)T.push({t:t.textContent.slice(0,12),r,fig})});
+   if(fig?Math.abs(px/Z-9)>0.3:px<10.95)f.push(`T "${t.textContent.slice(0,12)}" ${px.toFixed(1)} px`);const r=t.getBoundingClientRect();if(r.width>0)T.push({t:t.textContent.slice(0,12),r,fig})});
   if(desk&&fr.scrollWidth>fr.clientWidth+1)f.push(`O scrolls sideways by ${fr.scrollWidth-fr.clientWidth} px`);
-  svg.querySelectorAll('path.ledger').forEach(p=>{const s=p.getAttribute('stroke'),w=parseFloat(p.getAttribute('stroke-width'))*k;if(s!=='rgba(236,226,200,.7)'||Math.abs(w-1.2)>0.05)f.push(`L ledger ${s} ${w.toFixed(2)} px`)});
+  svg.querySelectorAll('path.ledger').forEach(p=>{const s=p.getAttribute('stroke'),w=parseFloat(p.getAttribute('stroke-width'))*k/Z;if(s!=='rgba(236,226,200,.7)'||Math.abs(w-1.2)>0.05)f.push(`L ledger ${s} ${w.toFixed(2)} px`)});
   if(svg.querySelector('[stroke="#444"],[fill="#444"]'))f.push('L #444 present');
   if(svg.dataset.incomplete)f.push('B incomplete: '+svg.dataset.incomplete);
   for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){const a=T[i].r,b=T[j].r;if(T[i].fig||T[j].fig)continue;const ix=Math.min(a.right,b.right)-Math.max(a.left,b.left),iy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
