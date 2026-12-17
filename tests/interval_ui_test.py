@@ -16,6 +16,7 @@ Run: python3 tests/interval_ui_test.py <repo dir>
   i  no page errors and no console errors
   j  Gym: 12 unique chips at Level 7, none says Tritone, A4 chip reads A4; one tally in the card head; the Ear Lab's tally keeps its size
   k  no sideways scroll at 390, 768, 1100, 1280, 1440 px
+  m  order: phone and tablet (up to 1000 px) read See it, Gym, Songs, Spelling, Why; desktop keeps the Gym in the right column (L146)
   l  every CSS rule of the 0.57 block starts with #kp-intervals (nothing can leak into another room)
   Fix pass after IC_057 (each check names its finding):
   s1 the 'why so rare' line names the start note and the doubled note actually drawn ('From F, this spelling needs A double flat')
@@ -316,6 +317,11 @@ async def main():
                 ck(all(x[0] == '44px' and x[1] == 0 and x[2] >= 44 for x in tr), f"c14: phone trail numbers vs their 44 px lines {tr}")
                 kb = await pg.evaluate("()=>({w:getComputedStyle(document.querySelector('#ivKb .kbw')).display,p:getComputedStyle(document.querySelector('#ivKb .kbp')).display,cols:new Set([...document.querySelectorAll('#ivList .ivc')].map(e=>Math.round(e.getBoundingClientRect().left))).size})")
                 ck(kb['w'] == 'none' and kb['p'] == 'block' and kb['cols'] == 4, f'f: phone keyboard and 4-across picker: {kb}')
+            ordr = await pg.evaluate("()=>{const y=s=>document.querySelector(s).getBoundingClientRect(),x=y('#ivGym'),see=y('#kp-intervals .ivsee'),same=y('#kp-intervals .ivsame'),why=y('#ivWhy'),sg=y('#kp-intervals .ivsongs');return{gy:x.top,gx:x.left,seeBottom:see.bottom,seeLeft:see.left,sameTop:same.top,whyTop:why.top,songsTop:sg.top,gymBottom:x.bottom}}")
+            if w <= 1000:   # L146: phone and tablet order is See it, Gym, Song starters, then the spelling explainer
+                ck(ordr['gy'] >= ordr['seeBottom'] - 1 and ordr['songsTop'] >= ordr['gymBottom'] - 1 and ordr['sameTop'] >= ordr['songsTop'] and ordr['whyTop'] > ordr['sameTop'], f"m: {w}px order is not See it, Gym, Songs, Spelling, Why: {ordr}")
+            else:           # desktop keeps two columns: the Gym sits to the right of See it
+                ck(ordr['gx'] > ordr['seeLeft'] + 300, f"m: {w}px the Gym should sit in the right column: {ordr}")
             await pg.close()
         ck(not errs, f'i: errors: {errs[:4]}')
         await b.close()

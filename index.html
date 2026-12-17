@@ -2010,6 +2010,14 @@ details:not([open])>summary.lvch{margin-bottom:0}
 
 @media (max-width:1000px){
  #kp-intervals .ivcols{grid-template-columns:minmax(0,1fr);gap:20px}
+ /* L146 (Justin, 17 Dec): on a phone the Gym comes straight after 'See it, hear it', before the spelling explainer; the two columns dissolve into one ordered list */
+ #kp-intervals .ivleft,#kp-intervals .ivright{display:contents}
+ #kp-intervals .ivsee{order:1}
+ #kp-intervals .ivg{order:2}
+ #kp-intervals .ivsongs{order:3}
+ #kp-intervals .ivsame{order:4}
+ #kp-intervals .ivwhy{order:5}
+ #kp-intervals .ivleads{order:6}
  #kp-intervals .ivfacts{grid-template-columns:1fr 1fr;gap:18px 24px}
  #kp-intervals .ivfacts .wide{grid-column:1/-1}
  #kp-intervals .ivfacts .ivcons,#kp-intervals .ivfacts .ivinvnote{grid-column:1/-1;grid-row:auto;margin-top:0}
