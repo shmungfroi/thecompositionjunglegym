@@ -375,3 +375,29 @@ The spelling_test total moves between runs with the Climbs capture count (see th
 ### Not checked
 - `tests/run_all` (left to the coordinator); a real screen reader; Firefox and Safari; real audio.
 - Other rooms at widths other than 1280 px.
+
+## Re-check at 6b18e55 (independent check, the N5 fix only)
+
+- **Scope:** `git diff 598a685..6b18e55`. Two CSS rules let the step-1 letter rows wrap: one inside `@media (max-width:1000px)`, one inside the ≤760 px block. Check n was added to `interval_ui_test`. I edited no code.
+- **Suites:** as the coordinator asked, I ran only `interval_ui_test` plus my own measurements, because `tests/run_all` was running on this machine.
+- **Verdict: PASS. 0 Musts, 0 Shoulds remain; 2 new Coulds.**
+
+| Item | Result | Evidence |
+|---|---|---|
+| No sideways scroll | **PASS** | Swept 17 starts × 12 intervals × Up/Down/Together = 612 states per width, at **390, 600, 761, 768, 900 and 1000 px**. In each state I rendered twice so the "Why" fold-out was really open (verified: 0 states closed). The overflow (`scrollWidth − clientWidth`) is **0 in all 3,672 states**. The same sweep found 25 states at 390 px and 6 at 768 px before the fix. |
+| Wrapped rows read well | **PASS (one Could)** | Screenshots of the worst cases: C♯ M7 down at 390 px, G♯ M7 down at 768 px, B♭ P8 up at 390 px and D♯ M7 together at 600 px (`/tmp/icw/n5c.png`, not committed). Nothing is cut off and every label is readable. The 8-letter runs break in the middle at 390 px ("C B A G" then "F E D C"; also "B C D E F G" then "A B" for every black-key P8). At 768 px the label wraps too ("G♯ to the G double / sharp below"). See Q6. |
+| 44 px tap targets | **PASS** | At 390 and 600 px, 0 buttons, links, summaries or tick labels are under 44 px tall in all 1,224 states. From 761 px up, 11 controls per state are under 44 px (pills 40 px, trail links 23 px). That is the long-standing desktop and tablet behaviour (the 44 px rule is for phones, ≤760 px) and is unchanged by this fix. |
+| Desktop unchanged | **PASS** | Both new rules sit inside `@media (max-width:1000px)` (line 2017 on), so nothing changes at 1001 px and up. The D1 sweep at 598a685 already covered desktop. |
+| Other rooms | **PASS** | Pixels at 1280 px against `main`, 10 views: the footer version band is the only difference. |
+| Check n bites | **PASS (one Could)** | On a copy with 598a685's `index.html` (the fix taken out), `interval_ui_test` failed n twice: "n: 390px sideways scroll with the fold-out open in 10 states, e.g. ['C# M7 down +59', ...]" and "768px ... 3 states". On 6b18e55, `interval_ui_test` gives **10,553 checks, 0 failures**. |
+
+### New findings (independent check)
+
+| ID | Pri | Finding (evidence) | Where | Proposed fix |
+|---|---|---|---|---|
+| Q6 | Could | On the phone, an 8-letter run wraps in the middle of the letters ("C B A G / F E D C"), so a beginner counts across two lines. This is common: every black-key octave wraps at 390 px. The 8 tiles need only about 184 px, so they would fit on a line of their own. | `.ivletters` at ≤760 px | Give the letters their own full-width line on the phone: label, then the letters, then the count. |
+| Q7 | Could | Check n leaves the fold-out closed in the "Up" states. It sets `IVUI.why=true` and renders once, but `renderIntervals` resets `IVUI.why` whenever the interval changes, and Up is the first direction tried for each interval. So the Up states are tested with the fold-out closed (A4 apart). That is why it found 10 of the 25 states at 390 px (no "up" cases). It still bites. | check n | Render once, set `IVUI.why=true`, render again (or reset `IVUI.k`), and assert `$('ivWhy').open`. |
+
+### Not checked
+- The other 7 suites. They were left to the coordinator's `tests/run_all`, which was running on this machine.
+- A real phone; Firefox and Safari; a screen reader.
