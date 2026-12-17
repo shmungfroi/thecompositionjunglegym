@@ -32,10 +32,12 @@ Last updated: 2026-12-17 (0.57: inversion note and stave, Gym all 12, phone orde
 - Tests run on the fix commit (one at a time, not `run_all`): interval_names_test, interval_ui_test, content_lint, unit_test, ordering_test, layout_test, level_mark_test, spelling_test. Counts are in FIX_REPORT.md.
 - Re-check of the fixes (independent, `IC_057_INDEPENDENT_CHECK.md` addendum, commit d6f3747): PASS, no Musts. One new Should (N1: the rare-spelling text said music "almost never" needs a double sign; G-sharp minor's leading note is F double sharp) fixed: it now says a key signature never contains one.
 - After the re-check, Justin (17 Dec) asked for and approved: a short inversion explanation under "Inverts to" plus the inverted pair on the stave (L145 addition); the Gym using all 12 intervals at every level (L145); on a phone and tablet the order See it, Gym, Song starters, then the spelling explainer (L146). Self-checked only: interval_names_test, interval_ui_test (with a new order check, m), content_lint, layout_test, level_mark_test, unit_test, ordering_test.
-- Not yet run: independent check of the changes since the re-check; one full `tests/run_all`; real audio, Firefox, Safari, screen readers.
+- Later independent re-checks (all in `IC_057_INDEPENDENT_CHECK.md`): R1 (page source now in reading order so Tab and screen readers match the phone order), D1 (grid gaps on desktop), N5 (phone and tablet sideways scroll in the step-1 letter rows) and the full-gate fixes all PASS; no Must or Should open. Coulds left: Q6 (8-letter runs break mid-run on a phone), Q7 (check n only tries Up with the fold closed), Q8 (at 1001-1004 px the See-it stave is a few px too wide).
+- Full gate `tests/run_all` on 6b18e55: 25 of 26 suites passed; score_measure_test failed (the approved 1.5/1.2 stave zoom against the 6 px standard) and exposed a 60 px stave scroll at 1001-1180 px. Both fixed in d53dd5c (self-check plus independent re-check); score_measure_test, interval_ui_test, interval_names_test, content_lint, layout_test and pageerrors_test re-run clean on it. A second full run on the final commit has not been done.
+- Not run by anyone: real audio, Firefox, Safari, a screen reader, a real phone.
 - Decided: rename "Composition Jungle Gym" to "The Jungle Gym" in the app after 0.57, as its own change (L139; storage keys and repo name stay).
 - Still open: OQ-IV1 (ladder rung 5 and climb 13 still use the old names, for when we reach ladders and climbs). The Shmungfroi design skill was updated (name, L143 principle, lean pilot) and sent to Justin as a file; not confirmed saved.
-- Next: independent check of the latest changes, full test run, Justin sees the working page, then merge to `main` and publish only on his say-so.
+- Next: Justin sees the working page, then merge to `main` and publish only on his say-so.
 
 ## 0.56 (14 Dec 2026): the song row, lower panel order, tab labels (branch `056-songs-and-order`, not on `main`)
 
