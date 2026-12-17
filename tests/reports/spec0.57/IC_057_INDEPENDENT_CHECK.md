@@ -237,3 +237,50 @@ Judgement: the tests guard the engine, the names and the rare rule well. They do
 - `tests/run_all`; real audio; screen readers; Firefox and Safari; widths other than 1280 px for the other rooms.
 - C9 and C11, which were not fixed and are open questions for Justin.
 - The decision-log entry, which is left to the main session.
+
+## Re-check at dc2589d (independent check, the changes since d6f3747 only)
+
+- **Scope:** `git diff d6f3747..dc2589d`, which covers N1, the inversion note and the inverted chord, L145 (the Gym uses all 12 intervals) and L146 (phone and tablet order). I did not edit any code.
+- **Verdict: PASS. 0 Must, 1 Should (R1), 4 Coulds.**
+
+### Item by item (independent check)
+
+| Item | Result | Evidence |
+|---|---|---|
+| 1. N1 wording and hash | **PASS** (one Could) | `IVRARE` now says "... and a key signature never contains one." It appears only in the "Very rare" note (d3, d6, AA4 with a double sign from the chosen start). Standard key signatures never use a double sign, so the sentence is true as school theory teaches it. Strictly, Wikipedia's "Theoretical key" says such keys are "not normally used", which is not "never" (see Q1). The hash pin was updated deliberately: e5ebe92 changes `IVRARE` and `IVALT_HASH` together and nothing else, and `interval_names_test` p passes at dc2589d. |
+| 2. Inversion note (`ivInvNote`) | **PASS** | I checked all 612 states (17 starts × 12 sounds × up/down/together) against an expected sentence built with music21: the named lower note (in words); the inversion name (equal to music21's `complement`); "(n + m)" adding to 9; the quality wording ("a perfect interval stays perfect" for P4, P5 and P8, "augmented and diminished swap places" for A4 to d5, "major and minor swap places" for the rest); P8 to "perfect unison". **0 mismatches.** The "Inverts to" fact agrees with music21 in all 612. Beginner's view: it uses only words the page has already shown (octave, note, the interval names), and the "(3 + 6)" makes "the two numbers" concrete. |
+| 3. Inverted chord on the stave | **PASS** (one Could) | The 4th item is {upper note, lower note + 12}, keeping the lower note's spelling. Checked with music21 in all 612 states, double-sign starts included (for example A♯ M3: C𝄪4 and A♯4 make m6). The label "inverted · <code>" equals the complement in all 612. All 612 drew an SVG with no error, no scroll frame and no sideways scroll. Text labels: 0 overlaps and 0 outside the stave box, in 7 states at each of 390, 768, 1000, 1100, 1280 and 1440 px. The page never scrolls sideways. The main stave box is 558 px wide (372 × 1.5), capped at 362 px on a 390 px phone. The mini staves in the strip are unchanged at 211 px. Accidentals follow the bar rule: an A♯ or D♭ is repeated only in a new octave. P8 shows the unison as two noteheads side by side, the standard engraving. In the screenshots the label shows as "inverted", then the code on a second line. See Q3 on the clef. |
+| 4. L145, the Gym uses all 12 | **PASS** | At Levels 1-7, with the tally reset: 12 unique chips; `newQ` reached all 12 intervals within 400 draws; a wrong answer gives "Not quite. It was a major 6th ..." with the tally at 0 of 1; the empty state reads "no answers yet"; the line reads "Uses all 12 intervals." No errors. |
+| 5. L146, phone and tablet order | **PASS for the visual order. Should R1 for keyboard and screen-reader order.** | Visual order (page y) at 390, 768 and 1000 px: See it, Gym, Songs, Same sound, Why, Where this leads. Desktop (1100, 1280, 1440 px) keeps two columns, with the Gym at x 674 or 826. The hairlines still apply (`.ivleft>section` matches through `display:contents`): See it, Same sound, Why and Leads each have a 1 px top border, and Songs has none. Spacing looks even in the screenshots at 390 and 1000 px. |
+| Other rooms | **PASS** | Pixels at 1280 px against `main`, 10 views (Chords, Voices, Ear Lab, Gym, Analysis, Forms, Keys > Scales, Keys > Circle, Climbs, Oracle): the only difference is the footer version band (main still says 0.56). On the first pass Keys > Scales showed 25 more pixels at the right edge. Two repeat runs gave only the footer band, so that was a transient. |
+
+### Findings (independent check)
+
+| ID | Pri | Finding (evidence) | Where | Proposed fix |
+|---|---|---|---|---|
+| R1 | Should | **On phones and tablets (≤1000 px), the keyboard and screen-reader order does not match what the reader sees.** `display:contents` plus `order` moves only the boxes; the DOM order is unchanged. I pressed Tab from "Play it again" at 390, 768 and 1000 px (fold-outs open). Focus went: Same sound, Why, Where this leads, **then back up** to the Gym, then Songs. The screen shows See it, Gym, Songs, Same sound, Why, Leads. A keyboard user on a tablet therefore jumps about 1,400 px down past the Gym, then back up. A screen reader on a phone (VoiceOver or TalkBack swipe) reads the explainer before the Gym. This is the WCAG 2.4.3 Focus Order and 1.3.2 Meaningful Sequence risk (Level A). The new check m in `interval_ui_test` tests only positions on screen, so it cannot catch this. | `.ivcols` markup and the ≤1000 px CSS | Put the sections in the DOM in the phone order: `.ivsee`, `.ivg`, `.ivsongs`, `.ivsame`, `#ivWhy`, `#ivLeads`. Drop `display:contents` and `order`. On desktop, place them with `grid-template-areas`: a left column (see, same, why, leads) and a right column (gym, songs, spanning rows). Add a Tab-order assertion to check m. |
+| Q1 | Could | "a key signature never contains one". Wikipedia "Theoretical key" says such keys are "not normally used" because they would need a double sign in the key signature (G♯ major would need F𝄪). That is not quite "never". | `IVRARE` | "a normal key signature never contains one". |
+| Q2 | Could | The note sits in `<dl>` as `<div class="ivinvnote"><dd>` with no `<dt>`. That grouping is invalid HTML: a `div` in a `dl` must hold a dt and then a dd. A screen reader may announce it as a definition with no term. | `#ivFacts` | Move the note out of the `dl` into a `<p>` right after it, or give it a visually hidden `<dt>`. |
+| Q3 | Could | The clef now comes from the raised note, which is always at least G4, so **the bass clef never appears** (612 of 612 states are treble). Low states that used the bass clef before now sit on ledger lines in the treble: G3 with 2 lines, and C3 with 4 lines (C3 was already treble before). This is readable but busier for low intervals. | `cl` in `renderIntervals` | Choose the clef from the two written notes, as before, and let only the inverted chord use ledger lines. Or accept it and note it in the log. |
+| Q4 | Could | Check m in `interval_ui_test` checks only bounding boxes, not focus order (see R1). | `tests/interval_ui_test.py` | After the DOM fix, assert that Tab from "Play it again" reaches the Gym before the strip at ≤1000 px. |
+
+### Suites at dc2589d (independent run, one at a time)
+
+| Suite | Result |
+|---|---|
+| content_lint | passed |
+| interval_names_test | 12,754 checks, 0 failures |
+| interval_ui_test (incl. m) | 10,528, 0 failures |
+| unit_test | 1,237, 0 failures |
+| ordering_test | 140, 0 failures |
+| layout_test | 332 views, 0 findings |
+| level_mark_test | 1,269, 0 failed |
+| spelling_test | 169,251 checks, 0 failures |
+
+The spelling_test total varies between runs because the Climbs capture count varies (see the previous re-check).
+
+### Not checked in this re-check
+- A real screen reader (the reading order above is reasoned from the DOM order).
+- `tests/run_all` (left to the coordinator); real audio; Firefox and Safari.
+- Other rooms at widths other than 1280 px.
+- The full Wikipedia "Theoretical key" page: the direct fetch was blocked, so I used a mirror copy (wikiwand).
