@@ -401,3 +401,30 @@ The spelling_test total moves between runs with the Climbs capture count (see th
 ### Not checked
 - The other 7 suites. They were left to the coordinator's `tests/run_all`, which was running on this machine.
 - A real phone; Firefox and Safari; a screen reader.
+
+## Re-check at d53dd5c (independent check, the full-gate fix only)
+
+- **Scope:** `git diff 6b18e55..d53dd5c`.
+  - (a) score_measure_test divides by an approved `.ivzoom` (1.5 or 1.2) and flags any other zoom.
+  - (b) A media rule sets the See-it stave to zoom 1.2 at 1001-1180 px.
+  - (c) New check o in `interval_ui_test`.
+- **Suites:** as asked, I ran only `score_measure_test`, `interval_ui_test` and my own measurements. I edited no code.
+- **Verdict: PASS. 0 Musts, 0 Shoulds; 1 new Could (Q8).**
+
+| Item | Result | Evidence |
+|---|---|---|
+| (a) The standard is not weakened elsewhere | **PASS** | The zoom divisor applies only to frames inside `#kp-intervals .ivzoom`. Every other score is measured with Z = 1, exactly as before. Faults planted on copies: **fz1**, the strip's `.ivzoom.sm` set to 1.3, was caught as "Z unapproved zoom 1.3" in 6 scores at 1440, 1024 and 390 px (its staff-space alone would have passed, since 7.8 / 1.3 = 6). **fz2**, a non-interval score enlarged (`#room-seed .sframe svg.vfx{zoom:1.2}`), was caught as "S staff-space 7.20 px, want 6" in the Chords room at all 3 widths. On d53dd5c: **288 scores measured, 0 with findings, 0 page errors.** Note: the text rule (at least 11 px on screen) still measures screen size, which is the reader's real size, so a zoomed label cannot pass below 11 px on screen. |
+| (b) No stave frame scrolls | **PASS (one Could)** | I swept 17 starts × 12 intervals × Up/Down/Together × fold-out open and closed = 1,224 states per width, checking the fold state each time. At **1024, 1100, 1180, 1181, 1280 and 1440 px**: no `.staff` frame scrolls, no sideways page scroll, no stave label outside the stave box, and the stave never overlaps "Play it again". **0 problems in 7,344 states.** The zoom is 1.2 up to 1180 px and 1.5 from 1181 px. **At 1001 px** the See-it stave (427 px) is 5 px wider than its column (421 px) in all 1,224 states. See Q8. |
+| See-it stave at 1001-1180 px | **PASS** | Screenshots of A♯ M7 together at 1001, 1100 and 1180 px: all four labels are clear ("start", "M7", "together", "inverted m2"), the Play button sits below with no overlap, and pitches and accidentals are right (G𝄪4 and A♯4 make m2). |
+| (c) Check o bites | **PASS** | On a copy with (b) removed (fz3), `interval_ui_test` failed o in 612 states at both 1024 and 1100 px, and `score_measure_test` reported "O scrolls sideways by 60 px" at 1024 px. On d53dd5c, `interval_ui_test` gives **10,558 checks, 0 failures**. |
+| Other rooms | **PASS** | Pixels at 1280 px against `main`, 10 views: the footer version band is the only difference. |
+
+### New finding (independent check)
+
+| ID | Pri | Finding (evidence) | Where | Proposed fix |
+|---|---|---|---|---|
+| Q8 | Could | **At 1001-1004 px the See-it stave is still a few pixels too wide.** At 1001 px it overflows by 5 px. The engine marks the frame `scrolls` and prints its scroll hint above the stave ("bar (US: measure) 1 of 1 · scroll →"), and the right end of the stave is cut. Screenshot `/tmp/icw/so_1001row.png`, not committed. By 1005 px the overflow is 2 px with no hint, and from 1010 px it is 0. The band is only about 4 px wide in viewport width, so few real screens will hit it. Check o and score_measure_test do not test 1001 px (their widths start at 1024). | `.ivzoom` at 1001-1180 px | Give `.ivzoom` `max-width:100%` with a width that fits the left column at 1001 px, or start the two-column layout a few pixels later. Add 1001 px to check o. |
+
+### Not checked
+- The other suites (pageerrors_test was running; the coordinator reports the full gate).
+- A real device, Firefox and Safari, a screen reader.
