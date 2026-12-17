@@ -332,3 +332,46 @@ The spelling_test total moves between runs with the Climbs capture count (see th
 - A real screen reader. The order is reasoned from the source and checked with Tab presses.
 - `tests/run_all` (left to the coordinator); Firefox and Safari; real audio.
 - Other rooms at widths other than 1280 px.
+
+## Re-check at 598a685 (independent check, the D1 and Q3 fixes only)
+
+- **Scope:** `git diff d76c1d2..598a685`. The change is CSS only: a 5th `1fr` grid row, `.ivright` spanning 5 rows, and rows reset on phones. The clef is now a constant 'treble'. The zero-gap assertion was added to check m. I edited no code.
+- **Verdict: PASS for D1 and Q3. 0 Musts remain.**
+  - This sweep found one older defect, **N5 (Should)**: some 8-letter rows in step 1 push the page sideways on phones.
+  - It was not caused by this fix; the same overflow is present at d76c1d2.
+
+### Item by item (independent check)
+
+| Item | Result | Evidence |
+|---|---|---|
+| D1, no gaps | **PASS** | Swept every state at 1001, 1100, 1280 and 1440 px: 17 starts × 12 intervals × Up/Down/Together × fold-out open/closed × trail open/closed = 2,448 states per width. The largest gap between See it, Same sound, Why and Leads is **0 px in all 9,792**, including G♭ M2 with everything closed. |
+| D1, page height and Songs | **PASS** | In the same 9,792 desktop states, the Songs and Gym positions, the `.ivcols` height and the page height are **identical to dc2589d**, the last build before the R1 restructure. So desktop looks exactly as it did before R1. |
+| Phone and tablet unchanged | **PASS** | At 390, 768 and 1000 px, 2,448 states each: positions and heights are identical to d76c1d2. |
+| Tab order unchanged | **PASS** | The fix changes CSS only. The page source order is the same as at d76c1d2, where I confirmed Tab order at 7 widths. Check m (source order and Tab order) still passes. |
+| Zero-gap check bites | **PASS** | On a copy I reverted D1 (no 5th row, span 4). `interval_ui_test` then failed check m 4 times with clear messages ("m: 1280px gaps between the left sections in 1 states, e.g. ['Gb M2 false 10']", and at 1024 and 1100 px). The check covers only Up and two fold states, so it finds fewer cases than my sweep (see Q5), but it catches the regression. |
+| Q3, clef | **PASS** | The clef is now an explicit 'treble', and the dead condition is gone. The music21 sweep was re-run on all 612 states: inverted chord, labels and inversion note, 0 errors; treble in 612/612. |
+| Other rooms | **PASS** | Pixels at 1280 px against `main`, 10 views: the footer version band is the only difference. |
+
+### Findings (independent check)
+
+| ID | Pri | Finding (evidence) | Where | Proposed fix |
+|---|---|---|---|---|
+| N5 | Should | **Sideways scroll on phones in step 1 of the fold-out.** It happens for M7 from a black-key start going down or together. Step 1's letter table then has a row such as "C♯ to the C double sharp below", whose long label (lengthened by the C6 octave cue) puts the 8 letter tiles past the right edge. Example: at C♯, M7, down, 390 px, fold-out open, the page is 449 px wide and the letters "D C" are cut off (screenshot `/tmp/icw/sw.png`, not committed). Seen in 25 of 2,448 states at 390 px (page 432-452 px wide) and 6 at 768 px (769-771 px wide). All are M7 with the fold-out open, from C♯, D♭, D♯, E♭, F♯, G♭, G♯, A♭, A♯ and B♭. The numbers are identical at d76c1d2, so this fix did not cause it. Check k missed it because it tests only a few states. | `.ivletters` at ≤760 px | Let the letter cells wrap on the phone: give the row `flex-wrap`, or put the letters on their own line under the label. Add check k states: M7 down from C♯ and D♯ with the fold-out open, at 390 and 768 px. |
+| Q5 | Could | The new zero-gap check covers Up only, and the fold-out default or open. My sweep found the D1 regression also in Down/Together and with the fold-outs closed. | check m | Add Down and A4 with the fold-out closed to the loop. |
+
+### Suites at 598a685 (independent run, one at a time)
+
+| Suite | Result |
+|---|---|
+| content_lint | passed |
+| interval_names_test | 12,754 checks, 0 failures |
+| interval_ui_test (incl. zero-gap m) | 10,548, 0 failures |
+| unit_test | 1,237, 0 failures |
+| ordering_test | 140, 0 failures |
+| layout_test | 332 views, 0 findings |
+| level_mark_test | 1,269, 0 failed |
+| spelling_test | 169,290 checks, 0 failures (the total moves between runs with the Climbs capture count) |
+
+### Not checked
+- `tests/run_all` (left to the coordinator); a real screen reader; Firefox and Safari; real audio.
+- Other rooms at widths other than 1280 px.
