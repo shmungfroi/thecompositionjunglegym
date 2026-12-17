@@ -3,7 +3,7 @@
 One name per interval in the Keys room's Intervals & Aural Gym tab (L141-L144):
  a. each of 1..12 semitones has exactly one row in IVS; the 12 codes are m2 M2 m3 M3 P4 A4 P5 m6 M6 m7 M7 P8
  b. row names use only perfect / major / minor / augmented / diminished plus a number; P8 is "perfect octave"
- c. no Gym chip says Tritone; chips are unique and equal the IVS codes for the level, at every level 1-7
+ c. no Gym chip says Tritone; chips are unique and equal all 12 IVS codes at every level 1-7 (L145)
  d. music21: every IVALT alternative, from every start pad (17 names) up and down, has the same semitones as its sound, a different
     letter distance, the same pitch classes as the sound's own spelling, and the app's spelling; or is marked unavailable exactly when
     it would need three or more sharps or flats
@@ -271,7 +271,7 @@ async def main():
                 ck(False, f"c/i: L{lv} the Gym or picker could not be driven: {str(e)[:200]}")
                 continue
             await pg.wait_for_timeout(150)
-            want = [x['k'] for x in D['ivs'] if x['l'] <= lv]
+            want = [x['k'] for x in D['ivs']]   # L145: all 12 at every level
             ck(I['chips'] == want and I['want'] == want, f"c: L{lv} chips {I['chips']}, expected {want}")
             ck(len(I['chips']) == len(set(I['chips'])), f"c: L{lv} duplicate chips {I['chips']}")
             ck(not any('ritone' in c for c in I['chips']), f"c: L{lv} a chip says Tritone")
